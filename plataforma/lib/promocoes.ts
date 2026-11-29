@@ -6,6 +6,9 @@
 export const OFERTAS = {
   blackweek: {
     couponCode: "BLACKWEEK30",
+    // Encerrada em 29/11/2026: o link ?oferta=blackweek abre o checkout normal.
+    // Fica aqui só para o webhook saber quantas cobranças com desconto aplicar.
+    ativa: false,
     // Mensal no cartão: as 12 primeiras cobranças saem com desconto; da 13ª em
     // diante a assinatura no Asaas volta ao preço cheio (webhook do Asaas).
     ciclosMensal: 12,
@@ -15,14 +18,16 @@ export const OFERTAS = {
 export type OfertaSlug = keyof typeof OFERTAS;
 
 export function ofertaPorSlug(slug: string | undefined | null) {
-  return slug && slug in OFERTAS ? { slug: slug as OfertaSlug, ...OFERTAS[slug as OfertaSlug] } : null;
+  if (!slug || !(slug in OFERTAS)) return null;
+  const o = OFERTAS[slug as OfertaSlug];
+  return o.ativa ? { slug: slug as OfertaSlug, ...o } : null;
 }
 
 // Bônus de sexta da Black Week: o plano anual cujo pedido foi criado em
 // 27/11/2026 (00h00–23h59 de Brasília) ganha +2 meses (61 dias), ou seja, 14
 // meses de acesso. Vale pela data do pedido, para o Pix confirmado depois da
 // meia-noite não perder o bônus. Usado pelos webhooks (Asaas, Mercado Pago,
-// Stripe), pelo checkout e pela página /black-week.
+// Stripe) e pelo checkout.
 export const BONUS_ANUAL = {
   inicio: "2026-11-27T03:00:00Z",
   fim: "2026-11-28T03:00:00Z",

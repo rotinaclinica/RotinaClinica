@@ -32,10 +32,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/bw",
-        destination:
-          "/black-week?utm_source=ig&utm_medium=social&utm_campaign=blackweek_nov26&utm_content=bio",
+        destination: "/assinatura?utm_source=ig&utm_medium=social&utm_content=bio",
         permanent: false,
       },
+      // Black Week 2026 encerrada: links antigos (anúncios, e-mails, stories) caem nos planos
+      { source: "/black-week", destination: "/assinatura", permanent: false },
+      { source: "/black-friday", destination: "/assinatura", permanent: false },
     ];
   },
   async headers() {

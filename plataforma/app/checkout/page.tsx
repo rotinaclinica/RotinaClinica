@@ -123,7 +123,7 @@ export default async function CheckoutPage({
             <span className="text-[11px] font-extrabold uppercase tracking-widest">Black Week · {pct ? `${pct}% off` : "Oferta"}</span>
             <span className="text-[11px] font-bold tabular-nums">
               {promo.coupon.expiresAt
-                ? <OfferCountdown endsAt={promo.coupon.expiresAt.toISOString()} fallback="Até 30/11 às 23h59" />
+                ? <OfferCountdown endsAt={promo.coupon.expiresAt.toISOString()} fallback="Por tempo limitado" />
                 : "Por tempo limitado"}
             </span>
           </div>
