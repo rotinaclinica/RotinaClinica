@@ -8,7 +8,7 @@ import { Logo } from "@/app/components/Navbar";
 
 const planInfo = {
   mensal: { label: "Plano Mensal", price: "R$ 39,90/mês", color: "bg-[#1a6aad]" },
-  anual:  { label: "Plano Anual",  price: "R$ 319/ano · economize R$ 160", color: "bg-[#3db8d4] text-[#0f2d4a]" },
+  anual:  { label: "Plano Anual",  price: "R$ 400/ano · economize R$ 79", color: "bg-[#3db8d4] text-[#0f2d4a]" },
 };
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -34,7 +34,7 @@ function PasswordInput({ value, onChange, placeholder }: { value: string; onChan
         required
         minLength={6}
         placeholder={placeholder}
-        className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 pr-11 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+        className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white pr-11 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
       />
       <button
         type="button"
@@ -205,141 +205,114 @@ function RegistroForm() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#eef6fb]">
-      {/* Painel esquerdo */}
-      <div className="hidden lg:flex flex-col justify-between w-96 h-screen self-start sticky top-0 rc-dark-glow p-10 overflow-y-auto border-r border-white/5">
+    <div data-theme="light" className="min-h-screen lg:flex bg-[#eef6fb] overflow-x-hidden">
+      {/* Painel escuro: lateral no desktop, topo no celular */}
+      <div className="relative rc-dark-glow text-white lg:w-[46%] lg:h-screen lg:sticky lg:top-0 lg:overflow-y-auto flex flex-col justify-between gap-8 px-5 pt-6 pb-16 sm:px-10 lg:p-12 [&>*]:shrink-0">
         <Link href="/"><Logo variant="light" /></Link>
 
-        <div className="space-y-6">
-          <div className="inline-flex items-center gap-2 bg-[#3db8d4]/15 border border-[#3db8d4]/30 rounded-full px-4 py-1.5 w-fit">
+        <div className="rc-pop">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#9fdcec]">
             <span className="w-2 h-2 rounded-full bg-[#3db8d4] animate-pulse" />
-            <span className="text-[#3db8d4] text-xs font-bold tracking-wider uppercase">Novo membro</span>
-          </div>
-
-          <div>
-            <p className="text-white font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-3xl mb-3">
-              Comece sua jornada.
-            </p>
-            <p className="text-[#9ec4de] text-sm leading-relaxed">
-              Tudo que você precisa no plantão, em um só lugar.
-            </p>
-          </div>
-
-          {teste && (
-            <div className="bg-[#3db8d4]/15 border border-[#3db8d4]/40 text-white rounded-2xl px-5 py-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#3db8d4] mb-1">Teste grátis · 7 dias</p>
-              <p className="font-extrabold text-lg leading-tight">Crie sua conta e seu teste é ativado na hora.</p>
-            </div>
-          )}
+            {teste ? "Teste grátis · 7 dias" : "Novo membro"}
+          </span>
+          <h2 className="mt-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.92] text-[2.4rem] sm:text-5xl xl:text-6xl">
+            Comece sua <span className="text-[#3db8d4]">jornada</span>
+          </h2>
+          <p className="mt-4 text-[#b8d8ee] text-sm sm:text-base max-w-md">
+            {teste ? "Crie sua conta e seu teste é ativado na hora." : "Tudo que você precisa no plantão, em um só lugar."}
+          </p>
 
           {plan && !teste && (
-            <div className={`${plan.color} rounded-2xl px-5 py-4`}>
+            <div className={`${plan.color} mt-6 rounded-[1.5rem] px-5 py-4 w-fit`}>
               <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">{plan.label}</p>
               <p className="font-extrabold text-lg leading-tight">{plan.price}</p>
             </div>
           )}
 
-          <ul className="space-y-3">
+          <ul className={`mt-8 hidden ${plan && !teste ? "xl:grid" : "lg:grid"} grid-cols-2 gap-3 max-w-lg`}>
             {[
-              "Prescrições e condutas para sua prática clínica",
-              "Casos clínicos com raciocínio diagnóstico",
-              "Calculadoras clínicas, cursos e videoaulas",
-              "Ebooks e modelos de evolução incluídos",
-            ].map((text) => (
-              <li key={text} className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-[#3db8d4]/20 border border-[#3db8d4]/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                    <path d="M2 6l3 3 5-5" stroke="#3db8d4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-                <p className="text-[#9ec4de] text-sm leading-relaxed">{text}</p>
+              { t: "Prescrições e condutas para sua prática clínica", c: "bg-white text-[#0f2d4a]" },
+              { t: "Casos clínicos com raciocínio diagnóstico", c: "bg-[#3db8d4] text-[#0f2d4a]" },
+              { t: "Calculadoras clínicas, cursos e videoaulas", c: "bg-[#1a6aad] text-white" },
+              { t: "Ebooks e modelos de evolução incluídos", c: "bg-white/10 text-white border border-white/15" },
+            ].map(({ t, c }, i) => (
+              <li key={t} className={`rc-float rounded-[1.25rem] px-4 py-4 text-sm font-bold leading-snug shadow-xl ${c}`} style={{ ["--rc-rot" as string]: i % 2 ? "2deg" : "-2deg", animationDelay: `${i * 0.7}s` }}>
+                {t}
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="text-[#5a8caa] text-xs text-center">© {new Date().getFullYear()} Rotina Clínica<br />Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58</p>
+        <p className="hidden lg:block text-[#5a8caa] text-xs">© {new Date().getFullYear()} Rotina Clínica · Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58</p>
       </div>
 
       {/* Formulário */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-8 lg:hidden">
-            <Link href="/"><Logo variant="dark" /></Link>
-          </div>
-
-          {/* Banner do plano (mobile) */}
-          {plan && (
-            <div className={`${plan.color} rounded-2xl px-5 py-3 mb-6 lg:hidden`}>
-              <p className="text-xs font-bold uppercase tracking-wider opacity-70">{plan.label}</p>
-              <p className="font-extrabold text-base">{plan.price}</p>
-            </div>
-          )}
-
+      <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 -mt-10 lg:mt-0 pb-12 lg:py-12">
+        <div className="relative w-full max-w-md bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-6 sm:p-8">
           <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mb-2">Crie sua conta</h1>
-          <p className="text-[#1e3a52] text-sm mb-8">
+          <p className="text-[#334e68] text-sm mb-7">
             {plan ? "Crie sua conta para finalizar a assinatura." : "Leva menos de 1 minuto."}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">Nome completo</label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">Nome completo</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="Seu nome"
-                className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+                className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">E-mail</label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">E-mail</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="voce@email.com"
-                className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+                className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
               />
             </div>
 
             {!teste && (
               <>
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">Celular</label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">Celular</label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(maskPhone(e.target.value))}
                 required
                 placeholder="(99) 99999-9999"
-                className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+                className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">CPF <span className="text-zinc-600 font-normal">(necessário para emitir nota fiscal)</span></label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">CPF <span className="text-zinc-600 font-normal">(necessário para emitir nota fiscal)</span></label>
               <input
                 type="text"
                 value={cpf}
                 onChange={(e) => setCpf(maskCpf(e.target.value))}
                 required
                 placeholder="000.000.000-00"
-                className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+                className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">CEP <span className="text-zinc-600 font-normal">(necessário para emitir nota fiscal)</span></label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">CEP <span className="text-zinc-600 font-normal">(necessário para emitir nota fiscal)</span></label>
               <input
                 type="text"
                 value={cep}
                 onChange={(e) => setCep(maskCep(e.target.value))}
                 placeholder="00000-000"
-                className="w-full bg-white border border-[#aebfd0] rounded-xl px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
+                className="w-full bg-[#f7fafc] border border-[#0f2d4a]/15 rounded-xl px-4 py-3 transition focus:bg-white text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a6aad] focus:border-transparent"
               />
             </div>
 
@@ -347,13 +320,13 @@ function RegistroForm() {
             )}
 
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">Senha</label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">Senha</label>
               <PasswordInput value={password} onChange={setPassword} placeholder="Mínimo 8 caracteres" />
             </div>
 
             {!teste && (
             <div>
-              <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">Confirme sua senha</label>
+              <label className="block text-sm font-bold text-[#0f2d4a] mb-1.5">Confirme sua senha</label>
               <div className="relative">
                 <PasswordInput value={confirm} onChange={setConfirm} placeholder="Repita a senha" />
               </div>
@@ -374,10 +347,10 @@ function RegistroForm() {
                     key={op}
                     type="button"
                     onClick={() => setMomentoProfissional(momentoProfissional === op ? "" : op)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                    className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
                       momentoProfissional === op
-                        ? "bg-[#1a6aad] text-white border-[#1a6aad]"
-                        : "bg-white text-zinc-700 border-[#aebfd0] hover:border-[#1a6aad] hover:text-[#1a6aad]"
+                        ? "bg-[#0f2d4a] text-white border-[#0f2d4a]"
+                        : "bg-[#f7fafc] text-[#334e68] border-[#0f2d4a]/15 hover:border-[#3db8d4]"
                     }`}
                   >
                     {op}
@@ -397,10 +370,10 @@ function RegistroForm() {
                     key={op}
                     type="button"
                     onClick={() => setAmbientesTrabalho((prev) => prev.includes(op) ? prev.filter((v) => v !== op) : [...prev, op])}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                    className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
                       ambientesTrabalho.includes(op)
-                        ? "bg-[#1a6aad] text-white border-[#1a6aad]"
-                        : "bg-white text-zinc-700 border-[#aebfd0] hover:border-[#1a6aad] hover:text-[#1a6aad]"
+                        ? "bg-[#0f2d4a] text-white border-[#0f2d4a]"
+                        : "bg-[#f7fafc] text-[#334e68] border-[#0f2d4a]/15 hover:border-[#3db8d4]"
                     }`}
                   >
                     {op}
@@ -440,7 +413,7 @@ function RegistroForm() {
             <button
               type="submit"
               disabled={loading || passwordMismatch || !terms}
-              className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] disabled:opacity-40 disabled:cursor-not-allowed text-white py-3.5 rounded-full font-extrabold text-sm transition-all shadow-[0_12px_30px_-12px_rgba(26,106,173,0.8)]"
+              className="w-full bg-[#3db8d4] hover:bg-[#5cc8e8] disabled:opacity-40 disabled:cursor-not-allowed text-[#0f2d4a] py-4 rounded-full font-extrabold text-base transition-all shadow-[0_12px_30px_-10px_rgba(61,184,212,0.8)]"
             >
               {loading ? "Criando conta..." : plan ? "Criar conta e continuar" : "Criar conta grátis"}
             </button>
