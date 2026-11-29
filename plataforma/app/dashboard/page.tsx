@@ -11,12 +11,14 @@ import { gruposNovidades, SECOES_NOVIDADE } from "@/lib/novidades";
 import NovidadesCard from "./_components/NovidadesCard";
 import TrialChecklist from "./_components/TrialChecklist";
 import TrialFirstStep from "./_components/TrialFirstStep";
+import BuscaPainel from "./_components/BuscaPainel";
 
 export const metadata = { title: "Dashboard · Rotina Clínica" };
 
 const sections = [
   {
     href: "/dashboard/evolucoes",
+    tile: "bg-[#1a6aad] text-white",
     label: "Modelos de evolução",
     description: "Modelos de evolução prontos para facilitar o atendimento.",
     badge: "Agilidade no atendimento",
@@ -25,6 +27,7 @@ const sections = [
   },
   {
     href: "/dashboard/prescricoes",
+    tile: "bg-[#3db8d4] text-[#0f2d4a]",
     label: "Condutas Clínicas",
     description: "Busque por queixa, diagnóstico, medicamento ou tema.",
     badge: "Atualizações constantes",
@@ -33,6 +36,7 @@ const sections = [
   },
   {
     href: "/dashboard/casos",
+    tile: "bg-[#0f2d4a] text-[#3db8d4] dark:bg-white/10",
     label: "Casos Clínicos",
     description: "Um novo caso toda semana com raciocínio diagnóstico e conduta.",
     badge: "Semanal",
@@ -41,6 +45,7 @@ const sections = [
   },
   {
     href: "/dashboard/cursos",
+    tile: "bg-[#6c5ce7] text-white",
     label: "Cursos e Videoaulas",
     description: "Conteúdo de qualidade, baseado em evidências. Estude no seu ritmo.",
     badge: "Abordagem prática e sistematizada",
@@ -49,6 +54,7 @@ const sections = [
   },
   {
     href: "/dashboard/materiais",
+    tile: "bg-[#e8f4fc] text-[#1a6aad] dark:bg-[#3db8d4]/15 dark:text-[#3db8d4]",
     label: "Ebooks e Materiais",
     description: "PDFs e materiais de apoio para baixar e consultar offline.",
     badge: "Utilize offline em qualquer dispositivo",
@@ -57,6 +63,7 @@ const sections = [
   },
   {
     href: "/dashboard/calculadoras",
+    tile: "bg-[#f5a524] text-[#0f2d4a]",
     label: "Calculadoras Clínicas",
     description: "Escores, doses e ferramentas interativas para o dia a dia.",
     badge: "Agilidade e praticidade",
@@ -65,6 +72,7 @@ const sections = [
   },
   {
     href: "/dashboard/quiz",
+    tile: "bg-[#ff6b6b] text-white",
     label: "Desafio Clínico Diário",
     description: "3 perguntas novas todo dia. Teste seu conhecimento e mantenha sua sequência!",
     badge: "Novo",
@@ -73,6 +81,7 @@ const sections = [
   },
   {
     href: "/dashboard/cid",
+    tile: "bg-[#0f2d4a] text-white dark:bg-white/10",
     label: "CID-10",
     description: "Busque por código ou nome da doença/condição.",
     badge: "Classificação Internacional",
@@ -81,6 +90,7 @@ const sections = [
   },
   {
     href: "/dashboard/anotacoes",
+    tile: "bg-[#e3f4f9] text-[#0f6b86] dark:bg-[#3db8d4]/15 dark:text-[#3db8d4]",
     label: "Anotações",
     description: "Registre casos interessantes ou informações relevantes para consultar depois.",
     badge: "Gerar PDF",
@@ -147,59 +157,65 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Header */}
-      <header className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 sm:px-8 py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[#0f2d4a] dark:text-[#bccbd8] text-sm sm:text-base font-medium">{greeting()},</p>
-            <h1 className="text-xl sm:text-2xl dark:sm:text-3xl font-extrabold text-[#0f2d4a] dark:text-white leading-tight">{firstName}</h1>
+      {/* Header: saudação + busca única (o que o médico mais faz no plantão) */}
+      <header className="relative z-20 rc-dark-glow text-white px-4 sm:px-8 pt-6 pb-7 sm:pt-8 sm:pb-9">
+        <div className="max-w-5xl">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[#9ec4de] text-sm font-medium">{greeting()},</p>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-tight truncate">{firstName}</h1>
+            </div>
+
+            {/* Status da assinatura */}
+            {(isAdmin || isTester || isTrial || subscription) ? (
+              <div className={`shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${
+                isAdmin
+                  ? "bg-white/5 text-[#3db8d4] border-[#3db8d4]/30"
+                  : isTester
+                    ? "bg-amber-400/10 text-amber-300 border-amber-300/30"
+                    : isActive
+                      ? "bg-emerald-400/10 text-emerald-300 border-emerald-300/30"
+                      : "bg-red-400/10 text-red-300 border-red-300/30"
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${isAdmin ? "bg-[#3db8d4]" : isTester ? "bg-amber-400" : isActive ? "bg-emerald-400" : "bg-red-400"}`} />
+                {planLabel}
+              </div>
+            ) : (
+              <Link
+                href="/assinatura"
+                className="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#3db8d4] text-[#0f2d4a] hover:bg-[#5cc8e8] transition-colors"
+              >
+                Assinar agora
+              </Link>
+            )}
           </div>
 
-          {/* Status da assinatura */}
-          {(isAdmin || isTester || isTrial || subscription) ? (
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${
-              isAdmin
-                ? "bg-[#0f2d4a] text-[#3db8d4] border border-[#3db8d4]/30"
-                : isTester
-                  ? "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-700/40"
-                  : isActive
-                    ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700/40"
-                    : "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-700/40"
-            }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${isAdmin ? "bg-[#3db8d4]" : isTester ? "bg-amber-500" : isActive ? "bg-emerald-500" : "bg-red-500"}`} />
-              {planLabel}
+          {(tier && sinceDate) || (expiresAt && isActive) ? (
+            <div className="mt-2 flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-[#b8d8ee]">
+              {tier && sinceDate && (
+                <span className="flex items-center gap-1.5">
+                  <span className="text-base leading-none">{tier.emoji}</span>
+                  <span className={`px-2 py-0.5 rounded-full font-bold ${tier.badge}`}>{tier.nome}</span>
+                  <span>desde {formatarSince(sinceDate)}</span>
+                </span>
+              )}
+              {expiresAt && isActive && (
+                <span>Acesso até {expiresAt.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</span>
+              )}
             </div>
-          ) : (
-            <Link
-              href="/assinatura"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0f2d4a] text-white hover:bg-[#1a6aad] transition-colors"
-            >
-              Assinar agora
-            </Link>
+          ) : null}
+
+          {/* No teste, antes da 1ª conduta, o cartão "Comece por aqui" já faz a busca */}
+          {!(trialProgress && !trialProgress.conduta) && (
+            <div className="mt-6">
+              <BuscaPainel />
+            </div>
           )}
         </div>
-
-        {tier && sinceDate && (
-          <div className="mt-2 flex items-center gap-2 flex-wrap">
-            <span className="text-lg leading-none">{tier.emoji}</span>
-            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${tier.badge}`}>
-              {tier.nome}
-            </span>
-            <span className="text-xs font-medium text-[#0f2d4a] dark:text-[#e8edf5]">
-              Assinante desde {formatarSince(sinceDate)}
-            </span>
-          </div>
-        )}
-
-        {expiresAt && isActive && (
-          <p className="text-xs text-[#0f2d4a] dark:text-[#bccbd8] mt-1">
-            Acesso até {expiresAt.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
-          </p>
-        )}
       </header>
 
       {/* Content */}
-      <main className="flex-1 p-6 sm:p-8">
+      <main className="flex-1 px-4 py-6 sm:p-8">
         {/* Teste: antes da 1ª conduta, uma tarefa direta; depois, o checklist */}
         {trialProgress && !trialProgress.conduta && <TrialFirstStep />}
         {trialProgress && trialProgress.conduta && <TrialChecklist progress={trialProgress} />}
@@ -218,13 +234,12 @@ export default async function DashboardPage() {
               <Link
                 key={s.href}
                 href={s.href}
-                className="group bg-white dark:bg-[#172741] border-2 border-[#3db8d4]/60 rounded-2xl overflow-hidden hover:shadow-lg hover:border-[#3db8d4] transition-all flex flex-col"
+                className="group bg-white dark:bg-[#172741] ring-2 ring-[#3db8d4]/60 rounded-[1.5rem] overflow-hidden hover:shadow-lg hover:ring-[#3db8d4] hover:-translate-y-0.5 transition-all flex flex-col"
               >
-                <div className={`h-1.5 bg-gradient-to-r ${s.color}`} />
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e8f4fc] to-[#d3e9f7] dark:from-[#3db8d4]/20 dark:to-[#1a6aad]/20 ring-1 ring-[#1a6aad]/10 dark:ring-[#3db8d4]/25 flex items-center justify-center flex-shrink-0">
-                      <svg className="text-[#1a6aad] dark:text-[#3db8d4]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${s.tile} flex items-center justify-center flex-shrink-0`}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d={s.icon} />
                       </svg>
                     </div>
@@ -246,39 +261,36 @@ export default async function DashboardPage() {
           <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#bccbd8] mb-3">Na assinatura completa você também tem</h2>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {sections.filter((s) => !isTrial || !isTrialRoute(s.href)).map((s) => {
             const locked = isTrial && !isTrialRoute(s.href);
             return (
             <Link
               key={s.href}
               href={locked ? "/assinatura?motivo=teste" : s.href}
-              className={`${locked ? "opacity-60 " : ""}group bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl overflow-hidden hover:shadow-lg hover:border-[#3db8d4] dark:hover:border-[#3db8d4]/60 transition-all`}
+              className={`${locked ? "opacity-60 " : ""}group bg-white dark:bg-[#172741] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[1.5rem] overflow-hidden hover:shadow-[0_20px_40px_-25px_rgba(15,45,74,0.5)] hover:ring-[#3db8d4] hover:-translate-y-0.5 transition-all`}
             >
-              {/* Color strip */}
-              <div className={`h-1.5 bg-gradient-to-r ${s.color}`} />
-
-              <div className="p-5">
+              <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e8f4fc] to-[#d3e9f7] dark:from-[#3db8d4]/20 dark:to-[#1a6aad]/20 ring-1 ring-[#1a6aad]/10 dark:ring-[#3db8d4]/25 flex items-center justify-center flex-shrink-0">
-                    <svg className="text-[#1a6aad] dark:text-[#3db8d4]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${s.tile} flex items-center justify-center flex-shrink-0`}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d={s.icon} />
                     </svg>
                   </div>
                   {locked ? (
-                    <span className="text-[10px] font-bold bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-[#bccbd8] px-2.5 py-1 rounded-xl leading-tight whitespace-nowrap w-fit">
+                    <span className="text-[10px] font-bold bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-[#bccbd8] px-2 py-1 rounded-lg leading-tight whitespace-nowrap w-fit">
                       🔒 Para assinantes
                     </span>
                   ) : s.badge && (
-                    <span className="text-[10px] font-bold bg-[#3db8d4]/15 dark:bg-[#3db8d4]/20 text-[#1a6aad] dark:text-[#3db8d4] px-2.5 py-1 rounded-xl leading-tight whitespace-nowrap w-fit">
+                    <span className="hidden sm:inline text-[10px] font-bold bg-[#3db8d4]/15 dark:bg-[#3db8d4]/20 text-[#1a6aad] dark:text-[#3db8d4] px-2.5 py-1 rounded-lg leading-tight whitespace-nowrap w-fit">
                       {s.badge}
                     </span>
                   )}
                 </div>
-                <h2 className="font-extrabold text-[#0f2d4a] dark:text-[#e8edf5] text-base mb-1 group-hover:text-[#1a6aad] dark:group-hover:text-[#3db8d4] transition-colors">
+                <h2 className="font-extrabold text-[#0f2d4a] dark:text-[#e8edf5] text-sm sm:text-base leading-snug mb-1 group-hover:text-[#1a6aad] dark:group-hover:text-[#3db8d4] transition-colors">
                   {s.label}
                 </h2>
-                <p className="text-[#0f2d4a] dark:text-[#bccbd8] text-sm leading-relaxed">{s.description}</p>
+                <p className="hidden sm:block text-[#334e68] dark:text-[#bccbd8] text-sm leading-relaxed">{s.description}</p>
               </div>
             </Link>
             );

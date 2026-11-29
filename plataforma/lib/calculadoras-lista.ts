@@ -1,0 +1,36 @@
+// Lista leve das calculadoras para a busca do painel (espelha CALCULADORAS em app/dashboard/calculadoras/page.tsx).
+// Ao criar uma calculadora nova, acrescente aqui também.
+export type CalculadoraItem = { slug: string; nome: string; descricao: string; especialidade: string };
+
+export const calculadorasLista: CalculadoraItem[] = [
+  { slug: "prevent", nome: "PREVENT — AHA 2023", descricao: "Risco cardiovascular total em 10 anos", especialidade: "Cardiologia" },
+  { slug: "chadsvasc", nome: "CHA₂DS₂-VA", descricao: "Risco de AVC em fibrilação atrial", especialidade: "Cardiologia" },
+  { slug: "hasbled", nome: "HAS-BLED", descricao: "Risco de sangramento maior em anticoagulados", especialidade: "Cardiologia" },
+  { slug: "heart-score", nome: "HEART Score", descricao: "Estratificação de risco em dor torácica", especialidade: "Emergência" },
+  { slug: "curb-65", nome: "CURB-65", descricao: "Gravidade da pneumonia adquirida na comunidade", especialidade: "Pneumologia" },
+  { slug: "psi-port", nome: "PSI/PORT", descricao: "Pneumonia Severity Index — avaliação completa", especialidade: "Pneumologia" },
+  { slug: "crb-65", nome: "CRB-65", descricao: "Gravidade da pneumonia — sem exame laboratorial", especialidade: "Pneumologia" },
+  { slug: "wells-tep", nome: "Wells TEP", descricao: "Probabilidade pré-teste de tromboembolismo pulmonar", especialidade: "Emergência" },
+  { slug: "pf-ratio", nome: "Relação P/F", descricao: "Índice de Horowitz — classificação de SDRA pelo Critério de Berlim", especialidade: "Pneumologia/UTI" },
+  { slug: "news2", nome: "NEWS2", descricao: "National Early Warning Score 2", especialidade: "Emergência" },
+  { slug: "qsofa", nome: "qSOFA", descricao: "Triagem rápida de sepse à beira-leito", especialidade: "Emergência" },
+  { slug: "sofa", nome: "SOFA", descricao: "Avaliação sequencial de disfunção orgânica em sepse", especialidade: "Emergência" },
+  { slug: "indice-choque", nome: "Índice de Choque", descricao: "FC ÷ PAS — triagem rápida de instabilidade hemodinâmica", especialidade: "Emergência" },
+  { slug: "wells-tvp", nome: "Wells TVP", descricao: "Probabilidade pré-teste de trombose venosa profunda", especialidade: "Clínica Médica" },
+  { slug: "padua", nome: "Score de Pádua", descricao: "Risco de TEV em pacientes clínicos internados", especialidade: "Clínica Médica" },
+  { slug: "qtc", nome: "QTc — Bazett", descricao: "Intervalo QT corrigido pela frequência cardíaca", especialidade: "Cardiologia" },
+  { slug: "glasgow", nome: "Glasgow", descricao: "Avaliação do nível de consciência", especialidade: "Urgência/Emergência" },
+  { slug: "isr", nome: "Intubação em Sequência Rápida", descricao: "Doses de analgesia, sedação e BNM pelo peso", especialidade: "Emergência" },
+  { slug: "dobutamina", nome: "Dobutamina", descricao: "Dose em mcg/kg/min a partir da vazão em mL/h", especialidade: "Emergência" },
+  { slug: "noradrenalina", nome: "Noradrenalina", descricao: "Dose em mcg/kg/min a partir da vazão em mL/h", especialidade: "Emergência" },
+  { slug: "reconstituicao", nome: "Reconstituição e Diluição", descricao: "Saiba a concentração após reconstituição e diluição de qualquer medicação", especialidade: "Clínica Médica/Emergência" },
+  { slug: "centor-mcisaac", nome: "Centor / McIsaac", descricao: "Probabilidade de faringite bacteriana por Streptococcus A", especialidade: "Infectologia" },
+  { slug: "ckd-epi", nome: "CKD-EPI 2021", descricao: "Taxa de Filtração Glomerular estimada (TFGe)", especialidade: "Nefrologia" },
+  { slug: "imc", nome: "IMC", descricao: "Índice de Massa Corporal — peso, altura e categoria nutricional", especialidade: "Clínica Geral" },
+  { slug: "4ts", nome: "Score 4Ts — TIH", descricao: "Probabilidade de trombocitopenia induzida por heparina", especialidade: "Hematologia" },
+  { slug: "anion-gap", nome: "Ânion Gap", descricao: "AG sérico com correção opcional pela albumina", especialidade: "Nefrologia" },
+  { slug: "agua-livre", nome: "Déficit de Água Livre", descricao: "Reposição hídrica na hipernatremia", especialidade: "Nefrologia" },
+  { slug: "braden", nome: "Escala de Braden", descricao: "Risco de lesão por pressão em adultos internados", especialidade: "Clínica Médica" },
+  { slug: "child-pugh", nome: "Child-Pugh", descricao: "Determina gravidade e sobrevida em 1 e 2 anos", especialidade: "Gastroenterologia" },
+  { slug: "meld-na", nome: "MELD-Na", descricao: "Priorização em transplante hepático", especialidade: "Gastroenterologia" },
+];

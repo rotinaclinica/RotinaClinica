@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect } from "react";
+import { salvarRecente } from "@/lib/recentes";
 import Link from "next/link";
 import { evolucoesMeta, type EvolucaoMeta } from "@/lib/evolucoes-meta";
 import EvolucaoContent, { evolucaoToPlainText } from "./EvolucaoContent";
@@ -125,6 +126,22 @@ export default function EvolucoesPag() {
   }, [query]);
 
   const handleClose = useCallback(() => setSelected(null), []);
+
+  // Link direto (busca e "continuar de onde parou" do painel): /dashboard/evolucoes?id=ID
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    const item = id ? evolucoesMeta.find((e) => e.id === id) : undefined;
+    if (!item) return;
+    const t = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      setSelected(item);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (selected) salvarRecente({ tipo: "evolucao", id: selected.id, titulo: selected.titulo, href: `/dashboard/evolucoes?id=${selected.id}` });
+  }, [selected]);
 
   return (
     <>

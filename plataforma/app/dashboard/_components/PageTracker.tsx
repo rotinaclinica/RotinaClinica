@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { calculadorasLista } from "@/lib/calculadoras-lista";
+import { salvarRecente } from "@/lib/recentes";
 
 /**
  * Componente cliente que dispara /api/track a cada mudança de rota.
@@ -13,6 +15,10 @@ export default function PageTracker() {
 
   useEffect(() => {
     if (!pathname) return;
+    // Calculadora aberta entra em "Continuar de onde parou"
+    const slug = pathname.match(/^\/dashboard\/calculadoras\/([^/]+)$/)?.[1];
+    const calc = slug ? calculadorasLista.find((c) => c.slug === slug) : undefined;
+    if (calc) salvarRecente({ tipo: "calculadora", id: calc.slug, titulo: calc.nome, href: pathname });
     // fire-and-forget
     fetch("/api/track", {
       method: "POST",

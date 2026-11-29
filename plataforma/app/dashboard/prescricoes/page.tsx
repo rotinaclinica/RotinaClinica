@@ -5,6 +5,7 @@ import Link from "next/link";
 import { isNovo } from "@/lib/novidades";
 import { prescricoesMeta, emergenciaIds, evidenciaIds, medicamentoIds, ubsIds, bibliografiaIds, intubacaoIds, PRESCRICOES_FILTROS, type PrescricaoMeta, type PrescricaoFiltro } from "@/lib/prescricoes-meta";
 import PrescricaoContent from "./PrescricaoContent";
+import { salvarRecente } from "@/lib/recentes";
 
 // ── Content loader hook ───────────────────────────────────────────────────────
 function useConteudo(id: string) {
@@ -193,8 +194,10 @@ export default function PrescricoesPage() {
   // Avisa a oferta do teste grátis (TrialOffer, no layout) de cada conduta aberta/fechada
   const selectedId = selected?.id;
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId || !selected) return;
     window.dispatchEvent(new CustomEvent("rc:conduta-aberta", { detail: { id: selectedId } }));
+    salvarRecente({ tipo: "conduta", id: selectedId, titulo: selected.titulo, href: `/dashboard/prescricoes?id=${selectedId}` });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao trocar de conduta
   }, [selectedId]);
   useEffect(() => {
     if (selectedId) return;

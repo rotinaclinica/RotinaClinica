@@ -81,7 +81,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
 
       {/* Bottom nav — mobile */}
-      <DashboardMobileNav hasAccess={hasAccess || trialEndsAt != null} isAdmin={role === "ADMIN"} />
+      <DashboardMobileNav hasAccess={hasAccess || trialEndsAt != null} isAdmin={role === "ADMIN"} isTrial={trialEndsAt != null} />
 
       <ActivityPing />
       <PageTracker />
