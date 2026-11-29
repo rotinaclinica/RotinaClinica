@@ -26,16 +26,16 @@ export default async function MeusEbooksPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 sm:px-8 py-5">
+      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-5">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-[#1a6aad] dark:text-[#3db8d4] hover:underline">
+          <Link href="/dashboard" className="text-sm text-[#3db8d4] hover:underline">
             ← Voltar
           </Link>
         </div>
-        <h1 className="text-xl sm:text-2xl dark:sm:text-3xl font-extrabold text-[#0f2d4a] dark:text-white mt-3">
-          Meus <span className="text-[#1a6aad] dark:text-[#3db8d4]">Ebooks</span>
+        <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white mt-3">
+          Meus <span className="text-[#3db8d4]">Ebooks</span>
         </h1>
-        <p className="text-sm text-[#0f2d4a]/60 dark:text-[#bccbd8] mt-0.5">
+        <p className="text-sm text-[#b8d8ee] mt-0.5">
           Ebooks que você comprou. Baixe sempre que precisar.
         </p>
       </header>

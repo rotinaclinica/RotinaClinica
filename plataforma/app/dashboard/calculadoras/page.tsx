@@ -325,25 +325,25 @@ const CALCULADORAS = [
 export default function CalculadorasPage() {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 sm:px-8 py-6">
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a6aad] dark:text-[#3db8d4] hover:text-[#0f2d4a] dark:hover:text-white mb-4 transition-colors">
+      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
+        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
           Início
         </Link>
-        <h1 className="text-xl sm:text-2xl dark:sm:text-3xl font-extrabold text-[#0f2d4a] dark:text-white mb-1">Calculadoras <span className="text-[#1a6aad] dark:text-[#3db8d4]">Clínicas</span></h1>
-        <p className="text-[#0f2d4a] dark:text-[#bccbd8] text-sm">Os escores e calculadoras mais utilizados na prática clínica.</p>
-        <p className="text-xs text-[#0f2d4a] dark:text-[#9fb5c7] mt-1 font-medium">{CALCULADORAS.length} calculadoras</p>
+        <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white mb-1">Calculadoras <span className="text-[#3db8d4]">Clínicas</span></h1>
+        <p className="text-[#b8d8ee] text-sm">Os escores e calculadoras mais utilizados na prática clínica.</p>
+        <p className="text-xs text-[#9ec4de] mt-1 font-medium">{CALCULADORAS.length} calculadoras</p>
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-4xl">
           {CALCULADORAS.map((calc) => {
             const cardContent = (
-              <div className="group flex items-stretch h-[88px] bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 hover:border-[#3db8d4]/50 dark:hover:border-[#3db8d4]/40 transition-all overflow-hidden w-full">
+              <div className="group flex items-stretch h-[88px] bg-white dark:bg-[#172741] rounded-[1.25rem] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 hover:ring-[#3db8d4] hover:shadow-[0_20px_40px_-25px_rgba(15,45,74,0.5)] hover:-translate-y-0.5 transition-all overflow-hidden w-full">
                 {/* Thumbnail */}
-                <div className={`w-[88px] shrink-0 flex items-center justify-center overflow-hidden rounded-l-2xl ${calc.iconBg}`}>
+                <div className={`w-[88px] shrink-0 flex items-center justify-center overflow-hidden rounded-l-[1.25rem] ${calc.iconBg}`}>
                   {calc.icon}
                 </div>
                 {/* Texto */}

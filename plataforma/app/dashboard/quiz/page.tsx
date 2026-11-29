@@ -60,18 +60,18 @@ export default async function QuizPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 sm:px-8 py-5">
+      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-5">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-[#1a6aad] dark:text-[#3db8d4] hover:underline">
+          <Link href="/dashboard" className="text-sm text-[#3db8d4] hover:underline">
             ← Voltar
           </Link>
         </div>
         <div className="flex items-center justify-between mt-3 flex-wrap gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl dark:sm:text-3xl font-extrabold text-[#0f2d4a] dark:text-white">
-              Desafio Clínico <span className="text-[#1a6aad] dark:text-[#3db8d4]">Diário</span>
+            <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white">
+              Desafio Clínico <span className="text-[#3db8d4]">Diário</span>
             </h1>
-            <p className="text-sm text-[#0f2d4a]/60 dark:text-[#bccbd8] mt-0.5">
+            <p className="text-sm text-[#b8d8ee] mt-0.5">
               3 perguntas novas todo dia. Teste seu conhecimento!
             </p>
           </div>
@@ -97,11 +97,11 @@ export default async function QuizPage() {
           </div>
           <a href="#ranking" className="flex items-center gap-2 bg-[#e8f4fc] dark:bg-[#3db8d4]/15 border border-[#1a6aad]/25 dark:border-[#3db8d4]/40 rounded-full px-3.5 py-1.5 hover:bg-[#d3e9f7] dark:hover:bg-[#3db8d4]/25 transition-colors">
             <span className="text-lg leading-none">🏆</span>
-            <span className="text-sm font-bold text-[#1a6aad] dark:text-[#3db8d4]">Ranking</span>
+            <span className="text-sm font-bold text-[#3db8d4]">Ranking</span>
           </a>
         </div>
 
-        <p className="text-xs text-[#0f2d4a]/50 dark:text-[#bccbd8] mt-3">
+        <p className="text-xs text-[#9ec4de] mt-3">
           🛡️ <strong>Escudos</strong> protegem sua sequência se pular 1 dia. Ganhe 1 a cada 5 dias consecutivos (máx 3).
         </p>
       </header>

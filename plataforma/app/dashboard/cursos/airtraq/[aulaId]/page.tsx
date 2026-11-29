@@ -17,20 +17,20 @@ export default async function AirtraqAulaPage({
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 sm:px-8 py-4">
+      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-4">
         <Link
           href="/dashboard/cursos/airtraq"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a6aad] dark:text-[#3db8d4] hover:text-[#0f2d4a] dark:hover:text-white mb-3 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-3 transition-colors"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6" />
           </svg>
           Airtraq
         </Link>
-        <h1 className="text-base sm:text-lg font-extrabold text-[#0f2d4a] dark:text-white leading-snug">
+        <h1 className="text-base sm:text-lg font-extrabold text-white leading-snug">
           {video.titulo}
         </h1>
-        <p className="text-xs text-[#0f2d4a] dark:text-[#a3b8c9] mt-0.5">Vídeo {idx + 1} de {AIRTRAQ_VIDEOS.length}</p>
+        <p className="text-xs text-[#b8d8ee] mt-0.5">Vídeo {idx + 1} de {AIRTRAQ_VIDEOS.length}</p>
       </header>
 
       <main className="flex-1 p-4 sm:p-6 flex flex-col items-center">

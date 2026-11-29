@@ -169,17 +169,17 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
     <>
       <div className="min-h-screen bg-[#f4f8fc] dark:bg-[#0f1b2d]">
         {/* Header */}
-        <div className="bg-white dark:bg-[radial-gradient(700px_220px_at_15%_0%,rgba(61,184,212,0.16),transparent_70%),linear-gradient(180deg,#1a3050_0%,#142540_100%)] border-b border-[#d9e3ec] dark:border-white/12 px-6 py-5 flex items-center justify-between">
+        <div className="relative rc-dark-glow text-white px-6 py-5 flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl dark:sm:text-3xl font-extrabold text-[#0f2d4a] dark:text-white">Anotações</h1>
-            <p className="text-sm text-zinc-500 dark:text-[#bccbd8] mt-0.5">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white">Anotações</h1>
+            <p className="text-sm text-[#b8d8ee] mt-0.5">
               {notes.length}/{LIMIT} anotações salvas
             </p>
           </div>
           <button
             onClick={openNew}
             disabled={notes.length >= LIMIT || busy}
-            className="flex items-center gap-2 bg-[#1a6aad] hover:bg-[#155d96] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-colors"
+            className="shrink-0 flex items-center gap-2 bg-[#3db8d4] hover:bg-[#5cc8e8] disabled:opacity-40 disabled:cursor-not-allowed text-[#0f2d4a] font-bold px-4 py-2.5 rounded-full text-sm transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nova anotação
