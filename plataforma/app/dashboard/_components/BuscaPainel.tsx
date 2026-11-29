@@ -7,6 +7,7 @@ import { prescricoesMeta } from "@/lib/prescricoes-meta";
 import { evolucoesMeta } from "@/lib/evolucoes-meta";
 import { calculadorasLista } from "@/lib/calculadoras-lista";
 import { lerRecentes, type Recente } from "@/lib/recentes";
+import { trackEvento } from "@/lib/track-evento";
 
 type Resultado = { tipo: Recente["tipo"]; id: string; titulo: string; sub: string; href: string };
 
@@ -72,6 +73,13 @@ export default function BuscaPainel() {
     return [...condutas, ...calcs, ...evolucoes];
   }, [q]);
 
+  const semResultado = q.trim().length >= 2 && resultados.length === 0;
+  useEffect(() => {
+    if (!semResultado) return;
+    const t = setTimeout(() => trackEvento("busca", "sem-resultado"), 1500);
+    return () => clearTimeout(t);
+  }, [semResultado, q]);
+
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") { e.preventDefault(); setAtivo((i) => Math.min(i + 1, resultados.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setAtivo((i) => Math.max(i - 1, 0)); }
@@ -79,8 +87,8 @@ export default function BuscaPainel() {
     else if (e.key === "Enter") {
       e.preventDefault();
       const r = resultados[ativo];
-      if (r) router.push(r.href);
-      else if (q.trim()) router.push(`/dashboard/prescricoes?q=${encodeURIComponent(q.trim())}`);
+      if (r) { trackEvento("busca", r.tipo); router.push(r.href); }
+      else if (q.trim()) { trackEvento("busca", "todas"); router.push(`/dashboard/prescricoes?q=${encodeURIComponent(q.trim())}`); }
     }
   }
 
@@ -121,6 +129,7 @@ export default function BuscaPainel() {
                   <Link
                     href={r.href}
                     onMouseEnter={() => setAtivo(i)}
+                    onClick={() => trackEvento("busca", r.tipo)}
                     className={`flex items-center gap-3 px-4 sm:px-5 py-2.5 ${i === ativo ? "bg-[#eef6fb] dark:bg-white/5" : ""}`}
                   >
                     <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-md w-[84px] text-center ${TIPO_COR[r.tipo]}`}>{TIPO_LABEL[r.tipo]}</span>
@@ -135,6 +144,7 @@ export default function BuscaPainel() {
           )}
           <Link
             href={`/dashboard/prescricoes?q=${encodeURIComponent(q.trim())}`}
+            onClick={() => trackEvento("busca", "todas")}
             className="block border-t border-[#0f2d4a]/10 dark:border-white/10 px-5 py-3 text-sm font-bold text-[#1a6aad] dark:text-[#3db8d4] hover:bg-[#eef6fb] dark:hover:bg-white/5"
           >
             Ver todas as condutas com “{q.trim()}” →
@@ -153,6 +163,7 @@ export default function BuscaPainel() {
             href={c.href}
             className="shrink-0 max-w-[220px] truncate text-xs font-bold px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors"
             title={c.tipo ? `${TIPO_LABEL[c.tipo]}: ${c.label}` : c.label}
+            onClick={() => (c.tipo ? trackEvento("continuar", c.tipo) : trackEvento("atalho", "mais-buscados"))}
           >
             {c.label}
           </Link>

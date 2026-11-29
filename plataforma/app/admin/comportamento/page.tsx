@@ -34,8 +34,21 @@ const PATH_LABELS: Record<string, string> = {
   "/dashboard/meus-ebooks": "Meus ebooks",
 };
 
+const EVENTO_LABELS: Record<string, string> = {
+  "/evento/busca/conduta": "Busca → abriu conduta",
+  "/evento/busca/evolucao": "Busca → abriu evolução",
+  "/evento/busca/calculadora": "Busca → abriu calculadora",
+  "/evento/busca/todas": "Busca → ver todas as condutas",
+  "/evento/busca/sem-resultado": "Busca sem resultado",
+  "/evento/continuar/conduta": "Continuar → conduta",
+  "/evento/continuar/evolucao": "Continuar → evolução",
+  "/evento/continuar/calculadora": "Continuar → calculadora",
+  "/evento/atalho/mais-buscados": "Atalho \"Mais buscados\"",
+};
+
 function labelForPath(path: string): string {
   if (PATH_LABELS[path]) return PATH_LABELS[path];
+  if (EVENTO_LABELS[path]) return EVENTO_LABELS[path];
   // Prescrição específica
   const presc = path.match(/^\/dashboard\/prescricoes\/(\d+)$/);
   if (presc) return `Prescrição #${presc[1]}`;
@@ -115,6 +128,7 @@ export default async function ComportamentoPage({
         JOIN "Subscription" s ON s."userId" = u.id
         WHERE pv."createdAt" >= ${since7}
           AND pv.path <> '/checkout'
+          AND pv.path NOT LIKE '/evento/%'
           AND s.status = 'ACTIVE'
           AND u.role = 'CUSTOMER'
           AND u."anonymizedAt" IS NULL
@@ -132,6 +146,7 @@ export default async function ComportamentoPage({
         JOIN "Subscription" s ON s."userId" = u.id
         WHERE pv."createdAt" >= ${since7}
           AND pv.path <> '/checkout'
+          AND pv.path NOT LIKE '/evento/%'
           AND s.status = 'ACTIVE'
           AND u.role = 'CUSTOMER'
           AND u."anonymizedAt" IS NULL
@@ -139,6 +154,33 @@ export default async function ComportamentoPage({
         ORDER BY hits DESC
         LIMIT 20
       `;
+
+  // 2b. Busca única e "Continuar" do início do painel (eventos /evento/*, últimos 30 dias)
+  const assinanteIds = activeSubscribers.map((u) => u.id);
+  const [eventos, ativosNoPainel] = assinanteIds.length
+    ? await Promise.all([
+        db.pageView.findMany({
+          where: { userId: { in: assinanteIds }, path: { startsWith: "/evento/" }, createdAt: { gte: since30 } },
+          select: { userId: true, path: true },
+        }),
+        db.pageView.groupBy({
+          by: ["userId"],
+          where: { userId: { in: assinanteIds }, path: { startsWith: "/dashboard" }, createdAt: { gte: since30 } },
+        }),
+      ])
+    : [[], []];
+  const usoPor = (prefixo: string) => {
+    const ev = eventos.filter((e) => e.path.startsWith(prefixo));
+    return { usos: ev.length, pessoas: new Set(ev.map((e) => e.userId)).size };
+  };
+  const totalAtivos = ativosNoPainel.length;
+  const pct = (n: number) => (totalAtivos ? Math.round((n / totalAtivos) * 100) : 0);
+  const usoBusca = usoPor("/evento/busca/");
+  const usoContinuar = usoPor("/evento/continuar/");
+  const semResultado = usoPor("/evento/busca/sem-resultado");
+  const eventosPorTipo = Object.entries(
+    eventos.reduce<Record<string, number>>((acc, e) => ((acc[e.path] = (acc[e.path] ?? 0) + 1), acc), {})
+  ).sort((a, b) => b[1] - a[1]);
 
   // 3. Assinantes ativos em risco (não acessa há 10+ dias, período vigente > 7 dias)
   // exclui admin/tester/cortesia/embaixador
@@ -305,6 +347,45 @@ export default async function ComportamentoPage({
             </table>
           )}
         </div>
+      </section>
+
+      {/* 2b. Busca e Continuar */}
+      <section>
+        <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-wide mb-1">
+          Busca única e &quot;Continuar&quot; (assinantes ativos, últimos 30 dias)
+        </h2>
+        <p className="text-xs text-zinc-500 mb-3">
+          Base: {totalAtivos} assinante{totalAtivos === 1 ? "" : "s"} ativo{totalAtivos === 1 ? "" : "s"} que abriram o painel no período. Medição desde 29/11/2026; o texto digitado não é gravado.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          {[
+            { t: "Usaram a busca", v: usoBusca },
+            { t: "Usaram o Continuar", v: usoContinuar },
+            { t: "Buscas sem resultado", v: semResultado },
+          ].map(({ t, v }) => (
+            <div key={t} className="bg-[#161b22] rounded-xl border border-white/10 p-4">
+              <p className="text-xs text-zinc-400">{t}</p>
+              <p className="mt-1 text-2xl font-bold text-zinc-100">
+                {v.pessoas} <span className="text-sm font-medium text-zinc-400">pessoa{v.pessoas === 1 ? "" : "s"} · {pct(v.pessoas)}%</span>
+              </p>
+              <p className="text-xs text-zinc-500 mt-0.5">{v.usos} uso{v.usos === 1 ? "" : "s"}</p>
+            </div>
+          ))}
+        </div>
+        {eventosPorTipo.length > 0 && (
+          <div className="bg-[#161b22] rounded-xl border border-white/10 overflow-hidden">
+            <table className="w-full text-sm">
+              <tbody>
+                {eventosPorTipo.map(([path, n]) => (
+                  <tr key={path} className="border-b border-white/5 last:border-0">
+                    <td className="px-4 py-2 text-zinc-200 text-xs">{labelForPath(path)}</td>
+                    <td className="px-4 py-2 text-right text-zinc-300 text-xs font-mono">{n}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* 3. Risco de churn */}
