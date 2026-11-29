@@ -7,6 +7,8 @@ import { formatPrice } from "@/lib/format";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import CheckoutButtons from "./checkout-buttons";
+import Navbar from "@/app/components/Navbar";
+import { PageHero, SiteFooter, DISPLAY, JAKARTA } from "@/app/_components/site/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -33,46 +35,36 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
 
   return (
-    <main className="min-h-screen">
-      <header className="bg-white border-b border-zinc-200 px-6 py-4 flex items-center justify-between">
-        <Link href="/" className="font-bold text-lg">Plataforma</Link>
-        {session ? (
-          <Link href="/dashboard" className="text-sm text-zinc-600 hover:text-zinc-900">
-            Minha Área
-          </Link>
-        ) : (
-          <Link href="/login" className="text-sm text-violet-600 font-semibold hover:underline">
-            Entrar
-          </Link>
-        )}
-      </header>
+    <main data-theme="light" className="min-h-screen bg-[#eef6fb] overflow-x-hidden">
+      <Navbar />
 
-      <div className="max-w-4xl mx-auto py-16 px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+      <PageHero
+        compact
+        align="left"
+        pill={product.type === "COURSE" ? "Curso Online" : "Produto Digital"}
+        title={product.title}
+      />
+
+      <div className="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
           <div className="md:col-span-2">
-            <span className="text-xs font-medium text-violet-600 uppercase tracking-wide">
-              {product.type === "COURSE" ? "Curso Online" : "Produto Digital"}
-            </span>
-            <h1 className="text-3xl font-bold mt-2 mb-4">{product.title}</h1>
-            <p className="text-zinc-600 leading-relaxed whitespace-pre-wrap">
-              {product.description}
-            </p>
+            <div className="bg-white rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_50px_-30px_rgba(15,45,74,0.45)]">
+              <p className="text-[#334e68] leading-relaxed whitespace-pre-wrap">{product.description}</p>
+            </div>
 
             {product.type === "COURSE" && product.modules.length > 0 && (
               <div className="mt-10">
-                <h2 className="font-semibold text-lg mb-4">Conteúdo do curso</h2>
+                <h2 className={`${DISPLAY} text-3xl sm:text-4xl text-[#0f2d4a] mb-6`}>Conteúdo <span className="text-[#3db8d4]">do curso</span></h2>
                 <div className="space-y-3">
                   {product.modules.map((mod) => (
-                    <div key={mod.id} className="border border-zinc-200 rounded-xl p-4">
-                      <h3 className="font-medium mb-2">{mod.title}</h3>
-                      <ul className="space-y-1">
+                    <div key={mod.id} className="bg-white rounded-[1.5rem] p-5">
+                      <h3 className="font-extrabold text-[#0f2d4a] mb-3">{mod.title}</h3>
+                      <ul className="space-y-1.5">
                         {mod.lessons.map((lesson) => (
-                          <li key={lesson.id} className="flex items-center gap-2 text-sm text-zinc-600">
+                          <li key={lesson.id} className="flex items-center gap-2 text-sm text-[#334e68]">
                             <span>{lesson.freePreview ? "▶️" : "🔒"}</span>
                             {lesson.title}
-                            {lesson.freePreview && (
-                              <span className="text-xs text-violet-500 font-medium">(prévia)</span>
-                            )}
+                            {lesson.freePreview && <span className="text-xs text-[#1a6aad] font-bold">(prévia)</span>}
                           </li>
                         ))}
                       </ul>
@@ -84,22 +76,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
 
           <div className="md:col-span-1">
-            <div className="bg-white border border-zinc-200 rounded-2xl p-6 sticky top-6">
+            <div className="bg-white rounded-[2rem] p-6 sticky top-20 shadow-[0_30px_60px_-30px_rgba(15,45,74,0.5)] ring-2 ring-[#3db8d4]/50">
               {product.coverImage && (
-                <img
-                  src={product.coverImage}
-                  alt={product.title}
-                  className="w-full h-40 object-cover rounded-xl mb-4"
-                />
+                <img src={product.coverImage} alt={product.title} className="w-full h-40 object-cover rounded-[1.25rem] mb-5" />
               )}
-              <p className="text-3xl font-bold mb-6">
-                {formatPrice(product.priceCents, product.currency)}
-              </p>
+              <p className={`${JAKARTA} text-4xl font-extrabold text-[#0f2d4a] mb-6`}>{formatPrice(product.priceCents, product.currency)}</p>
 
               {alreadyOwned ? (
                 <Link
                   href={product.type === "COURSE" ? `/curso/${product.slug}` : `/api/downloads/${product.id}`}
-                  className="block text-center w-full bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors"
+                  className="block text-center w-full bg-[#3db8d4] text-[#0f2d4a] py-3.5 rounded-full font-extrabold hover:bg-[#5cc8e8] transition-colors"
                 >
                   {product.type === "COURSE" ? "Acessar curso" : "Baixar arquivo"}
                 </Link>
@@ -112,13 +98,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 />
               )}
 
-              <p className="text-xs text-zinc-400 text-center mt-3">
-                Compra segura
-              </p>
+              <p className="text-xs text-zinc-500 text-center mt-3">Compra segura</p>
             </div>
           </div>
         </div>
       </div>
+
+      <SiteFooter />
     </main>
   );
 }

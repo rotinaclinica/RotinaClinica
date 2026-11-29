@@ -31,7 +31,7 @@ export default function RecuperarSenhaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f0f5f9] flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-[#eef6fb] flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-4">
           <Link href="/">
@@ -42,7 +42,7 @@ export default function RecuperarSenhaPage() {
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-8">
+        <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-8">
           {sent ? (
             <div className="text-center">
               <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -60,7 +60,7 @@ export default function RecuperarSenhaPage() {
             </div>
           ) : (
             <>
-              <h1 className="text-xl font-extrabold text-[#0f2d4a] mb-1">Esqueceu sua senha?</h1>
+              <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mb-2">Esqueceu sua senha?</h1>
               <p className="text-zinc-500 text-sm mb-6">Informe seu e-mail e enviaremos um link para redefinir sua senha.</p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -86,7 +86,7 @@ export default function RecuperarSenhaPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] disabled:opacity-40 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all"
+                  className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] disabled:opacity-40 disabled:cursor-not-allowed text-white px-6 py-3.5 rounded-full font-extrabold text-sm transition-all shadow-[0_12px_30px_-12px_rgba(26,106,173,0.8)]"
                 >
                   {loading ? "Enviando..." : "Enviar link de recuperação"}
                 </button>

@@ -5,7 +5,7 @@ import ThemeToggle from "@/app/components/ThemeToggle";
 
 export default function SairPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#0f2d4a] px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center rc-dark-glow px-4">
       <div className="fixed top-4 right-4 z-50">
         <ThemeToggle variant="switch" />
       </div>
@@ -14,7 +14,7 @@ export default function SairPage() {
           <Link href="/"><Logo variant="light" /></Link>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-2xl border border-white/10 p-8 text-center">
+        <div className="bg-white rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] p-8 text-center">
           <div className="w-16 h-16 rounded-2xl bg-[#0f2d4a] flex items-center justify-center mx-auto mb-6">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -23,7 +23,7 @@ export default function SairPage() {
             </svg>
           </div>
 
-          <h1 className="text-2xl font-extrabold text-[#0f2d4a] mb-2">Encerrar sessão</h1>
+          <h1 className="text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mb-3">Encerrar sessão</h1>
           <p className="text-zinc-700 text-sm leading-relaxed mb-8">
             Tem certeza que deseja sair da sua conta?<br />
             Você precisará fazer login novamente para acessar a plataforma.
@@ -36,7 +36,7 @@ export default function SairPage() {
             }}>
               <button
                 type="submit"
-                className="w-full bg-[#0f2d4a] hover:bg-[#1a4060] text-white py-3.5 rounded-xl font-bold text-sm transition-colors"
+                className="w-full bg-[#0f2d4a] hover:bg-[#1a4060] text-white py-3.5 rounded-full font-extrabold text-sm transition-colors"
               >
                 Sim, encerrar sessão
               </button>

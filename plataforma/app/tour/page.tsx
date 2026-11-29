@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
+import { DarkBackdrop, Pill, DISPLAY, Seta, Marquee, CtaBand, SiteFooter, BTN_PRIMARY, BTN_GHOST_DARK, BTN_NAVY } from "@/app/_components/site/ui";
 import { prescricoesMeta, PRESCRICOES_FILTROS } from "@/lib/prescricoes-meta";
 import { evolucoesMeta } from "@/lib/evolucoes-meta";
 import TourPrescricaoModal from "./TourPrescricaoModal";
@@ -159,37 +160,41 @@ const previewContents: Record<string, string> = Object.fromEntries(
 
 export default function TourPage() {
   return (
-    <main className="min-h-screen bg-white">
+    <main data-theme="light" className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-[#0a1e30] via-[#0f2d4a] to-[#1a4a6e] py-20 px-6 text-center">
-        <div className="max-w-3xl mx-auto">
-          <span className="inline-block bg-[#3db8d4]/20 text-[#3db8d4] text-xs font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-6 border border-[#3db8d4]/30">
-            Veja como funciona nosso ecossistema
-          </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight mb-5">
-            Veja o que está dentro{" "}
-            <span className="text-[#3db8d4]">da nossa plataforma</span>
-          </h1>
-          <p className="text-[#b8d8ee] text-lg leading-relaxed mb-8">
-            Conteúdo completo: prescrições prontas, calculadoras clínicas validadas, curso em vídeo e conteúdos offline — tudo para estudantes e para quem atua na linha de frente.
-          </p>
-          <Link
-            href="/assinatura"
-            className="inline-flex items-center gap-2 bg-[#3db8d4] hover:bg-[#2fa8c4] text-[#0f2d4a] font-bold px-10 py-4 rounded-xl transition-all shadow-lg text-lg"
-          >
-            Assine agora
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </Link>
+      <section className="relative overflow-hidden bg-[#0b2238] text-white">
+        <DarkBackdrop />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24 text-center">
+          <div className="rc-pop">
+            <Pill>Veja como funciona nosso ecossistema</Pill>
+            <h1 className={`mt-6 ${DISPLAY} text-[2.5rem] sm:text-6xl lg:text-7xl`}>
+              Veja o que está dentro <span className="text-[#3db8d4]">da nossa plataforma</span>
+            </h1>
+            <p className="mt-6 text-[#b8d8ee] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+              Conteúdo completo: prescrições prontas, calculadoras clínicas validadas, curso em vídeo e conteúdos offline — tudo para estudantes e para quem atua na linha de frente.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/assinatura" className={BTN_PRIMARY}>
+                Assine agora
+                <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
+              </Link>
+              <Link href="/teste?utm_source=site&utm_medium=tour-hero&utm_campaign=teste-gratis" className={BTN_GHOST_DARK}>
+                Testar grátis por 7 dias
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
+      <Marquee />
+
       {/* Seção 0 — Modelos de Evolução */}
-      <section className="py-20 px-6 bg-[#f0f7ff]">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#eef6fb]">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           {/* Mockup */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl overflow-hidden order-2 md:order-1">
+          <div className="bg-white rounded-[1.75rem] ring-1 ring-[#0f2d4a]/10 shadow-[0_30px_60px_-25px_rgba(15,45,74,0.45)] overflow-hidden order-2 md:order-1">
             <WindowBar label={`Modelos de Evolução · ${evolucoesMeta.length} modelos`} />
             <div className="p-4 space-y-1">
               {evolucoesMeta.slice(0, 8).map((e) => {
@@ -222,11 +227,11 @@ export default function TourPage() {
           </div>
 
           <div className="order-1 md:order-2">
-            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-xs font-bold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-sm font-bold tracking-widest uppercase">
               Modelos de Evolução
               <span className="bg-[#3db8d4] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-normal normal-case">NOVO</span>
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               {`${evolucoesMeta.length} modelos de evolução prontos para usar`}
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -249,11 +254,11 @@ export default function TourPage() {
       </section>
 
       {/* Seção 1 — Prescrições */}
-      <section className="py-20 px-6">
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           <div>
-            <span className="text-[#1a6aad] text-xs font-bold tracking-widest uppercase">Condutas clínicas</span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <span className="text-[#1a6aad] text-sm font-bold tracking-widest uppercase">Condutas clínicas</span>
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               {`Mais de ${prescricoesMeta.length} modelos de prescrição e conteúdos práticos`}
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -344,14 +349,14 @@ export default function TourPage() {
       </section>
 
       {/* Seção 2 — Casos Clínicos */}
-      <section className="py-20 px-6 bg-[#f0f7ff]">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#eef6fb]">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-xs font-bold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-sm font-bold tracking-widest uppercase">
               Casos Clínicos
               <span className="bg-[#1a6aad] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-normal normal-case">SEMANAL</span>
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               Um novo caso toda semana com raciocínio diagnóstico e conduta
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -374,10 +379,10 @@ export default function TourPage() {
       </section>
 
       {/* Seção 3 — Cursos e Videoaulas (Destravando o Plantão) */}
-      <section className="py-20 px-6">
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           {/* Mockup */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl overflow-hidden order-2 md:order-1">
+          <div className="bg-white rounded-[1.75rem] ring-1 ring-[#0f2d4a]/10 shadow-[0_30px_60px_-25px_rgba(15,45,74,0.45)] overflow-hidden order-2 md:order-1">
             <div className="bg-gradient-to-r from-[#0f2d4a] to-[#1a6aad] p-5">
               <span className="text-[10px] text-[#3db8d4] font-bold tracking-widest uppercase block mb-1">Curso em vídeo</span>
               <h3 className="text-white font-extrabold text-lg leading-tight">Destravando o Plantão</h3>
@@ -405,11 +410,11 @@ export default function TourPage() {
           </div>
 
           <div className="order-1 md:order-2">
-            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-xs font-bold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-sm font-bold tracking-widest uppercase">
               Cursos em vídeo
               <span className="bg-[#3db8d4] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-normal normal-case">NOVO</span>
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               Destravando o Plantão
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -430,11 +435,11 @@ export default function TourPage() {
       </section>
 
       {/* Seção 4 — Materiais, Ebooks e Aulas */}
-      <section className="py-20 px-6 bg-[#f0f7ff]">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#eef6fb]">
         <div className="max-w-6xl mx-auto">
           <div className="mb-10">
-            <span className="text-[#1a6aad] text-xs font-bold tracking-widest uppercase">Materiais, Ebooks e Aulas</span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <span className="text-[#1a6aad] text-sm font-bold tracking-widest uppercase">Materiais, Ebooks e Aulas</span>
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               Guias práticos para download
             </h2>
             <p className="text-[#334e68] leading-relaxed max-w-2xl">
@@ -446,7 +451,7 @@ export default function TourPage() {
       </section>
 
       {/* Seção 5 — Calculadoras */}
-      <section className="py-20 px-6">
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           {/* Mockup dark — espelha o app real */}
           <div className="rounded-2xl overflow-hidden shadow-2xl order-2 md:order-1 bg-[#0a1220]">
@@ -478,8 +483,8 @@ export default function TourPage() {
           </div>
 
           <div className="order-1 md:order-2">
-            <span className="text-[#1a6aad] text-xs font-bold tracking-widest uppercase">Calculadoras e Escores</span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <span className="text-[#1a6aad] text-sm font-bold tracking-widest uppercase">Calculadoras e Escores</span>
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               {calculadoras.length} calculadoras clínicas validadas
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -503,11 +508,11 @@ export default function TourPage() {
 
 
       {/* Seção 6 — CID-10 */}
-      <section className="py-20 px-6 bg-[#f0f7ff]">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#eef6fb]">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           <div>
-            <span className="text-[#1a6aad] text-xs font-bold tracking-widest uppercase">CID-10</span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <span className="text-[#1a6aad] text-sm font-bold tracking-widest uppercase">CID-10</span>
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               Classificação Internacional de Doenças na palma da mão
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -525,7 +530,7 @@ export default function TourPage() {
           </div>
 
           {/* Mockup */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl overflow-hidden">
+          <div className="bg-white rounded-[1.75rem] ring-1 ring-[#0f2d4a]/10 shadow-[0_30px_60px_-25px_rgba(15,45,74,0.45)] overflow-hidden">
             <WindowBar label="CID-10 · Classificação Internacional" />
             <div className="p-4">
               <div className="flex items-center gap-2 bg-[#f8fafc] border border-zinc-200 rounded-xl px-4 py-2.5 mb-4 shadow-sm">
@@ -556,10 +561,10 @@ export default function TourPage() {
       </section>
 
       {/* Seção 7 — Anotações */}
-      <section className="py-20 px-6">
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           {/* Mockup */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl overflow-hidden order-2 md:order-1">
+          <div className="bg-white rounded-[1.75rem] ring-1 ring-[#0f2d4a]/10 shadow-[0_30px_60px_-25px_rgba(15,45,74,0.45)] overflow-hidden order-2 md:order-1">
             <WindowBar label="Anotações · Bloco de notas clínico" />
             <div className="flex h-[340px]">
               {/* Lista lateral */}
@@ -611,11 +616,11 @@ export default function TourPage() {
           </div>
 
           <div className="order-1 md:order-2">
-            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-xs font-bold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-sm font-bold tracking-widest uppercase">
               Anotações
               <span className="bg-[#3db8d4] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-normal normal-case">NOVO</span>
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               Seu bloco de notas clínico, sempre com você
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -635,14 +640,14 @@ export default function TourPage() {
       </section>
 
       {/* Seção 8 — Desafio Clínico Diário */}
-      <section className="py-20 px-6 bg-[#f0f7ff]">
+      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#eef6fb]">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-xs font-bold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#1a6aad] text-sm font-bold tracking-widest uppercase">
               Desafio Clínico Diário
               <span className="bg-[#3db8d4] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-normal normal-case">NOVO</span>
             </span>
-            <h2 className="text-3xl font-extrabold text-[#0f2d4a] mt-2 mb-4 leading-tight">
+            <h2 className="mt-3 mb-5 font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] text-3xl sm:text-4xl lg:text-5xl">
               3 questões médicas por dia, sem quebrar a sequência
             </h2>
             <p className="text-[#334e68] leading-relaxed mb-6">
@@ -661,7 +666,7 @@ export default function TourPage() {
           </div>
 
           {/* Mockup */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl overflow-hidden">
+          <div className="bg-white rounded-[1.75rem] ring-1 ring-[#0f2d4a]/10 shadow-[0_30px_60px_-25px_rgba(15,45,74,0.45)] overflow-hidden">
             <WindowBar label="Desafio Clínico Diário · Questão do dia" />
             <div className="p-5 space-y-4">
               {/* Header com streak */}
@@ -717,51 +722,20 @@ export default function TourPage() {
       </section>
 
       {/* CTA final */}
-      <section className="py-20 px-6 bg-gradient-to-br from-[#0a1e30] via-[#0f2d4a] to-[#1a4a6e] text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">
-            Pronto para atender com mais segurança?
-          </h2>
-          <p className="text-[#b8d8ee] text-lg mb-8">
-            Acesse tudo isso por menos de R$1,20 por dia com a assinatura anual.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/teste?utm_source=site&utm_medium=tour&utm_campaign=teste-gratis"
-              className="inline-flex items-center justify-center gap-2 bg-[#3db8d4] hover:bg-[#2fa8c4] text-[#0f2d4a] font-bold px-10 py-4 rounded-xl transition-all shadow-lg text-lg"
-            >
-              Agora teste você: 7 dias grátis
-              <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </Link>
-            <Link
-              href="/assinatura"
-              className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border-2 border-white/70 hover:border-white text-white font-bold px-8 py-4 rounded-xl transition-all text-lg"
-            >
-              Ver planos e assinar
-            </Link>
-          </div>
-          <p className="text-[#6a9ab8] text-sm mt-4">Garantia de 7 dias — reembolso total se não gostar.</p>
-        </div>
-      </section>
+      <CtaBand
+        title={<>Pronto para atender<br />com mais segurança?</>}
+        subtitle="Acesse tudo isso por menos de R$1,20 por dia com a assinatura anual. Garantia de 7 dias — reembolso total se não gostar."
+      >
+        <Link href="/teste?utm_source=site&utm_medium=tour&utm_campaign=teste-gratis" className={BTN_NAVY}>
+          Agora teste você: 7 dias grátis
+          <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
+        </Link>
+        <Link href="/assinatura" className="inline-flex items-center justify-center gap-2 border-2 border-[#0f2d4a]/30 hover:border-[#0f2d4a] text-[#0f2d4a] font-bold px-8 py-4 rounded-full transition-all text-base sm:text-lg">
+          Ver planos e assinar
+        </Link>
+      </CtaBand>
 
-      {/* Footer */}
-      <footer className="bg-[#0f2d4a] text-white">
-        <div className="max-w-7xl mx-auto px-6 py-10">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-[#9ec4de] text-sm font-bold">Rotina Clínica</p>
-            <div className="flex gap-6 text-sm text-[#9ec4de]">
-              <Link href="/termos" className="hover:text-white transition-colors">Termos de Uso</Link>
-              <Link href="/privacidade" className="hover:text-white transition-colors">Privacidade</Link>
-              <Link href="/assinatura" className="hover:text-white transition-colors">Planos</Link>
-            </div>
-          </div>
-          <div className="border-t border-white/10 mt-6 pt-5 text-center text-xs text-[#5a8caa]">
-            © {new Date().getFullYear()} Rotina Clínica — Todos os direitos reservados.
-            <br />
-            Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

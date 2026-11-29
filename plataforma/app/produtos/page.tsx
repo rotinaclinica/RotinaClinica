@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
-import { Logo } from "@/app/components/Navbar";
+import Reveal from "@/app/_components/home/Reveal";
+import { PageHero, Marquee, SectionHeading, SiteFooter, DISPLAY, JAKARTA, Seta, BTN_PRIMARY } from "@/app/_components/site/ui";
 import { prescricoesMeta } from "@/lib/prescricoes-meta";
 import { shareMeta } from "@/lib/seo";
 
@@ -62,155 +63,90 @@ const FREE_EBOOKS_LIST = [
 
 export default function ProdutosPage() {
   return (
-    <main className="min-h-screen bg-[#f7fafc]">
+    <main data-theme="light" className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />
 
-      {/* Header */}
-      <section className="bg-[#0f2d4a] py-14 px-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-3">
-            Ebooks e Cursos
-          </h1>
-          <p className="text-[#9ec4de] text-lg">
-            Materiais desenvolvidos para médicos e estudantes que querem ir além.
-          </p>
+      <PageHero
+        pill="Ebooks e cursos"
+        title="Materiais para"
+        highlight="ir além"
+        subtitle="Materiais desenvolvidos para médicos e estudantes que querem ir além."
+      />
+
+      {/* Gratuitos — destaque no topo */}
+      <section className="px-4 sm:px-6 py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeading eyebrow="Sem custo" title="Comece por aqui" highlight="grátis" />
+          <Reveal>
+            <div className="relative overflow-hidden rounded-[2.25rem] bg-[#0f2d4a] text-white">
+              <div aria-hidden="true" className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#3db8d4]/25 blur-3xl" />
+              <div className="relative flex flex-col md:flex-row">
+                <div className="md:w-2/5 flex items-center justify-center p-6 md:p-10">
+                  <img src="/images/ebooks-gratuitos-bundle.png" alt="3 ebooks gratuitos do Rotina Clínica" className="w-full max-w-xs md:max-w-none object-contain rounded-[1.5rem] drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)] rc-float" style={{ ["--rc-rot" as string]: "-2deg" }} />
+                </div>
+                <div className="md:w-3/5 p-6 sm:p-10 flex flex-col justify-center">
+                  <span className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest mb-3">Download gratuito</span>
+                  <h3 className={`${DISPLAY} text-2xl sm:text-4xl mb-4`}>
+                    Faça o download gratuito de materiais que irão impactar grandemente na sua prática clínica
+                  </h3>
+                  <p className="text-sm text-[#b8d8ee] mb-6">Preencha um único cadastro e baixe os 3 ebooks de uma vez.</p>
+                  <ul className="space-y-3 mb-8">
+                    {FREE_EBOOKS_LIST.map((e, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className={`shrink-0 w-7 h-7 rounded-full bg-[#3db8d4] text-[#0f2d4a] text-sm font-extrabold flex items-center justify-center ${JAKARTA}`}>{i + 1}</span>
+                        <div className="pt-0.5">
+                          <span className="text-sm sm:text-base font-bold text-white">{e.title}</span>
+                          <span className="text-xs sm:text-sm text-[#9ec4de] ml-1">— {e.description}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/download/ebooks-gratuitos" className={`${BTN_PRIMARY} self-start`}>
+                    Baixar os 3 ebooks gratuitamente
+                    <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Gratuitos — destaque no topo */}
-      <section className="max-w-5xl mx-auto px-6 pt-14 pb-6">
-        <div className="flex items-center gap-3 mb-6">
-          <h2 className="text-2xl font-extrabold text-[#0f2d4a]">Comece por aqui — grátis</h2>
-          <span className="bg-[#3db8d4]/15 text-[#1a6aad] text-xs font-bold px-3 py-1 rounded-full border border-[#3db8d4]/30">Sem custo</span>
-        </div>
+      <Marquee items={["Manual de Prescrições", "Sedação, IOT e VM", "Destravando o Plantão", "Ebooks gratuitos"]} />
 
-        {/* Banner unificado dos 3 ebooks */}
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-          <div className="flex flex-col md:flex-row">
-            {/* Imagem */}
-            <div className="md:w-2/5 bg-white flex items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-zinc-100">
-              <img
-                src="/images/ebooks-gratuitos-bundle.png"
-                alt="3 ebooks gratuitos do Rotina Clínica"
-                className="w-full max-w-xs md:max-w-none object-contain"
-              />
-            </div>
-
-            {/* Conteúdo */}
-            <div className="md:w-3/5 p-7 md:p-10 flex flex-col justify-center">
-              <span className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest mb-2">Download gratuito</span>
-              <h3 className="text-xl md:text-2xl font-extrabold text-[#0f2d4a] mb-3 leading-tight">
-                Faça o download gratuito de materiais que irão impactar grandemente na sua prática clínica
-              </h3>
-              <p className="text-sm text-zinc-600 mb-5">
-                Preencha um único cadastro e baixe os 3 ebooks de uma vez.
-              </p>
-
-              {/* Lista dos 3 ebooks */}
-              <ul className="space-y-3 mb-7">
-                {FREE_EBOOKS_LIST.map((e, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#3db8d4]/20 text-[#1a6aad] text-xs font-bold flex items-center justify-center">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <span className="text-sm font-semibold text-[#0f2d4a]">{e.title}</span>
-                      <span className="text-xs text-zinc-600 ml-1">— {e.description}</span>
+      {/* O que produzimos */}
+      <section className="px-4 sm:px-6 py-16 sm:py-24 bg-[#eef6fb]">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeading eyebrow="Ebooks e cursos" title="O que" highlight="produzimos" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {PAID_PRODUCTS.map((p, i) => (
+              <Reveal key={p.title} delay={i * 90}>
+                <div className="group h-full bg-white rounded-[2rem] overflow-hidden flex flex-col transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_20px_50px_-30px_rgba(15,45,74,0.45)]">
+                  <div className={`relative flex items-center justify-center h-64 overflow-hidden ${["bg-[#0f2d4a]", "bg-[#3db8d4]", "bg-[#1a6aad]"][i % 3]}`}>
+                    <img src={p.image} alt={p.title} className="h-full w-full object-contain p-6 group-hover:scale-105 transition-transform duration-500 drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]" />
+                    <span className="absolute top-4 left-4 bg-white text-[#0f2d4a] text-xs font-extrabold px-3 py-1 rounded-full">{p.tag}</span>
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="font-extrabold text-[#0f2d4a] text-xl mb-2">{p.title}</h3>
+                    <p className="text-[#334e68] text-sm flex-1 mb-5 leading-relaxed">{p.description}</p>
+                    <span className={`${JAKARTA} text-3xl font-extrabold text-[#0f2d4a] mb-4`}>{p.price}</span>
+                    <div className="flex flex-col gap-2">
+                      <Link href={p.href} className="w-full text-center bg-[#0f2d4a] hover:bg-[#1a4a6e] text-white font-bold text-sm py-3 rounded-full transition-colors">
+                        Comprar →
+                      </Link>
+                      <a href={p.hotmart} target="_blank" rel="noopener noreferrer" className="w-full text-center text-xs text-[#6a8fa5] hover:text-[#0f2d4a] transition-colors underline underline-offset-2">
+                        Ou comprar via Hotmart
+                      </a>
                     </div>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href="/download/ebooks-gratuitos"
-                className="inline-block bg-[#3db8d4] hover:bg-[#2fa8c4] text-[#0f2d4a] font-bold px-8 py-4 rounded-xl text-base transition-colors shadow-md text-center"
-              >
-                Baixar os 3 ebooks gratuitamente →
-              </Link>
-            </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Divisor */}
-      <div className="max-w-5xl mx-auto px-6">
-        <hr className="border-zinc-200" />
-      </div>
-
-      {/* O que produzimos */}
-      <section className="max-w-5xl mx-auto px-6 py-10 pb-14">
-        <h2 className="text-2xl font-extrabold text-[#0f2d4a] mb-8">O que produzimos</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {PAID_PRODUCTS.map((p) => (
-            <div
-              key={p.title}
-              className="group bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:shadow-xl hover:border-[#3db8d4] transition-all flex flex-col"
-            >
-              <div className="relative bg-white flex items-center justify-center h-60 overflow-hidden border-b border-zinc-100">
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="h-full w-full object-contain p-4 group-hover:scale-105 transition-transform duration-300"
-                />
-                <span className="absolute top-3 left-3 bg-[#0f2d4a] text-white text-xs font-bold px-3 py-1 rounded-full">
-                  {p.tag}
-                </span>
-              </div>
-              <div className="p-5 flex flex-col flex-1">
-                <h3 className="font-bold text-[#0f2d4a] text-lg mb-1 group-hover:text-[#1a6aad] transition-colors">
-                  {p.title}
-                </h3>
-                <p className="text-[#334e68] text-sm flex-1 mb-4">{p.description}</p>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl font-extrabold text-[#0f2d4a]">{p.price}</span>
-                </div>
-                <div className="flex flex-col gap-2">
-                  {p.href ? (
-                    <>
-                      <Link
-                        href={p.href}
-                        className="w-full text-center bg-[#0f2d4a] hover:bg-[#1a4a6e] text-white font-semibold text-sm py-2.5 rounded-xl transition-colors"
-                      >
-                        Comprar →
-                      </Link>
-                      <a
-                        href={p.hotmart}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full text-center text-xs text-[#6a8fa5] hover:text-[#0f2d4a] transition-colors underline underline-offset-2"
-                      >
-                        Ou comprar via Hotmart
-                      </a>
-                    </>
-                  ) : (
-                    <a
-                      href={p.hotmart}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full text-center bg-[#0f2d4a] hover:bg-[#1a4a6e] text-white font-semibold text-sm py-2.5 rounded-xl transition-colors"
-                    >
-                      Comprar →
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-[#0f2d4a] text-white mt-0">
-        <div className="max-w-5xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <Logo variant="light" />
-          <p className="text-xs text-[#5a8caa]">
-            © {new Date().getFullYear()} Rotina Clínica — Todos os direitos reservados.
-            <br />
-            Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

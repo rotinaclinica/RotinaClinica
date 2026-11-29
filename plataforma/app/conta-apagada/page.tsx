@@ -26,7 +26,7 @@ export default function ContaApagadaPage() {
         </div>
         <Link
           href="/"
-          className="inline-block bg-[#1a6aad] hover:bg-[#0f2d4a] text-white px-6 py-2.5 rounded-xl font-bold text-sm"
+          className="inline-block bg-[#1a6aad] hover:bg-[#0f2d4a] text-white px-6 py-3 rounded-full font-extrabold text-sm"
         >
           Voltar ao site
         </Link>

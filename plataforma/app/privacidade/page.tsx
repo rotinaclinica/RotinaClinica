@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
+import { SiteFooter } from "@/app/_components/site/ui";
 
 export const metadata = { title: "Política de Privacidade · Rotina Clínica" };
 
@@ -58,9 +59,9 @@ export default function PrivacidadePage() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-[#f8fafc]">
+      <div data-theme="light" className="min-h-screen bg-[#eef6fb]">
         {/* Header */}
-        <div className="bg-[#0f2d4a] px-6 py-12">
+        <div className="rc-dark-glow px-4 sm:px-6 py-12 sm:py-16">
           <div className="max-w-3xl mx-auto">
             <Link href="/" className="inline-flex items-center gap-1.5 text-[#9ec4de] hover:text-white text-sm mb-6 transition-colors">
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +70,7 @@ export default function PrivacidadePage() {
               Voltar ao site
             </Link>
             <p className="text-[#3db8d4] text-xs font-bold tracking-widest uppercase mb-2">Rotina Clínica</p>
-            <h1 className="text-3xl font-extrabold text-white mb-3">Política de Privacidade</h1>
+            <h1 className="text-4xl sm:text-6xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-white mb-4">Política de Privacidade</h1>
             <p className="text-[#9ec4de] text-sm leading-relaxed max-w-xl">
               Esta plataforma coleta apenas os dados necessários para a prestação do serviço. Seus dados são tratados com segurança e em conformidade com a LGPD.
             </p>
@@ -79,7 +80,7 @@ export default function PrivacidadePage() {
         {/* Conteúdo */}
         <div className="max-w-3xl mx-auto px-6 py-12 space-y-4">
           {sections.map((s) => (
-            <div key={s.titulo} className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6">
+            <div key={s.titulo} className="bg-white rounded-[1.75rem] shadow-[0_20px_50px_-35px_rgba(15,45,74,0.5)] p-6 sm:p-7">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-9 h-9 rounded-xl bg-[#e8f4fd] flex items-center justify-center shrink-0">
                   {s.icone}
@@ -106,6 +107,7 @@ export default function PrivacidadePage() {
             Última atualização: novembro de 2026
           </p>
         </div>
+        <SiteFooter />
       </div>
     </>
   );

@@ -98,14 +98,14 @@ export default function DownloadPage({ params }: { params: Promise<{ slug: strin
 
   if (done) {
     return (
-      <div className="min-h-screen bg-[#f7fafc] flex flex-col items-center justify-center px-6 text-center">
-        <div className="bg-white rounded-2xl shadow-lg p-10 max-w-md w-full">
+      <div className="min-h-screen bg-[#eef6fb] flex flex-col items-center justify-center px-6 text-center">
+        <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-10 max-w-md w-full">
           <div className="text-5xl mb-4">📥</div>
           <h2 className="text-2xl font-extrabold text-[#0f2d4a] mb-2">Download iniciado!</h2>
           <p className="text-zinc-500 mb-6">
             Obrigado pelas respostas. Seu e-book <strong>{meta.title}</strong> está sendo baixado.
           </p>
-          <div className="bg-[#0f2d4a] rounded-xl px-5 py-5 mb-6 text-left">
+          <div className="rc-dark-glow rounded-[1.5rem] px-5 py-5 mb-6 text-left">
             <p className="text-white font-bold">Gostou do material?</p>
             <p className="text-[#a9bccd] text-sm mt-1 mb-4">
               Teste a plataforma por 7 dias: condutas, modelos de evolução e calculadoras liberadas!
@@ -126,9 +126,9 @@ export default function DownloadPage({ params }: { params: Promise<{ slug: strin
   }
 
   return (
-    <div className="min-h-screen bg-[#f7fafc]">
+    <div className="min-h-screen bg-[#eef6fb]">
       {/* Header */}
-      <header className="bg-[#0f2d4a] px-6 py-4">
+      <header className="rc-dark-glow px-6 py-4">
         <div className="max-w-2xl mx-auto">
           <Link href="/"><Logo variant="light" /></Link>
         </div>
@@ -137,11 +137,11 @@ export default function DownloadPage({ params }: { params: Promise<{ slug: strin
       <main className="max-w-2xl mx-auto px-6 py-10">
         <div className="mb-8">
           <span className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest">Download gratuito</span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0f2d4a] mt-1 mb-2">{meta.title}</h1>
+          <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mt-2 mb-3">{meta.title}</h1>
           <p className="text-zinc-500">Preencha o questionário abaixo para liberar seu download.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-6 md:p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-6 md:p-8 space-y-6">
 
           {/* Nome */}
           <div>

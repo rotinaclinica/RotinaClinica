@@ -58,16 +58,16 @@ function RegistroForm() {
   // Cadastros desativados temporariamente
   if (process.env.NEXT_PUBLIC_REGISTRATION_OPEN !== "true") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f0f7ff] px-6">
+      <div className="min-h-screen flex items-center justify-center bg-[#eef6fb] px-6">
         <div className="w-full max-w-sm text-center">
           <Link href="/"><Logo variant="dark" /></Link>
-          <div className="mt-10 bg-white border border-zinc-200 rounded-2xl p-8 shadow-sm">
+          <div className="mt-10 bg-white rounded-[2rem] p-8 shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)]">
             <div className="w-14 h-14 bg-[#e8f4fc] rounded-2xl flex items-center justify-center mx-auto mb-4">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a6aad" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
             </div>
-            <h1 className="text-xl font-extrabold text-[#0f2d4a] mb-2">Em breve</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mb-2">Em breve</h1>
             <p className="text-zinc-500 text-sm leading-relaxed mb-6">
               Os cadastros serão abertos em breve. Se já tem conta,{" "}
               <Link href="/login" className="text-[#1a6aad] font-semibold hover:underline">entre por aqui</Link>.
@@ -205,9 +205,9 @@ function RegistroForm() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f0f7ff]">
+    <div className="min-h-screen flex bg-[#eef6fb]">
       {/* Painel esquerdo */}
-      <div className="hidden lg:flex flex-col justify-between w-96 h-screen self-start sticky top-0 bg-[#0f2d4a] p-10 overflow-y-auto border-r border-white/5">
+      <div className="hidden lg:flex flex-col justify-between w-96 h-screen self-start sticky top-0 rc-dark-glow p-10 overflow-y-auto border-r border-white/5">
         <Link href="/"><Logo variant="light" /></Link>
 
         <div className="space-y-6">
@@ -217,7 +217,7 @@ function RegistroForm() {
           </div>
 
           <div>
-            <p className="text-white font-extrabold text-lg leading-snug mb-1">
+            <p className="text-white font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-3xl mb-3">
               Comece sua jornada.
             </p>
             <p className="text-[#9ec4de] text-sm leading-relaxed">
@@ -276,7 +276,7 @@ function RegistroForm() {
             </div>
           )}
 
-          <h1 className="text-2xl font-extrabold text-[#0f2d4a] mb-1">Crie sua conta</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mb-2">Crie sua conta</h1>
           <p className="text-[#1e3a52] text-sm mb-8">
             {plan ? "Crie sua conta para finalizar a assinatura." : "Leva menos de 1 minuto."}
           </p>
@@ -440,7 +440,7 @@ function RegistroForm() {
             <button
               type="submit"
               disabled={loading || passwordMismatch || !terms}
-              className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] disabled:opacity-40 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold text-sm transition-all"
+              className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] disabled:opacity-40 disabled:cursor-not-allowed text-white py-3.5 rounded-full font-extrabold text-sm transition-all shadow-[0_12px_30px_-12px_rgba(26,106,173,0.8)]"
             >
               {loading ? "Criando conta..." : plan ? "Criar conta e continuar" : "Criar conta grátis"}
             </button>

@@ -96,8 +96,8 @@ export default function EbooksGratuitosPage() {
 
   if (downloads !== null) {
     return (
-      <div className="min-h-screen bg-[#f7fafc]">
-        <header className="bg-[#0f2d4a] px-6 py-4">
+      <div className="min-h-screen bg-[#eef6fb]">
+        <header className="rc-dark-glow px-6 py-4">
           <div className="max-w-3xl mx-auto">
             <Link href="/"><Logo variant="light" /></Link>
           </div>
@@ -131,7 +131,7 @@ export default function EbooksGratuitosPage() {
               return (
                 <div
                   key={d.slug}
-                  className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col"
+                  className="bg-white rounded-[1.75rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] overflow-hidden flex flex-col"
                 >
                   <div className="h-52 bg-zinc-50 flex items-center justify-center border-b border-zinc-100 overflow-hidden">
                     {info?.image && (
@@ -160,7 +160,7 @@ export default function EbooksGratuitosPage() {
           </div>
 
           {/* Subscription promo banner */}
-          <div className="bg-[#0f2d4a] rounded-2xl overflow-hidden mb-8">
+          <div className="rc-dark-glow rounded-[2rem] overflow-hidden mb-8">
             <div className="p-7 md:p-8">
               <p className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest mb-2">Plataforma completa</p>
               <h3 className="text-xl font-extrabold text-white mb-2 leading-tight">
@@ -216,8 +216,8 @@ export default function EbooksGratuitosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7fafc]">
-      <header className="bg-[#0f2d4a] px-6 py-4">
+    <div className="min-h-screen bg-[#eef6fb]">
+      <header className="rc-dark-glow px-6 py-4">
         <div className="max-w-2xl mx-auto">
           <Link href="/"><Logo variant="light" /></Link>
         </div>
@@ -226,7 +226,7 @@ export default function EbooksGratuitosPage() {
       <main className="max-w-2xl mx-auto px-6 py-10">
         <div className="mb-8">
           <span className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest">3 materiais gratuitos</span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0f2d4a] mt-1 mb-2">
+          <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] mt-2 mb-3">
             Download gratuito de ebooks
           </h1>
           <p className="text-zinc-500">
@@ -234,7 +234,7 @@ export default function EbooksGratuitosPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-6 md:p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-6 md:p-8 space-y-6">
 
           <div>
             <label className="block text-sm font-semibold text-[#0f2d4a] mb-1.5">Nome completo *</label>

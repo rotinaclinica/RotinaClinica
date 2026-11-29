@@ -24,3 +24,58 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-jakarta), system-ui, sans-serif;
 }
+
+/* ── Home: animações (reveal, flutuação, faixa contínua) ── */
+.rc-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rc-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rc-float {
+  0%, 100% { transform: translateY(0) rotate(var(--rc-rot, 0deg)); }
+  50% { transform: translateY(-12px) rotate(var(--rc-rot, 0deg)); }
+}
+.rc-float {
+  animation: rc-float 6s ease-in-out infinite;
+}
+
+@keyframes rc-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.rc-marquee {
+  animation: rc-marquee 38s linear infinite;
+  width: max-content;
+}
+
+@keyframes rc-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.rc-pop {
+  animation: rc-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Fundo escuro com brilhos e grade (versão em CSS do DarkBackdrop, para painéis simples) */
+.rc-dark-glow {
+  background-color: #0b2238;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(61, 184, 212, 0.28), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(26, 106, 173, 0.45), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+}
+
+.rc-no-scrollbar { scrollbar-width: none; }
+.rc-no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-reveal { opacity: 1; transform: none; transition: none; }
+  .rc-float, .rc-marquee, .rc-pop { animation: none; }
+}

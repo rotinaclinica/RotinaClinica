@@ -1,5 +1,7 @@
 import Navbar from "@/app/components/Navbar";
-import { Logo } from "@/app/components/Navbar";
+import Link from "next/link";
+import Reveal from "@/app/_components/home/Reveal";
+import { PageHero, Marquee, SectionHeading, CtaBand, SiteFooter, DISPLAY, JAKARTA, Seta, BTN_NAVY } from "@/app/_components/site/ui";
 import TurmaCarousel from "@/app/components/TurmaCarousel";
 import { shareMeta } from "@/lib/seo";
 
@@ -16,158 +18,117 @@ export const metadata = {
 
 export default function ConhecaPage() {
   return (
-    <main className="min-h-screen bg-[#f7fafc]">
+    <main data-theme="light" className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />
 
-      {/* Hero */}
-      <section className="bg-[#0f2d4a] py-20 px-6 text-center">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-extrabold text-white mb-4">Conheça o Rotina Clínica</h1>
-          <p className="text-[#9ec4de] text-lg leading-relaxed">
-            Nosso objetivo é encurtar a distância entre a teoria e a prática médica. Conheça a história, a missão e os valores de quem está com você no plantão.
-          </p>
+      <PageHero
+        pill="Sobre nós"
+        title="Conheça o"
+        highlight="Rotina Clínica"
+        subtitle="Nosso objetivo é encurtar a distância entre a teoria e a prática médica. Conheça a história, a missão e os valores de quem está com você no plantão."
+      />
+
+      <Marquee items={["Inovação", "Eficiência", "Qualidade", "Comprometimento", "Integridade"]} />
+
+      {/* Missão, valores, conexão */}
+      <section className="px-4 sm:px-6 py-16 sm:py-24 bg-white">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Reveal className="md:row-span-2">
+            <div className="relative h-full overflow-hidden rounded-[2rem] bg-[#0f2d4a] text-white p-7 sm:p-10 flex flex-col justify-between min-h-[300px]">
+              <div aria-hidden="true" className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#3db8d4]/25 blur-3xl" />
+              <span className="relative text-[#3db8d4] text-sm font-bold tracking-widest uppercase">Nossa missão</span>
+              <p className={`relative mt-8 ${JAKARTA} text-2xl sm:text-3xl font-extrabold leading-snug`}>
+                Promover a educação médica através de casos clínicos reais, embasamento teórico com referências consolidadas e atuais, além da experiência clínica do dia a dia.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="h-full rounded-[2rem] bg-[#3db8d4] text-[#0f2d4a] p-7 sm:p-8">
+              <span className="text-sm font-bold tracking-widest uppercase">Nossos valores</span>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {["Inovação", "Eficiência", "Qualidade", "Comprometimento", "Integridade"].map((v) => (
+                  <span key={v} className="bg-white/70 text-[#0f2d4a] text-sm font-bold px-4 py-2 rounded-full">{v}</span>
+                ))}
+              </div>
+              <p className="mt-5 text-[#0f2d4a]/80 leading-relaxed">Esses são os pilares que guiam cada conteúdo, cada curso e cada interação com a nossa comunidade.</p>
+            </div>
+          </Reveal>
+          <Reveal delay={180}>
+            <div className="h-full rounded-[2rem] bg-[#1a6aad] text-white p-7 sm:p-8">
+              <h2 className={`${DISPLAY} text-2xl sm:text-3xl`}>Nós já estivemos no seu lugar</h2>
+              <p className="mt-3 text-[#cfe8f7] leading-relaxed">Sabemos exatamente quais dúvidas e dificuldades fazem parte da sua rotina. Conte com a gente para te ajudar nessa!</p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <div className="max-w-4xl mx-auto px-6 py-14 space-y-8">
-
-        {/* Missão */}
-        <div className="bg-white rounded-2xl border border-zinc-200 p-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3db8d4] to-[#1a6aad] flex items-center justify-center flex-shrink-0">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-            </div>
-            <h2 className="text-xl font-extrabold text-[#0f2d4a]">Nossa Missão</h2>
-          </div>
-          <p className="text-[#334e68] text-base leading-relaxed">
-            Promover a educação médica através de casos clínicos reais, embasamento teórico com referências consolidadas e atuais, além da experiência clínica do dia a dia.
-          </p>
-        </div>
-
-        {/* Valores */}
-        <div className="bg-white rounded-2xl border border-zinc-200 p-8">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1a6aad] to-[#0f2d4a] flex items-center justify-center flex-shrink-0">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <h2 className="text-xl font-extrabold text-[#0f2d4a]">Nossos Valores</h2>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {["Inovação","Eficiência","Qualidade","Comprometimento","Integridade"].map((v) => (
-              <span key={v} className="bg-[#e8f4fc] text-[#1a6aad] text-sm font-semibold px-4 py-2 rounded-full">
-                {v}
-              </span>
+      {/* Equipe */}
+      <section className="px-4 sm:px-6 py-16 sm:py-24 bg-[#eef6fb]">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeading eyebrow="Nossa equipe" title="Quem está" highlight="com você no plantão" />
+          <div className="space-y-6">
+            {[
+              {
+                nome: "Lucas",
+                fotos: [["/images/LUCAS%20AULA.jpg", "object-center"], ["/images/Lucas%20USG.jpeg", "object-center"]],
+                itens: ["Especialista em Clínica Médica pelo HUCAM/UFES.", "Residente de Geriatria (R4).", "Atuação em rotina de enfermaria, PS e UPA.", "Experiência como professor universitário."],
+              },
+              {
+                nome: "Yan",
+                fotos: [["/images/YAN%20AULA.jpg", "object-top"], ["/images/Yan%20procedimento%20(1).jpeg", "object-top"]],
+                itens: ["Especialista em Clínica Médica pelo HUCAM/UFES.", "Residente de Endocrinologia (R3).", "Atuação em PS, UPA, Emergência e UTI.", "Concursado pelo EBSERH — PS do HUCAM."],
+              },
+            ].map((p, i) => (
+              <Reveal key={p.nome}>
+                <div className={`rounded-[2rem] bg-white p-4 sm:p-6 flex flex-col ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"} gap-6 md:items-center shadow-[0_20px_50px_-30px_rgba(15,45,74,0.4)]`}>
+                  <div className="grid grid-cols-2 gap-3 md:w-[52%] shrink-0">
+                    {p.fotos.map(([src, pos], k) => (
+                      <div key={src} className={`h-56 sm:h-80 rounded-[1.5rem] overflow-hidden bg-gradient-to-br from-[#3db8d4] to-[#1a6aad] ${k === 1 ? "md:translate-y-6" : ""}`}>
+                        <img src={src} alt={p.nome} className={`w-full h-full object-cover ${pos}`} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="px-2 pb-2 md:px-4">
+                    <h3 className={`${DISPLAY} text-5xl sm:text-6xl text-[#0f2d4a]`}>{p.nome}</h3>
+                    <ul className="mt-5 space-y-3">
+                      {p.itens.map((item) => (
+                        <li key={item} className="flex items-start gap-3 text-base text-[#334e68] leading-relaxed">
+                          <span className="shrink-0 mt-1 w-5 h-5 rounded-full bg-[#3db8d4] text-[#0f2d4a] flex items-center justify-center">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                          </span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Reveal>
             ))}
           </div>
-          <p className="text-zinc-900 text-base mt-4 leading-relaxed">
-            Esses são os pilares que guiam cada conteúdo, cada curso e cada interação com a nossa comunidade.
-          </p>
-        </div>
 
-        {/* Conexão com o aluno */}
-        <div className="bg-[#0f2d4a] rounded-2xl p-8 text-center">
-          <div className="w-10 h-10 rounded-xl bg-[#3db8d4]/20 border border-[#3db8d4]/40 flex items-center justify-center mx-auto mb-4">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3db8d4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <h2 className="text-xl font-extrabold text-white mb-3">Nós já estivemos no seu lugar</h2>
-          <p className="text-[#9ec4de] leading-relaxed max-w-xl mx-auto">
-            Sabemos exatamente quais dúvidas e dificuldades fazem parte da sua rotina. Conte com a gente para te ajudar nessa!
-          </p>
-        </div>
-
-      {/* Equipe */}
-        <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3db8d4] to-[#1a6aad] flex items-center justify-center flex-shrink-0">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <Reveal className="mt-6">
+            <div className="rounded-[2rem] overflow-hidden shadow-[0_30px_60px_-30px_rgba(15,45,74,0.5)]">
+              <img src="/images/FOTO%20LUCAS%20E%20YAN.jpg" alt="Lucas e Yan" className="w-full h-72 sm:h-[28rem] object-cover object-center" />
             </div>
-            <h2 className="text-xl font-extrabold text-[#0f2d4a]">Nossa Equipe</h2>
-          </div>
-
-          <div className="space-y-8">
-
-            {/* Lucas */}
-            <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full sm:w-auto sm:flex-shrink-0">
-                <div className="sm:w-56 h-52 sm:h-72 rounded-2xl overflow-hidden border border-zinc-200 bg-gradient-to-br from-[#3db8d4] to-[#1a6aad]">
-                  <img src="/images/LUCAS%20AULA.jpg" alt="Lucas" className="w-full h-full object-cover object-center" />
-                </div>
-                <div className="sm:w-56 h-52 sm:h-72 rounded-2xl overflow-hidden border border-zinc-200 bg-gradient-to-br from-[#3db8d4] to-[#1a6aad]">
-                  <img src="/images/Lucas%20USG.jpeg" alt="Lucas" className="w-full h-full object-cover object-center" />
-                </div>
-              </div>
-              <div className="pt-1">
-                <h3 className="font-extrabold text-[#0f2d4a] text-xl leading-tight mb-4">Lucas</h3>
-                <ul className="space-y-3">
-                  {[
-                    "Especialista em Clínica Médica pelo HUCAM/UFES.",
-                    "Residente de Geriatria (R4).",
-                    "Atuação em rotina de enfermaria, PS e UPA.",
-                    "Experiência como professor universitário.",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-base text-[#334e68] leading-relaxed">
-                      <svg className="flex-shrink-0 mt-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3db8d4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span className="text-justify">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="border-t border-zinc-100" />
-
-            {/* Yan */}
-            <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full sm:w-auto sm:flex-shrink-0">
-                <div className="sm:w-56 h-52 sm:h-72 rounded-2xl overflow-hidden border border-zinc-200 bg-gradient-to-br from-[#1a6aad] to-[#0f2d4a]">
-                  <img src="/images/YAN%20AULA.jpg" alt="Yan" className="w-full h-full object-cover object-top" />
-                </div>
-                <div className="sm:w-56 h-52 sm:h-72 rounded-2xl overflow-hidden border border-zinc-200 bg-gradient-to-br from-[#1a6aad] to-[#0f2d4a]">
-                  <img src="/images/Yan%20procedimento%20(1).jpeg" alt="Yan" className="w-full h-full object-cover object-top" />
-                </div>
-              </div>
-              <div className="pt-1">
-                <h3 className="font-extrabold text-[#0f2d4a] text-xl leading-tight mb-4">Yan</h3>
-                <ul className="space-y-3">
-                  {[
-                    "Especialista em Clínica Médica pelo HUCAM/UFES.",
-                    "Residente de Endocrinologia (R3).",
-                    "Atuação em PS, UPA, Emergência e UTI.",
-                    "Concursado pelo EBSERH — PS do HUCAM.",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-base text-[#334e68] leading-relaxed">
-                      <svg className="flex-shrink-0 mt-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3db8d4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span className="text-justify">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-          </div>
+          </Reveal>
         </div>
+      </section>
 
-        {/* Foto conjunta */}
-        <div className="rounded-2xl overflow-hidden border border-zinc-200 shadow-sm">
-          <img
-            src="/images/FOTO%20LUCAS%20E%20YAN.jpg"
-            alt="Lucas e Yan"
-            className="w-full h-96 object-cover object-center"
-          />
+      {/* Álbum de turmas */}
+      <section className="px-4 sm:px-6 py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <TurmaCarousel />
         </div>
+      </section>
 
-        {/* Álbum de turmas */}
-        <TurmaCarousel />
+      <CtaBand flushTop title={<>Venha fazer parte<br />da comunidade</>} subtitle="Condutas, modelos de evolução e calculadoras liberados por 7 dias, sem compromisso.">
+        <Link href="/teste?utm_source=site&utm_medium=conheca&utm_campaign=teste-gratis" className={BTN_NAVY}>
+          Testar grátis por 7 dias
+          <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
+        </Link>
+      </CtaBand>
 
-      </div>
-
-      {/* Footer */}
-      <footer className="bg-[#0f2d4a] text-white mt-6">
-        <div className="max-w-5xl mx-auto px-6 py-10 flex items-center justify-between">
-          <Logo variant="light" />
-          <p className="text-xs text-[#5a8caa]">© {new Date().getFullYear()} Rotina Clínica<br />Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

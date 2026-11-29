@@ -17,7 +17,7 @@ export default function TurmaCarousel() {
   const next = () => setCurrent((i) => (i === photos.length - 1 ? 0 : i + 1));
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-zinc-200 shadow-sm">
+    <div className="rounded-[2rem] overflow-hidden shadow-[0_30px_60px_-30px_rgba(15,45,74,0.5)]">
       <div className="relative">
         <img
           key={current}

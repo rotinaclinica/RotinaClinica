@@ -113,10 +113,10 @@ export default async function CheckoutPage({
       {promo && <OfferVisitTracker slug={promo.oferta.slug} step="checkout" />}
       {/* No celular a foto quase não aparece e só pesa: fundo liso; foto a partir do tablet */}
       <img src="/images/turma.jpg" alt="" aria-hidden="true" className="hidden sm:block fixed inset-0 w-full h-full object-cover -z-10" />
-      <div className={`fixed inset-0 -z-10 ${promo ? "bg-[#111111] sm:bg-[#111111]/85" : "bg-[#0f2d4a] sm:bg-[#0f2d4a]/75"}`} />
+      <div className={`fixed inset-0 -z-10 ${promo ? "bg-[#111111] sm:bg-[#111111]/85" : "bg-[#0b2238] sm:bg-[#0b2238]/80"}`} />
 
       {/* Card principal de checkout */}
-      <div className="relative w-full max-w-sm bg-white rounded-2xl shadow-xl border border-zinc-200 overflow-hidden">
+      <div className="relative w-full max-w-sm bg-white rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] overflow-hidden">
         {/* Oferta: mesma identidade preta/amarela do anúncio e da página, com prazo */}
         {promo && (
           <div className="bg-[#ffd60a] px-4 py-2 flex items-center justify-between gap-2 text-[#111111]">
@@ -128,10 +128,10 @@ export default async function CheckoutPage({
             </span>
           </div>
         )}
-        <div className={`${promo ? "bg-[#111111]" : "bg-[#0f2d4a]"} px-6 py-5`}>
+        <div className={`${promo ? "bg-[#111111]" : "rc-dark-glow"} px-6 py-6`}>
           <p className={`${promo ? "text-[#ffd60a]" : "text-[#9ec4de]"} text-xs font-semibold uppercase tracking-wider mb-1`}>{head.label}</p>
           {head.de && <p className="text-white/60 text-sm line-through">{head.de}</p>}
-          <p className={`${promo ? "text-[#ffd60a]" : "text-white"} text-3xl font-extrabold`}>{head.price}</p>
+          <p className={`${promo ? "text-[#ffd60a]" : "text-white"} text-4xl font-extrabold font-[family-name:var(--font-jakarta)] tracking-tight`}>{head.price}</p>
           <p className={`${promo ? "text-white/75" : "text-[#9ec4de]"} text-sm mt-1`}>{head.detail}</p>
           {bonusAnual && (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#ffd60a] px-2.5 py-1.5 text-xs font-extrabold text-[#111111]">
@@ -280,7 +280,7 @@ export default async function CheckoutPage({
       </div>
 
       {/* Bloco de confiança rápida */}
-      <div className="relative w-full max-w-sm mt-4 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 px-5 py-4">
+      <div className="relative w-full max-w-sm mt-4 bg-white/10 backdrop-blur-sm rounded-[1.75rem] border border-white/20 px-5 py-4">
         <ul className="space-y-2">
           {[
             { icon: "M13 2L3 14h9l-1 8 10-12h-9l1-8z", text: "Acesso imediato após confirmação do pagamento" },
@@ -300,7 +300,7 @@ export default async function CheckoutPage({
       </div>
 
       {/* FAQ */}
-      <div className="relative w-full max-w-sm mt-4 bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden mb-2">
+      <div className="relative w-full max-w-sm mt-4 bg-white rounded-[1.75rem] shadow-sm overflow-hidden mb-2">
         <div className="px-6 py-5">
           <h2 className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider mb-4">Dúvidas frequentes</h2>
           <div className="space-y-0 divide-y divide-zinc-100">

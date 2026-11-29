@@ -83,9 +83,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f0f7ff] dark:bg-[#060f1c]">
+    <div className="min-h-screen flex bg-[#eef6fb] dark:bg-[#060f1c]">
       {/* Painel esquerdo */}
-      <div className="hidden lg:flex flex-col justify-between w-96 bg-[#0f2d4a] dark:bg-[#091526] p-10 border-r border-white/5">
+      <div className="hidden lg:flex flex-col justify-between w-96 rc-dark-glow p-10 border-r border-white/5">
         <Link href="/"><Logo variant="light" /></Link>
 
         <div className="space-y-6">
@@ -95,7 +95,7 @@ function LoginForm() {
           </div>
 
           <div>
-            <p className="text-white font-extrabold text-lg leading-snug mb-1">
+            <p className="text-white font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-3xl mb-3">
               Entre na sua conta.
             </p>
             <p className="text-[#9ec4de] text-sm leading-relaxed">
@@ -174,7 +174,7 @@ function LoginForm() {
             <span className="text-[#0f2d4a] dark:text-[#3db8d4] text-xs font-bold tracking-wider uppercase">Área do aluno</span>
           </div>
 
-          <h1 className="text-2xl font-extrabold text-[#0f2d4a] dark:text-white mb-1">Acesso de membro</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] dark:text-white mb-2">Acesso de membro</h1>
           <p className="text-zinc-700 dark:text-zinc-200 text-sm mb-8">Entre para acessar seu conteúdo exclusivo.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -232,7 +232,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] dark:hover:bg-[#3db8d4] disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold text-sm transition-all"
+              className="w-full bg-[#1a6aad] hover:bg-[#0f2d4a] dark:hover:bg-[#3db8d4] disabled:opacity-50 disabled:cursor-not-allowed text-white py-3.5 rounded-full font-extrabold text-sm transition-all shadow-[0_12px_30px_-12px_rgba(26,106,173,0.8)]"
             >
               {loading ? "Entrando..." : "Entrar"}
             </button>

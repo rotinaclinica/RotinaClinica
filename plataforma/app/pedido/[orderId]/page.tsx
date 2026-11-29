@@ -35,7 +35,7 @@ export default async function OrderPage({
   const isProcessing = order.status === "PENDING" && status === "sucesso";
 
   return (
-    <main className="min-h-screen bg-[#f0f4f8] dark:bg-[#0c1117] flex flex-col items-center justify-center px-4 py-12">
+    <main className="min-h-screen bg-[#eef6fb] dark:bg-[#0c1117] flex flex-col items-center justify-center px-4 py-12">
 
       {/* Logo */}
       <div className="mb-8 flex items-center gap-2">
@@ -44,7 +44,7 @@ export default async function OrderPage({
         <span className="text-[#0f2d4a] dark:text-white font-bold text-lg tracking-wide">ROTINA CLÍNICA</span>
       </div>
 
-      <div className="bg-white dark:bg-[#131c2e] border border-[#dde6ef] dark:border-white/8 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+      <div className="bg-white dark:bg-[#131c2e] ring-1 ring-[#0f2d4a]/5 dark:ring-white/10 rounded-[2rem] p-8 max-w-md w-full text-center shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)]">
 
         {isProcessing ? (
           <>
@@ -52,7 +52,7 @@ export default async function OrderPage({
             <div className="flex justify-center mb-5">
               <div className="w-12 h-12 border-4 border-[#dde6ef] border-t-[#3db8d4] rounded-full animate-spin" />
             </div>
-            <h1 className="text-xl font-bold text-[#0f2d4a] dark:text-white mb-2">Confirmando pagamento…</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] dark:text-white mb-3">Confirmando pagamento…</h1>
             <p className="text-[#6a8fa5] dark:text-[#8fa8bd] text-sm mb-2">
               Aguarde enquanto confirmamos seu pagamento. A página atualiza sozinha assim que for aprovado.
             </p>
@@ -62,7 +62,7 @@ export default async function OrderPage({
         ) : isDeclined ? (
           <>
             <div className="text-5xl mb-4">❌</div>
-            <h1 className="text-xl font-bold text-[#0f2d4a] dark:text-white mb-2">Cartão não autorizado</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] dark:text-white mb-3">Cartão não autorizado</h1>
             <p className="text-[#6a8fa5] dark:text-[#8fa8bd] text-sm mb-4 leading-relaxed">
               O banco recusou o pagamento. Isso pode ocorrer por limite insuficiente, cartão bloqueado para compras online ou proteção antifraude.
             </p>
@@ -98,7 +98,7 @@ export default async function OrderPage({
             <div className="text-5xl mb-4">
               {isPaid ? "✅" : isPending ? "⏳" : "❌"}
             </div>
-            <h1 className="text-xl font-bold text-[#0f2d4a] dark:text-white mb-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] dark:text-white mb-3">
               {isPaid ? "Pagamento confirmado!" : isPending ? "Aguardando pagamento" : "Pagamento não confirmado"}
             </h1>
             <p className="text-[#6a8fa5] dark:text-[#8fa8bd] text-sm mb-6 leading-relaxed">
@@ -125,7 +125,7 @@ export default async function OrderPage({
                     <a
                       key={item.id}
                       href={`/api/downloads/${item.product.id}`}
-                      className="flex items-center justify-center gap-2 bg-[#0f2d4a] text-white py-3 rounded-xl font-semibold hover:bg-[#1a4a6e] transition-colors"
+                      className="flex items-center justify-center gap-2 bg-[#0f2d4a] text-white py-3.5 rounded-full font-bold hover:bg-[#1a4a6e] transition-colors"
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
@@ -139,7 +139,7 @@ export default async function OrderPage({
               )}
               {isPaid && order.items.some((item) => item.product.type === "COURSE") && (
                 <Link href="/dashboard/cursos/destravando"
-                  className="flex items-center justify-center gap-2 bg-[#0f2d4a] text-white py-3 rounded-xl font-semibold hover:bg-[#1a4a6e] transition-colors">
+                  className="flex items-center justify-center gap-2 bg-[#0f2d4a] text-white py-3.5 rounded-full font-bold hover:bg-[#1a4a6e] transition-colors">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                     <circle cx="12" cy="12" r="10"/>

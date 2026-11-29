@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { PageHero, SiteFooter } from "@/app/_components/site/ui";
 import Navbar from "@/app/components/Navbar";
 
 const ASSUNTOS = ["Dúvida", "Sugestão", "Reclamação", "Outro"];
@@ -34,28 +34,19 @@ export default function ContatoPage() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-[#f8fafc]">
-        {/* Header */}
-        <div className="bg-[#0f2d4a] px-4 sm:px-6 py-10 sm:py-12">
-          <div className="max-w-2xl mx-auto">
-            <Link href="/" className="inline-flex items-center gap-1.5 text-[#9ec4de] hover:text-white text-sm mb-6 transition-colors">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M15 18l-6-6 6-6"/>
-              </svg>
-              Voltar ao site
-            </Link>
-            <p className="text-[#3db8d4] text-xs font-bold tracking-widest uppercase mb-2">Rotina Clínica</p>
-            <h1 className="text-3xl font-extrabold text-white mb-3">Fale conosco</h1>
-            <p className="text-[#9ec4de] text-base leading-relaxed">
-              Dúvidas, sugestões ou reclamações — nossa equipe responde pelo e-mail <strong className="text-white">contato@rotinaclinica.com</strong> em até 48 horas.
-            </p>
-          </div>
-        </div>
+      <div data-theme="light" className="min-h-screen bg-[#eef6fb] overflow-x-hidden">
+        <PageHero
+          compact
+          pill="Fale conosco"
+          title="Como podemos"
+          highlight="te ajudar?"
+          subtitle={<>Dúvidas, sugestões ou reclamações — nossa equipe responde pelo e-mail <strong className="text-white">contato@rotinaclinica.com</strong> em até 48 horas.</>}
+        />
 
         {/* Formulário */}
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="relative max-w-2xl mx-auto px-4 sm:px-6 -mt-8 pb-16 sm:pb-24">
           {status === "ok" ? (
-            <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-8 text-center">
+            <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-8 text-center">
               <div className="w-14 h-14 rounded-full bg-[#e8f4fd] flex items-center justify-center mx-auto mb-4">
                 <svg className="w-7 h-7 text-[#3db8d4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
@@ -69,7 +60,7 @@ export default function ContatoPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={enviar} className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <form onSubmit={enviar} className="bg-white rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)] p-6 sm:p-8 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-zinc-800 mb-1.5">Nome</label>
@@ -106,20 +97,14 @@ export default function ContatoPage() {
               {erro && <p className="text-red-500 text-sm">{erro}</p>}
 
               <button type="submit" disabled={status === "loading"}
-                className="w-full bg-[#3db8d4] hover:bg-[#2fa8c4] disabled:opacity-60 text-[#0f2d4a] font-bold py-3 rounded-xl transition-all text-sm shadow-md">
+                className="w-full bg-[#3db8d4] hover:bg-[#2fa8c4] disabled:opacity-60 text-[#0f2d4a] font-extrabold py-4 rounded-full transition-all text-base shadow-[0_12px_30px_-10px_rgba(61,184,212,0.8)]">
                 {status === "loading" ? "Enviando..." : "Enviar mensagem"}
               </button>
             </form>
           )}
         </div>
 
-        <footer className="border-t border-zinc-200 bg-[#0f2d4a] mt-8">
-          <div className="max-w-5xl mx-auto px-6 py-8 text-center text-xs text-[#5a8caa]">
-            © {new Date().getFullYear()} Rotina Clínica — Todos os direitos reservados.
-            <br />
-            Rotina Clinica Educação Médica Ltda. · CNPJ 65.937.147/0001-58
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </>
   );
