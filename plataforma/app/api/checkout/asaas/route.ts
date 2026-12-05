@@ -11,11 +11,17 @@ import {
   createAsaasSubscription,
   createAsaasPixSubscription,
   pixMensalRecorrente,
+  cancelAsaasSubscription,
+  asaasPaymentApproved,
+  asaasPaymentRefused,
 } from "@/lib/payments/asaas";
 import { grantAccess } from "@/lib/entitlements";
 import { decryptCpf } from "@/lib/crypto/cpf";
 import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
 import { ciclosDoCupom } from "@/lib/promocoes";
+
+// A análise antifraude do Asaas pode levar até ~48h.
+const ANALISE_JANELA_MS = 48 * 60 * 60 * 1000;
 
 const baseSchema = z.object({
   productId: z.string(),
@@ -75,6 +81,35 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Cartão já cobrado e retido na análise antifraude: sem acesso liberado, o aluno
+  // tentava de novo e cada tentativa virava uma cobrança aprovada horas depois
+  // (caso de 04/12/2026: 4 mensalidades no mesmo cartão). Enquanto houver uma
+  // cobrança em análise, não abrimos outra — nem por Pix.
+  const emAnalise = await db.order.findFirst({
+    where: {
+      userId: session.user.id,
+      status: "PENDING",
+      paymentMethod: "credit_card",
+      createdAt: { gte: new Date(Date.now() - ANALISE_JANELA_MS) },
+      items: {
+        some: product.type === "SUBSCRIPTION" ? { product: { type: "SUBSCRIPTION" } } : { productId: product.id },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  if (emAnalise) {
+    return NextResponse.json(
+      {
+        error:
+          "Seu pagamento anterior está em análise pelo banco. Não é preciso pagar de novo: você recebe um e-mail assim que for aprovado.",
+        code: "PAYMENT_IN_ANALYSIS",
+        orderId: emAnalise.id,
+      },
+      { status: 409 }
+    );
+  }
+
   const code = base.data.ambassadorCode?.trim().toUpperCase() || undefined;
   if (code) {
     const amb = await db.user.findUnique({
@@ -128,6 +163,7 @@ export async function POST(req: NextRequest) {
 
   const finalPriceCents = product.priceCents - discountCents;
 
+  let orderId: string | undefined;
   try {
     const buyerSnapshot = await captureBuyerSnapshot(session.user.id);
     const [order] = await db.$transaction([
@@ -150,6 +186,7 @@ export async function POST(req: NextRequest) {
         ? [db.coupon.update({ where: { id: couponId }, data: { usedCount: { increment: 1 } } })]
         : []),
     ]);
+    orderId = order.id;
 
     if (finalPriceCents === 0) {
       await db.order.update({
@@ -249,18 +286,24 @@ export async function POST(req: NextRequest) {
 
       await db.order.update({
         where: { id: order.id },
-        data: { providerRef: sub.subscriptionId },
+        data: { providerRef: sub.subscriptionId, paymentMethod: "credit_card" },
       });
 
-      if (sub.status === "ACTIVE") {
+      if (sub.status === "ACTIVE" && asaasPaymentApproved(sub.firstPaymentStatus)) {
         return NextResponse.json({ orderId: order.id, status: "confirmed" });
       }
 
-      await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
-      return NextResponse.json(
-        { error: sub.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." },
-        { status: 422 }
-      );
+      if (sub.status !== "ACTIVE" || asaasPaymentRefused(sub.firstPaymentStatus)) {
+        await cancelAsaasSubscription(sub.subscriptionId).catch(() => {});
+        await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+        return NextResponse.json(
+          { error: sub.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." },
+          { status: 422 }
+        );
+      }
+
+      // 1ª cobrança em análise antifraude: o acesso sai pelo webhook quando aprovar.
+      return NextResponse.json({ orderId: order.id, status: "analysis" });
     }
 
     // Anual ou produto avulso (curso, ebook): pagamento único com parcelamento
@@ -271,14 +314,14 @@ export async function POST(req: NextRequest) {
 
     await db.order.update({
       where: { id: order.id },
-      data: { providerRef: payment.paymentId },
+      data: { providerRef: payment.paymentId, paymentMethod: "credit_card" },
     });
 
-    if (payment.status === "CONFIRMED" || payment.status === "RECEIVED") {
+    if (asaasPaymentApproved(payment.status)) {
       return NextResponse.json({ orderId: order.id, status: "confirmed" });
     }
 
-    if (payment.status === "DECLINED" || payment.status === "REFUSED") {
+    if (asaasPaymentRefused(payment.status)) {
       await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
       return NextResponse.json(
         { error: payment.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." },
@@ -286,8 +329,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ orderId: order.id, status: payment.status });
+    return NextResponse.json({ orderId: order.id, status: "analysis" });
   } catch (err) {
+    // Cartão recusado na criação (o Asaas responde com erro): o pedido não fica
+    // PENDING para sempre.
+    if (orderId) {
+      await db.order
+        .updateMany({ where: { id: orderId, status: "PENDING", providerRef: "pending" }, data: { status: "FAILED" } })
+        .catch(() => {});
+    }
     await logError({ route: "/api/checkout/asaas", method: "POST", error: err, userId: session.user.id });
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Erro ao processar pagamento." },

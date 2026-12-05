@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { grantAccess } from "@/lib/entitlements";
-import { sendPurchaseConfirmation, sendNewSubscriberNotification, sendEbookSaleNotification, sendRefundNotification } from "@/lib/email";
+import { sendPurchaseConfirmation, sendNewSubscriberNotification, sendEbookSaleNotification, sendRefundNotification, sendDuplicateChargeAlert } from "@/lib/email";
 import { logError } from "@/lib/error-logger";
 import { createPendingInvoiceForOrder } from "@/lib/nfe";
 import { processReferral } from "@/lib/referral";
@@ -63,6 +63,15 @@ export async function POST(req: NextRequest) {
   if (existing) return NextResponse.json({ ok: true });
 
   try {
+    // Cartão reprovado pelo antifraude/captura depois da criação: libera o aluno
+    // para tentar de novo (o checkout bloqueia nova compra com cobrança em análise).
+    if (
+      orderId &&
+      (event === "PAYMENT_REPROVED_BY_RISK_ANALYSIS" || event === "PAYMENT_CREDIT_CARD_CAPTURE_REFUSED")
+    ) {
+      await db.order.updateMany({ where: { id: orderId, status: "PENDING" }, data: { status: "FAILED" } });
+    }
+
     if (event === "PAYMENT_RECEIVED" || event === "PAYMENT_CONFIRMED") {
       await db.webhookEvent.create({ data: { provider: "ASAAS", externalId: eventKey } });
 
@@ -156,6 +165,12 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
+      // Cobrança recorrente de uma assinatura Asaas que a plataforma não acompanha
+      // (o pedido de origem já está pago): sinal de assinatura duplicada esquecida
+      // ativa no Asaas. Mantém o comportamento (estende o acesso), mas avisa o admin.
+      const orphanRenewal = !!asaasSubscriptionId && current?.status === "PAID";
+      let duplicateOf: string | null = null;
+
       const order = await db.order.update({
         where: { id: orderId },
         data: {
@@ -176,6 +191,17 @@ export async function POST(req: NextRequest) {
         if (item.product.type === "SUBSCRIPTION") {
           const isAnnual = item.product.slug === "assinatura-anual";
           const existingSub = await db.subscription.findUnique({ where: { userId: order.userId } });
+          // Já existe outra assinatura recorrente ativa: esta é uma 2ª assinatura no
+          // Asaas (ex.: o aluno pagou de novo enquanto a 1ª estava em análise).
+          // Não troca a assinatura registrada — senão a anterior fica cobrando sem
+          // que a plataforma saiba.
+          const isDuplicate =
+            !!asaasSubscriptionId &&
+            !!existingSub?.asaasSubscriptionId &&
+            existingSub.asaasSubscriptionId !== asaasSubscriptionId &&
+            existingSub.status === "ACTIVE" &&
+            existingSub.currentPeriodEnd > now;
+          if (isDuplicate || orphanRenewal) duplicateOf = existingSub?.asaasSubscriptionId ?? null;
           const base =
             existingSub && existingSub.status === "ACTIVE" && existingSub.currentPeriodEnd > now
               ? new Date(existingSub.currentPeriodEnd)
@@ -202,11 +228,29 @@ export async function POST(req: NextRequest) {
               currentPeriodEnd: periodEnd,
               provider: "ASAAS",
               providerRef: paymentId,
-              asaasSubscriptionId: asaasSubscriptionId || undefined,
+              asaasSubscriptionId: isDuplicate ? undefined : asaasSubscriptionId || undefined,
               cancelledAt: null,
             },
           });
         }
+      }
+
+      if (orphanRenewal || duplicateOf) {
+        await sendDuplicateChargeAlert({
+          customerName: user?.name ?? "Cliente",
+          customerEmail: user?.email ?? "—",
+          orderId: order.id,
+          paymentId,
+          incomingSubscriptionId: asaasSubscriptionId,
+          trackedSubscriptionId: duplicateOf,
+          valueCents: Math.round((payment.value ?? 0) * 100),
+          motivo: orphanRenewal
+            ? "Chegou uma cobrança recorrente de uma assinatura do Asaas que não é a registrada na plataforma, para um pedido que já estava pago."
+            : "Chegou o pagamento de uma nova assinatura mensal para um aluno que já tem outra assinatura recorrente ativa.",
+        }).catch((err) => logError({ route: "/api/webhooks/asaas#duplicate", method: "POST", error: err }));
+        // Não reenvia boas-vindas nem conta como novo assinante.
+        await createPendingInvoiceForOrder(order.id).catch(() => {});
+        return NextResponse.json({ ok: true });
       }
 
       if (user?.email) {

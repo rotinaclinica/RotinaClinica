@@ -20,6 +20,17 @@ export async function createAsaasCustomer(params: {
   cpfCnpj: string;
   externalReference: string;
 }): Promise<string> {
+  // Reaproveita o cliente já criado para este usuário: antes cada tentativa de
+  // compra gerava um cadastro novo no Asaas (o aluno via "várias contas").
+  const found = await fetch(
+    `${base()}/customers?externalReference=${encodeURIComponent(params.externalReference)}&limit=1`,
+    { headers: headers() }
+  ).catch(() => null);
+  if (found?.ok) {
+    const existing = (await found.json().catch(() => null))?.data?.[0];
+    if (existing?.id && !existing.deleted) return existing.id as string;
+  }
+
   const res = await fetch(`${base()}/customers`, {
     method: "POST",
     headers: headers(),
@@ -154,7 +165,7 @@ export async function createAsaasSubscription(params: {
     addressNumber?: string;
   };
   remoteIp: string;
-}): Promise<{ subscriptionId: string; status: string; failReason?: string }> {
+}): Promise<{ subscriptionId: string; status: string; firstPaymentStatus?: string; failReason?: string }> {
   const nextDueDate = new Date().toISOString().slice(0, 10);
   const res = await fetch(`${base()}/subscriptions`, {
     method: "POST",
@@ -181,11 +192,33 @@ export async function createAsaasSubscription(params: {
   });
   if (!res.ok) throw new Error(await firstError(res, "Erro ao criar assinatura recorrente"));
   const data = await res.json();
+
+  // A assinatura nasce ACTIVE mesmo quando a 1ª cobrança fica retida na análise
+  // antifraude (AWAITING_RISK_ANALYSIS) — às vezes por horas. O status que vale
+  // para liberar o acesso é o da 1ª cobrança, não o da assinatura.
+  let firstPaymentStatus: string | undefined;
+  const payRes = await fetch(`${base()}/subscriptions/${data.id}/payments`, { headers: headers() }).catch(() => null);
+  if (payRes?.ok) {
+    const first = (await payRes.json().catch(() => null))?.data?.[0];
+    firstPaymentStatus = first?.status;
+  }
+
   return {
     subscriptionId: data.id as string,
     status: data.status as string,
+    firstPaymentStatus,
     failReason: data.creditCard?.creditCardNumber ? undefined : data.failReason,
   };
+}
+
+/** Cobrança de cartão já aprovada (acesso pode ser liberado). */
+export function asaasPaymentApproved(status?: string): boolean {
+  return status === "CONFIRMED" || status === "RECEIVED";
+}
+
+/** Cobrança de cartão recusada em definitivo. */
+export function asaasPaymentRefused(status?: string): boolean {
+  return status === "DECLINED" || status === "REFUSED" || status === "REFUNDED";
 }
 
 /**

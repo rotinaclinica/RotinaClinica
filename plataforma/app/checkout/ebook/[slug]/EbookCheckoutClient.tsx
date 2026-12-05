@@ -174,6 +174,7 @@ export default function EbookCheckoutClient({
         const data = await res.json();
         if (!res.ok) {
           if (data?.code === "CPF_REQUIRED") { setPendingMethod(method); setShowCpfModal(true); return; }
+          if (data?.code === "PAYMENT_IN_ANALYSIS" && data.orderId) { router.push(`/pedido/${data.orderId}`); return; }
           throw new Error(data.error ?? "Erro ao gerar PIX");
         }
         router.push(`/pedido/${data.orderId}/pix`);
@@ -202,6 +203,7 @@ export default function EbookCheckoutClient({
       const data = await res.json();
       if (!res.ok) {
         if (data?.code === "CPF_REQUIRED") { setPendingMethod(method); setShowCpfModal(true); return; }
+        if (data?.code === "PAYMENT_IN_ANALYSIS" && data.orderId) { router.push(`/pedido/${data.orderId}`); return; }
         throw new Error(data.error ?? "Pagamento recusado");
       }
       if (data.status === "confirmed") {

@@ -358,6 +358,70 @@ export async function sendRefundNotification({
   });
 }
 
+/** Alerta ao admin: pagamento de assinatura que parece duplicado (estornar/cancelar no Asaas). */
+export async function sendDuplicateChargeAlert({
+  customerName,
+  customerEmail,
+  orderId,
+  paymentId,
+  incomingSubscriptionId,
+  trackedSubscriptionId,
+  valueCents,
+  motivo,
+}: {
+  customerName: string;
+  customerEmail: string;
+  orderId: string;
+  paymentId: string;
+  incomingSubscriptionId: string;
+  trackedSubscriptionId: string | null;
+  valueCents: number;
+  motivo: string;
+}) {
+  const valor = (valueCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const linha = (k: string, v: string) =>
+    `<p style="margin:0 0 10px;color:#0f2d4a;font-size:15px"><strong>${k}:</strong> ${escapeHtml(v)}</p>`;
+
+  await resend.emails.send({
+    from: FROM,
+    to: "rotinaclinica77@gmail.com",
+    subject: `⚠️ Possível cobrança duplicada — ${customerName}`,
+    html: `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f0f4f8;font-family:sans-serif">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dde6ef">
+        <tr>
+          <td style="background:#7a1a1a;padding:36px 40px">
+            <p style="margin:0 0 4px;color:#f4a0a0;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase">Rotina Clínica — Admin</p>
+            <p style="margin:0;color:#ffffff;font-size:22px;font-weight:700">Possível cobrança duplicada</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:36px 40px">
+            <p style="margin:0 0 20px;color:#4a6a80;font-size:15px;line-height:1.7">${escapeHtml(motivo)}</p>
+            ${linha("Aluno", `${customerName} (${customerEmail})`)}
+            ${linha("Valor", valor)}
+            ${linha("Pedido", orderId)}
+            ${linha("Cobrança Asaas", paymentId)}
+            ${linha("Assinatura Asaas desta cobrança", incomingSubscriptionId || "—")}
+            ${linha("Assinatura Asaas registrada na plataforma", trackedSubscriptionId ?? "—")}
+            <p style="margin:20px 0 0;color:#4a6a80;font-size:14px;line-height:1.7">
+              Confira no Asaas: se for duplicada, estorne a cobrança e cancele a assinatura extra para não cobrar de novo no próximo mês.
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+  });
+}
+
 export async function sendDownloadHealthAlert(
   failures: { name: string; ok: boolean; error?: string }[]
 ) {

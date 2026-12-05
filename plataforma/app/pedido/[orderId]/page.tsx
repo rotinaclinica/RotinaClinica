@@ -32,6 +32,8 @@ export default async function OrderPage({
   const isPaid = order.status === "PAID";
   const isPending = order.status === "PENDING" && status === "pendente";
   const isDeclined = status === "falha";
+  // Cartão já cobrado, aguardando a análise antifraude (pode levar horas).
+  const isAnalysis = order.status === "PENDING" && order.paymentMethod === "credit_card";
   const isProcessing = order.status === "PENDING" && status === "sucesso";
 
   return (
@@ -46,7 +48,38 @@ export default async function OrderPage({
 
       <div className="bg-white dark:bg-[#131c2e] ring-1 ring-[#0f2d4a]/5 dark:ring-white/10 rounded-[2rem] p-8 max-w-md w-full text-center shadow-[0_30px_60px_-30px_rgba(15,45,74,0.45)]">
 
-        {isProcessing ? (
+        {isAnalysis ? (
+          <>
+            <OrderStatusPoller orderId={orderId} />
+            <div className="text-5xl mb-4">⏳</div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[#0f2d4a] dark:text-white mb-3">Pagamento em análise</h1>
+            <p className="text-[#6a8fa5] dark:text-[#8fa8bd] text-sm mb-4 leading-relaxed">
+              Seu cartão foi aceito e o pagamento está passando pela análise de segurança do banco. Isso costuma levar alguns minutos, mas pode chegar a 24 horas.
+            </p>
+            <div className="bg-[#fff8e6] dark:bg-[#3a2e0f]/40 border border-[#f3d98b] dark:border-[#f3d98b]/20 rounded-xl p-4 mb-5 text-left">
+              <p className="text-sm font-semibold text-[#0f2d4a] dark:text-white mb-1">Não é preciso pagar de novo</p>
+              <p className="text-xs text-[#4a6a80] dark:text-[#8fa8bd] leading-relaxed">
+                Assim que for aprovado, seu acesso é liberado automaticamente e você recebe um e-mail de confirmação.
+              </p>
+            </div>
+            <div className="border border-[#e8eef4] dark:border-white/8 rounded-xl p-4 mb-5 text-left">
+              {order.items.map((item) => (
+                <div key={item.id} className="flex justify-between text-sm text-[#0f2d4a] dark:text-zinc-100">
+                  <span>{item.product.title}</span>
+                  <span className="font-semibold">{formatPrice(item.priceCents, order.currency)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-3">
+              <Link href={`/pedido/${orderId}`}
+                className="border border-[#dde6ef] dark:border-white/10 text-[#6a8fa5] dark:text-[#8fa8bd] py-3 rounded-xl text-sm hover:bg-[#f0f4f8] dark:hover:bg-white/5 transition-colors block">
+                Recarregar página
+              </Link>
+              <a href="mailto:contato@rotinaclinica.com" className="text-sm text-[#6a8fa5] dark:text-[#8fa8bd] hover:underline">Dúvidas? contato@rotinaclinica.com</a>
+            </div>
+          </>
+
+        ) : isProcessing ? (
           <>
             <OrderStatusPoller orderId={orderId} />
             <div className="flex justify-center mb-5">
