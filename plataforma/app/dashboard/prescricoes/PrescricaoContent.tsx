@@ -357,6 +357,73 @@ function ImageBlock({ src, caption }: { src: string; caption?: string }) {
   );
 }
 
+// ── Texto para copiar ─────────────────────────────────────────────────────────
+// Usa o MESMO parser da tela, então o texto copiado segue a mesma estrutura
+// (seção → medicamento + dose → instruções), pronto para colar no prontuário.
+function joinInstructions(list: string[]): string[] {
+  return list.reduce<string[]>((acc, ins) => {
+    const prev = acc[acc.length - 1];
+    if (prev && !/[.!?]$/.test(prev.trimEnd())) acc[acc.length - 1] = prev + " " + ins;
+    else acc.push(ins);
+    return acc;
+  }, []);
+}
+
+export function prescricaoToPlainText(conteudo: string): string {
+  const clean = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, "$1").trim();
+  const lines: string[] = [];
+  const gap = () => { if (lines.length && lines[lines.length - 1] !== "") lines.push(""); };
+
+  for (const b of parse(conteudo)) {
+    switch (b.type) {
+      case "section":
+        gap();
+        lines.push(clean(b.text).toUpperCase());
+        break;
+      case "subtitle":
+        gap();
+        lines.push(clean(b.text.startsWith("→ ") ? b.text.slice(2) : b.text));
+        break;
+      case "drug": {
+        const name = clean(b.name.replace(/\s+comprimidos?\b\.?/gi, ""));
+        lines.push(b.qty ? `${name} — ${clean(b.qty)}` : name);
+        for (const ins of joinInstructions(b.instructions)) lines.push(`   ${clean(ins)}`);
+        break;
+      }
+      case "connector":
+        lines.push(clean(b.text));
+        break;
+      case "note": {
+        gap();
+        const label = /princíp/i.test(b.label) ? "Princípios gerais" : /protocolo/i.test(b.label) ? "" : "Detalhe";
+        const body = b.body.map(clean);
+        if (label) lines.push(`${label}: ${body[0] ?? ""}`, ...body.slice(1));
+        else lines.push(...body);
+        lines.push("");
+        break;
+      }
+      case "text":
+        lines.push(b.text.startsWith("→ ") ? `• ${clean(b.text.slice(2))}` : clean(b.text));
+        break;
+      case "renal":
+        gap();
+        lines.push(`Ajuste por função renal: ${clean(b.text)}`);
+        break;
+      case "table":
+        gap();
+        for (const r of b.rows) lines.push(r.cells.map(clean).join(" | "));
+        lines.push("");
+        break;
+      case "link":
+        lines.push(`${clean(b.label)}: ${b.url}`);
+        break;
+      case "image":
+        break; // imagens não vão para o texto
+    }
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 // ── Renderer ─────────────────────────────────────────────────────────────────
 
 function renderInline(text: string) {
