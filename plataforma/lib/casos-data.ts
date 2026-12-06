@@ -5,6 +5,14 @@
 // slug (opcional): link direto /dashboard/casos?caso=SLUG e selo "Novo" via lib/novidades.ts
 export const SEQUENCIAS: { titulo: string; slug?: string; images: { src: string; alt: string }[] }[] = [
   {
+    titulo: "Dor Suprapúbica após Troca de Sonda",
+    slug: "dor-suprapubica-svd",
+    images: Array.from({ length: 6 }, (_, i) => ({
+      src: `/imagens%20dor%20suprapubica%20svd/${i + 1}.png`,
+      alt: `Caso clínico: dor suprapúbica após troca de sonda ${i + 1}`,
+    })),
+  },
+  {
     titulo: "Aumento Progressivo da Coxa",
     slug: "aumento-coxa",
     images: Array.from({ length: 5 }, (_, i) => ({

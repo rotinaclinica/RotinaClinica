@@ -18,11 +18,13 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   { secao: "casos", titulo: "IAM com supra de ST: por que repetir o ECG", href: "/dashboard/casos?video=BfoV7wLByHI", data: "2026-10-20" },
+  { secao: "casos", titulo: "Dor suprapúbica após troca de sonda", href: "/dashboard/casos?caso=dor-suprapubica-svd", data: "2026-12-06" },
   { secao: "casos", titulo: "Aumento progressivo da coxa", href: "/dashboard/casos?caso=aumento-coxa", data: "2026-11-17" },
   { secao: "materiais", titulo: "Osteoporose: abordagem prática", href: "/dashboard/materiais", data: "2026-11-02" },
   { secao: "materiais", titulo: "Ebook: Abordagem da HAS e DM2 na Atenção Primária", href: "/dashboard/materiais", data: "2026-11-02" },
   { secao: "materiais", titulo: "Ebook: O Racional da Prescrição Médica", href: "/dashboard/materiais", data: "2026-11-02" },
   { secao: "materiais", titulo: "Ebook: Manual de Prescrições (Amostra)", href: "/dashboard/materiais", data: "2026-11-02" },
+  { secao: "plataforma", titulo: "Copie as condutas já formatadas para colar no seu prontuário", href: "/dashboard/prescricoes", data: "2026-12-06" },
   { secao: "plataforma", titulo: "Visual renovado: mais cor, contraste e conforto para o seu plantão", href: "/dashboard", data: "2026-11-02" },
   { secao: "plataforma", titulo: "Ranking do Desafio Diário: veja quem lidera o mês e o geral", href: "/dashboard/quiz#ranking", data: "2026-11-02" },
 ];
