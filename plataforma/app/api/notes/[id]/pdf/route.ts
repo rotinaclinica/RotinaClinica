@@ -23,6 +23,8 @@ function htmlToLines(html: string): string[] {
     .replace(/&nbsp;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/☐/g, "[ ]")
+    .replace(/☑/g, "[x]")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   return text.split("\n");

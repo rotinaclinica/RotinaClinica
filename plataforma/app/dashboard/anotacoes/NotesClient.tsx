@@ -1,5 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import CartoesEscolha from "@/app/components/CartoesEscolha";
+import { MODELOS_NOTA, conteudoModelo, type ModeloNota } from "./modelos-nota";
 
 interface Note {
   id: string;
@@ -15,6 +17,33 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+// Caixa de marcar dos modelos: clicar em ☐ vira ☑ (e vice-versa) dentro do editor.
+function alternarCaixa(x: number, y: number): boolean {
+  type CaretDoc = Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+  };
+  const d = document as CaretDoc;
+  let node: Node | null = null;
+  let offset = 0;
+  if (d.caretPositionFromPoint) {
+    const p = d.caretPositionFromPoint(x, y);
+    if (p) { node = p.offsetNode; offset = p.offset; }
+  } else if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y);
+    if (r) { node = r.startContainer; offset = r.startOffset; }
+  }
+  if (!node || node.nodeType !== Node.TEXT_NODE) return false;
+  const t = node.textContent ?? "";
+  for (const i of [offset, offset - 1]) {
+    const c = t[i];
+    if (c === "☐" || c === "☑") {
+      node.textContent = t.slice(0, i) + (c === "☐" ? "☑" : "☐") + t.slice(i + 1);
+      return true;
+    }
+  }
+  return false;
+}
+
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -27,6 +56,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [escolhendo, setEscolhendo] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
 
@@ -47,10 +77,23 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!escolhendo) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setEscolhendo(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [escolhendo]);
+
   function openNew() {
+    setEscolhendo(true);
+  }
+
+  function escolherModelo(m: ModeloNota) {
+    const { titulo, html } = conteudoModelo(m);
+    setEscolhendo(false);
     setIsNew(true);
-    setTitle("");
-    setOpen({ id: "", title: "", content: "", createdAt: "", updatedAt: "" });
+    setTitle(titulo);
+    setOpen({ id: "", title: titulo, content: html, createdAt: "", updatedAt: "" });
   }
 
   function openNote(note: Note) {
@@ -328,6 +371,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 suppressContentEditableWarning
                 className="max-w-3xl mx-auto min-h-[400px] text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
                 style={{ fontFamily: "inherit" }}
+                onClick={e => alternarCaixa(e.clientX, e.clientY)}
                 onKeyDown={e => {
                   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
                     e.preventDefault();
@@ -336,6 +380,38 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 }}
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Escolha do modelo da nova anotação */}
+      {escolhendo && (
+        <div
+          className="fixed inset-0 z-[60] overflow-y-auto bg-[#06121f]/85 backdrop-blur-sm"
+          onClick={e => { if (e.target === e.currentTarget) setEscolhendo(false); }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-escolha-nota"
+        >
+          <div className="max-w-5xl mx-auto px-4 py-8 sm:px-6 sm:py-14" onClick={e => { if (e.target === e.currentTarget) setEscolhendo(false); }}>
+            <div className="rc-pop flex items-start justify-between gap-4 mb-6">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3db8d4]">Nova anotação</p>
+                <h2 id="titulo-escolha-nota" className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-white">
+                  Como você quer começar?
+                </h2>
+                <p className="mt-1 text-sm text-[#9ec4de]">Escolha um modelo. Dá para editar tudo depois.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEscolhendo(false)}
+                aria-label="Fechar"
+                className="shrink-0 p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <CartoesEscolha opcoes={MODELOS_NOTA} onEscolher={escolherModelo} />
           </div>
         </div>
       )}
