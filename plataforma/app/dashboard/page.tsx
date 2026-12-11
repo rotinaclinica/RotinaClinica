@@ -89,6 +89,15 @@ const sections = [
     icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01",
   },
   {
+    href: "/dashboard/passagem-plantao",
+    tile: "bg-[#25d366] text-white",
+    label: "Passagem de plantão",
+    description: "Organize os pacientes no modelo I-PASS ou SBAR, gere o PDF e envie pelo WhatsApp.",
+    badge: "Nada fica salvo no servidor",
+    color: "from-[#1a6aad] to-[#3db8d4]",
+    icon: "M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4",
+  },
+  {
     href: "/dashboard/anotacoes",
     tile: "bg-[#e3f4f9] text-[#0f6b86] dark:bg-[#3db8d4]/15 dark:text-[#3db8d4]",
     label: "Anotações",

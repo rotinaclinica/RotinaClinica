@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
   // (quem abre e não paga não gera pedido, então não apareceria em lugar nenhum).
   const path = parsed.data.path.split("?")[0].split("#")[0];
   // Eventos do painel (lib/track-evento.ts): "/evento/busca/conduta", "/evento/continuar/calculadora"...
-  const isEvento = /^\/evento\/(busca|continuar|atalho)\/[a-z-]{1,20}$/.test(path);
+  const isEvento = /^\/evento\/(busca|continuar|atalho|passagem)\/[a-z-]{1,20}$/.test(path);
   if (!isEvento && !path.startsWith("/dashboard") && !path.startsWith("/curso") && path !== CHECKOUT_PATH) {
     return NextResponse.json({ ok: true });
   }

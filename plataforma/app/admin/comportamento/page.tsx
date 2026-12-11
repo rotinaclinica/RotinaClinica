@@ -44,6 +44,9 @@ const EVENTO_LABELS: Record<string, string> = {
   "/evento/continuar/evolucao": "Continuar → evolução",
   "/evento/continuar/calculadora": "Continuar → calculadora",
   "/evento/atalho/mais-buscados": "Atalho \"Mais buscados\"",
+  "/evento/passagem/pdf": "Passagem de plantão → gerou PDF",
+  "/evento/passagem/compartilhar": "Passagem de plantão → compartilhou (celular)",
+  "/evento/passagem/whatsapp": "Passagem de plantão → WhatsApp (computador)",
 };
 
 function labelForPath(path: string): string {

@@ -2,7 +2,7 @@
 // com path "/evento/<acao>/<detalhe>". Lidos em /admin/comportamento.
 // Nunca grava o texto digitado: só a ação e o tipo do item.
 
-export type EventoAcao = "busca" | "continuar" | "atalho";
+export type EventoAcao = "busca" | "continuar" | "atalho" | "passagem";
 
 export function trackEvento(acao: EventoAcao, detalhe: string) {
   const d = detalhe.toLowerCase().replace(/[^a-z-]/g, "").slice(0, 20) || "item";

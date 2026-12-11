@@ -18,6 +18,7 @@ const maisItems = [
   { href: "/dashboard/materiais", label: "Materiais", tile: "bg-[#e8f4fc] text-[#1a6aad]", icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" },
   { href: "/dashboard/quiz", label: "Desafio", tile: "bg-[#ff6b6b] text-white", icon: "M13 10V3L4 14h7v7l9-11h-7z" },
   { href: "/dashboard/cid", label: "CID-10", tile: "bg-[#0f2d4a] text-white", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" },
+  { href: "/dashboard/passagem-plantao", label: "Passagem de plantão", tile: "bg-[#25d366] text-white", icon: "M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" },
   { href: "/dashboard/anotacoes", label: "Anotações", tile: "bg-[#e3f4f9] text-[#0f6b86]", icon: "M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" },
 ];
 

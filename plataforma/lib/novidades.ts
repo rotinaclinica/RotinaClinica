@@ -17,6 +17,7 @@ export interface Novidade {
 }
 
 export const NOVIDADES: Novidade[] = [
+  { secao: "plataforma", titulo: "Passagem de plantão: modelos I-PASS, SBAR ou livre, em PDF pelo WhatsApp", href: "/dashboard/passagem-plantao", data: "2026-12-10" },
   { secao: "casos", titulo: "IAM com supra de ST: por que repetir o ECG", href: "/dashboard/casos?video=BfoV7wLByHI", data: "2026-10-20" },
   { secao: "casos", titulo: "Dor suprapúbica após troca de sonda", href: "/dashboard/casos?caso=dor-suprapubica-svd", data: "2026-12-06" },
   { secao: "casos", titulo: "Aumento progressivo da coxa", href: "/dashboard/casos?caso=aumento-coxa", data: "2026-11-17" },
