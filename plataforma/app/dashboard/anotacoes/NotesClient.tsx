@@ -417,13 +417,13 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
           </div>
 
           {/* Editor area */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-10 bg-white dark:bg-[#0f1b2d]">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-10 bg-[#f4f8fc] dark:bg-[#0f1b2d]">
             <div id="print-area">
               <div
                 ref={editorRef}
                 contentEditable
                 suppressContentEditableWarning
-                className="rc-nota max-w-3xl mx-auto min-h-[400px] text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
+                className="rc-nota max-w-3xl mx-auto min-h-[400px] rounded-2xl border border-[#d9e3ec] dark:border-white/12 bg-white dark:bg-[#1a2b47] p-5 sm:p-10 shadow-sm text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
                 style={{ fontFamily: "inherit" }}
                 onClick={e => {
                   const cx = (e.target as HTMLElement).closest?.(".nota-cx");
