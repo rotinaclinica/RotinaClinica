@@ -19,6 +19,8 @@ export interface Novidade {
 export const NOVIDADES: Novidade[] = [
   { secao: "plataforma", titulo: "Passagem de plantão: modelos I-PASS, SBAR ou livre, em PDF pelo WhatsApp", href: "/dashboard/passagem-plantao", data: "2026-12-10" },
   { secao: "plataforma", titulo: "Anotações com modelos: livre, tarefas do plantão (com caixas de marcar) e estudo", href: "/dashboard/anotacoes", data: "2026-12-10" },
+  { secao: "condutas", titulo: "Hipocalcemia pós-tireoidectomia: rotina prática", href: "/dashboard/prescricoes?id=257", data: "2026-12-10" },
+  { secao: "condutas", titulo: "H. pylori: tratamento de primeira linha (Atualização!)", href: "/dashboard/prescricoes?id=258", data: "2026-12-10" },
   { secao: "casos", titulo: "IAM com supra de ST: por que repetir o ECG", href: "/dashboard/casos?video=BfoV7wLByHI", data: "2026-10-20" },
   { secao: "casos", titulo: "Dor suprapúbica após troca de sonda", href: "/dashboard/casos?caso=dor-suprapubica-svd", data: "2026-12-06" },
   { secao: "casos", titulo: "Aumento progressivo da coxa", href: "/dashboard/casos?caso=aumento-coxa", data: "2026-11-17" },

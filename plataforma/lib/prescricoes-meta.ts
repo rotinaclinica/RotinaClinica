@@ -654,7 +654,7 @@ export const prescricoesMeta: PrescricaoMeta[] = [
       "amoxicilina",
       "omeprazol"
     ],
-    "relacionados": ["55","57","54","124"]
+    "relacionados": ["258","55","57","54","124"]
   },
   {
     "id": "57",
@@ -1876,17 +1876,31 @@ export const prescricoesMeta: PrescricaoMeta[] = [
     "titulo": "Efeitos adversos comuns de medicações do dia a dia",
     "categoria": "UBS/Atenção primária",
     "tags": ["efeitos adversos","efeito adverso","reações adversas","metformina","enalapril","captopril","IECA","tosse seca","anlodipino","edema","levanlodipino","hidroclorotiazida","tiazídico","hiponatremia","losartana","UBS","atenção primária"]
+  },
+  {
+    "id": "257",
+    "titulo": "Hipocalcemia pós-tireoidectomia: rotina prática",
+    "categoria": "Temas PS/UPA",
+    "tags": ["hipocalcemia","hipoparatireoidismo","tireoidectomia","pós-operatório","cálcio","cálcio iônico","gluconato de cálcio","carbonato de cálcio","calcitriol","Trousseau","Chvostek","bomba infusora","eletrólito"],
+    "relacionados": ["109","110"]
+  },
+  {
+    "id": "258",
+    "titulo": "H. pylori: tratamento de primeira linha (Atualização!)",
+    "categoria": "UBS/Atenção primária",
+    "tags": ["H. pylori","helicobacter","terapia quádrupla","BQT","bismuto","tetraciclina","metronidazol","IBP","erradicação","ACG 2024","dispepsia","úlcera","UBS","atenção primária"],
+    "relacionados": ["56","57","240"]
   }
 ];
 export const categorias = ["Todos", "Emergência", "Temas PS/UPA", "IOT, Sedação e VM"];
 
 export const intubacaoIds = new Set(["20","22","189","190","191","192","193","194","195","196","197","198","210","211","220","221","222"]);
 
-export const emergenciaIds = new Set(["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","101","102","103","104","105","106","107","108","109","110","189","190","191","192","193","194","195","196","197","198","200","204","205","210","211","212","214","215","216","217","220","221"]);
+export const emergenciaIds = new Set(["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","101","102","103","104","105","106","107","108","109","110","189","190","191","192","193","194","195","196","197","198","200","204","205","210","211","212","214","215","216","217","220","221","257"]);
 
-export const evidenciaIds = new Set(["189","190","191","192","193","194","195","196","197","198","210","211","220","221","229","230","231","232","233","234","235","236","237","241","242","244"]);
+export const evidenciaIds = new Set(["189","190","191","192","193","194","195","196","197","198","210","211","220","221","229","230","231","232","233","234","235","236","237","241","242","244","258"]);
 
-export const ubsIds = new Set(["32","35","36","37","39","40","41","42","43","45","51","54","55","56","57","59","60","61","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","81","84","85","86","87","88","89","90","91","92","94","95","96","99","100","111","113","183","184","185","186","187","224","225","228","233","237","238","241","242","243","245","249","252","253","254","255","256"]);
+export const ubsIds = new Set(["32","35","36","37","39","40","41","42","43","45","51","54","55","56","57","59","60","61","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","81","84","85","86","87","88","89","90","91","92","94","95","96","99","100","111","113","183","184","185","186","187","224","225","228","233","237","238","241","242","243","245","249","252","253","254","255","256","258"]);
 
 export const medicamentoIds = new Set([
   "18",
