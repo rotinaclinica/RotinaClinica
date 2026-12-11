@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import CartoesEscolha from "@/app/components/CartoesEscolha";
-import { MODELOS_NOTA, conteudoModelo, type ModeloNota } from "./modelos-nota";
+import { MODELOS_NOTA, conteudoModelo, itemHtml, type ModeloNota } from "./modelos-nota";
 
 interface Note {
   id: string;
@@ -44,6 +44,55 @@ function alternarCaixa(x: number, y: number): boolean {
   return false;
 }
 
+function cursorEm(el: Node, fim = false) {
+  const r = document.createRange();
+  const ultimo = el.lastChild;
+  if (ultimo?.nodeName === "BR") {
+    // Linha vazia: o cursor fica antes do <br>, senão o texto cai na linha seguinte.
+    r.setStartBefore(ultimo);
+    r.collapse(true);
+  } else {
+    r.selectNodeContents(el);
+    r.collapse(!fim);
+  }
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(r);
+}
+
+// Enter nos modelos: depois de um título abre linha comum; numa tarefa cria a
+// próxima tarefa (ou sai da lista se a atual estiver vazia).
+function tratarEnter(editor: HTMLElement): boolean {
+  const sel = window.getSelection();
+  let n: Node | null = sel?.anchorNode ?? null;
+  while (n && n.parentNode !== editor) n = n.parentNode;
+  if (!(n instanceof HTMLElement)) return false;
+  if (n.classList.contains("nota-sec")) {
+    const p = document.createElement("p");
+    p.innerHTML = "<br>";
+    n.after(p);
+    cursorEm(p);
+    return true;
+  }
+  if (n.classList.contains("nota-item")) {
+    const txt = (n.textContent ?? "").replace(/[☐☑]/g, "").trim();
+    if (!txt) {
+      const p = document.createElement("p");
+      p.innerHTML = "<br>";
+      n.replaceWith(p);
+      cursorEm(p);
+      return true;
+    }
+    const tmp = document.createElement("div");
+    tmp.innerHTML = itemHtml();
+    const novo = tmp.firstElementChild as HTMLElement;
+    n.after(novo);
+    cursorEm(novo, true);
+    return true;
+  }
+  return false;
+}
+
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -74,6 +123,11 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
   useEffect(() => {
     if (open !== null && editorRef.current) {
       editorRef.current.innerHTML = open.content;
+      // Nota nova de modelo: cursor já na primeira linha para escrever.
+      if (!open.id) {
+        const alvo = editorRef.current.querySelector(".nota-txt, .nota-item");
+        if (alvo) { editorRef.current.focus(); cursorEm(alvo, true); }
+      }
     }
   }, [open]);
 
@@ -369,10 +423,23 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 ref={editorRef}
                 contentEditable
                 suppressContentEditableWarning
-                className="max-w-3xl mx-auto min-h-[400px] text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
+                className="rc-nota max-w-3xl mx-auto min-h-[400px] text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
                 style={{ fontFamily: "inherit" }}
-                onClick={e => alternarCaixa(e.clientX, e.clientY)}
+                onClick={e => {
+                  const cx = (e.target as HTMLElement).closest?.(".nota-cx");
+                  if (cx) {
+                    const ok = cx.hasAttribute("data-ok");
+                    if (ok) cx.removeAttribute("data-ok"); else cx.setAttribute("data-ok", "");
+                    cx.textContent = ok ? "☐" : "☑";
+                    return;
+                  }
+                  alternarCaixa(e.clientX, e.clientY);
+                }}
                 onKeyDown={e => {
+                  if (e.key === "Enter" && !e.shiftKey && editorRef.current && tratarEnter(editorRef.current)) {
+                    e.preventDefault();
+                    return;
+                  }
                   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
                     e.preventDefault();
                     save();

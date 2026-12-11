@@ -21,7 +21,7 @@ export const MODELOS_NOTA: OpcaoCartao<ModeloNota>[] = [
     id: "tarefas",
     sigla: ["T", "a", "r", "e", "f", "a", "s"],
     titulo: "Tarefas",
-    desc: "Lista do plantão para marcar o que já foi feito.",
+    desc: "Lista do plantão: um toque marca como feito, Enter cria a próxima tarefa.",
     itens: [
       { k: "☐", v: "Pendências" },
       { k: "☐", v: "Exames para checar" },
@@ -49,21 +49,24 @@ export const MODELOS_NOTA: OpcaoCartao<ModeloNota>[] = [
   },
 ];
 
-const secao = (t: string) => `<p><b>${t}</b></p>`;
-const vazio = "<p><br></p>";
-const caixa = "<p>☐&nbsp;</p>";
+// HTML dos modelos. Estilos em globals.css (.rc-nota). A caixa de marcar é um
+// <span> não editável com ☐/☑ dentro (o PDF troca por [ ] e [x]).
+export const CAIXA_HTML = '<span class="nota-cx" contenteditable="false">☐</span>';
+export const itemHtml = () => `<p class="nota-item" data-ph="Escreva a tarefa">${CAIXA_HTML}<br></p>`;
+const secao = (t: string) => `<p class="nota-sec">${t}</p>`;
+const texto = (ph: string) => `<p class="nota-txt" data-ph="${ph}"><br></p>`;
 
 export function conteudoModelo(m: ModeloNota): { titulo: string; html: string } {
   if (m === "tarefas") {
     const hoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
     const html = ["Pendências", "Exames para checar", "Reavaliar", "Passar no fim do plantão"]
-      .map(t => secao(t) + caixa + caixa + vazio)
+      .map(t => secao(t) + itemHtml())
       .join("");
     return { titulo: `Plantão ${hoje}`, html };
   }
   if (m === "estudo") {
     const html = ["Definição", "Quando suspeitar", "Diagnóstico", "Tratamento", "Dicas e pegadinhas", "Referência"]
-      .map(t => secao(t) + vazio + vazio)
+      .map(t => secao(t) + texto("Escreva aqui…"))
       .join("");
     return { titulo: "", html };
   }

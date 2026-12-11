@@ -79,3 +79,33 @@ h1, h2, h3, h4, h5, h6 {
   .rc-reveal { opacity: 1; transform: none; transition: none; }
   .rc-float, .rc-marquee, .rc-pop { animation: none; }
 }
+
+/* Modelos de anotação (Tarefas / Estudo) */
+.rc-nota .nota-sec {
+  margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid rgba(15, 45, 74, 0.1);
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #1a6aad;
+}
+.dark .rc-nota .nota-sec { border-top-color: rgba(255, 255, 255, 0.1); color: #3db8d4; }
+.rc-nota > .nota-sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.rc-nota .nota-txt, .rc-nota .nota-item { position: relative; min-height: 1.75em; margin-top: 0.35rem; }
+.rc-nota .nota-txt:has(> br:only-child)::before,
+.rc-nota .nota-item:has(> .nota-cx + br:last-child)::after {
+  content: attr(data-ph); position: absolute; pointer-events: none; color: rgba(100, 116, 139, 0.55);
+}
+.rc-nota .nota-txt:has(> br:only-child)::before { left: 0; top: 0; }
+.rc-nota .nota-item:has(> .nota-cx + br:last-child)::after { left: 2rem; top: 0; }
+.rc-nota .nota-item { display: flex; align-items: flex-start; gap: 0.75rem; }
+.rc-nota .nota-cx {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.2rem; height: 1.2rem; margin-top: 0.2em; border-radius: 0.35rem;
+  border: 2px solid rgba(26, 106, 173, 0.55); font-size: 0; color: transparent;
+  cursor: pointer; user-select: none; transition: background-color .15s, border-color .15s;
+}
+.dark .rc-nota .nota-cx { border-color: rgba(61, 184, 212, 0.6); }
+.rc-nota .nota-cx:hover { border-color: #3db8d4; }
+.rc-nota .nota-cx[data-ok] { background: #3db8d4; border-color: #3db8d4; }
+.rc-nota .nota-cx[data-ok]::after {
+  content: ""; width: 0.35rem; height: 0.65rem; margin-top: -0.1rem;
+  border: solid #0b2238; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+.rc-nota .nota-item:has(> .nota-cx[data-ok]) { color: rgba(100, 116, 139, 0.9); text-decoration: line-through; }
