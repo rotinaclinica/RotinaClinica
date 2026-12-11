@@ -25,7 +25,7 @@ export default async function PassagemPlantaoPage() {
         </p>
       </header>
 
-      <main className="flex-1 px-4 py-5 sm:p-8 w-full max-w-3xl">
+      <main className="flex-1 px-4 py-5 sm:p-8 w-full max-w-5xl">
         <PassagemClient />
       </main>
     </div>

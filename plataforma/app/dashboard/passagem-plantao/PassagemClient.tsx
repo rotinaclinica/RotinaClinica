@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { jsPDF as JsPDFType } from "jspdf";
 import { trackEvento } from "@/lib/track-evento";
 import Referencias from "./Referencias";
+import EscolhaModelo from "./EscolhaModelo";
 
 type Modelo = "ipass" | "sbar" | "livre";
 type Gravidade = "" | "estavel" | "observar" | "instavel";
@@ -460,42 +461,10 @@ export default function PassagemClient() {
 
   if (!pronto) return <div className="h-64" aria-busy="true" />;
 
-  if (!modelo) {
-    return (
-      <div className="space-y-5">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0f2d4a] dark:text-white">Escolha o modelo da passagem</h2>
-          <p className="text-sm text-zinc-500 dark:text-[#9ec4de] mt-0.5">Dá para trocar depois sem perder o que já foi preenchido.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(["ipass", "sbar", "livre"] as Modelo[]).map((m) => {
-            const info = MODELO_INFO[m];
-            return (
-              <button key={m} type="button" onClick={() => setModelo(m)}
-                className="group relative text-left rounded-2xl bg-white dark:bg-[#172741] border border-[#dbe8f1] dark:border-white/10 p-4 sm:p-5 shadow-sm hover:border-[#3db8d4] hover:shadow-md transition-all flex flex-col">
-                {info.selo && (
-                  <span className="absolute top-3 right-3 rounded-full bg-[#3db8d4]/15 text-[#0f6b86] dark:text-[#3db8d4] text-[10px] font-bold uppercase tracking-wide px-2 py-0.5">{info.selo}</span>
-                )}
-                <span className="text-xl font-extrabold text-[#0f2d4a] dark:text-white">{info.nome}</span>
-                <span className="mt-1 text-xs font-semibold text-[#1a6aad] dark:text-[#3db8d4]">{info.resumo}</span>
-                <span className="mt-2 text-sm text-zinc-600 dark:text-[#c3dbeb] flex-1">{info.desc}</span>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#0f2d4a] dark:text-white group-hover:text-[#1a6aad] dark:group-hover:text-[#3db8d4]">
-                  Usar este modelo
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="text-xs text-zinc-500 dark:text-[#9ec4de]">
-          Os dados digitados ficam só neste aparelho: nada é enviado ou salvo no servidor do Rotina Clínica.
-        </p>
-      </div>
-    );
-  }
+  if (!modelo) return <EscolhaModelo onEscolher={setModelo} />;
 
   return (
-    <div className="space-y-5 pb-28 lg:pb-24">
+    <div className="space-y-5 pb-28 lg:pb-24 max-w-3xl">
       {/* Aviso LGPD */}
       <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 dark:bg-[#2e2714] dark:border-amber-400/30 p-3.5 text-sm text-amber-900 dark:text-amber-100">
         <svg className="flex-shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
