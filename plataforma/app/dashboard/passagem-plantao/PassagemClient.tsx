@@ -288,6 +288,15 @@ function gerarPdf(JsPDF: typeof JsPDFType, modelo: Modelo, pacientes: Paciente[]
   return doc.output("blob");
 }
 
+// Só celular/tablet usa a folha de compartilhar com arquivo (ela lista o WhatsApp).
+// No computador (Windows/Mac) a folha do sistema não oferece o WhatsApp: baixa + wa.me.
+function ehCelular() {
+  const uaData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+  if (uaData?.mobile) return true;
+  const ua = navigator.userAgent;
+  return /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
 function baixar(blob: Blob, nome: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -429,7 +438,7 @@ export default function PassagemClient() {
     const texto = `Passagem de plantão – ${carimbo(r.quando).texto}`;
 
     // Celular: compartilha o arquivo direto (abre a folha de compartilhamento → WhatsApp)
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function" && navigator.canShare?.({ files: [r.file] })) {
+    if (ehCelular() && typeof navigator.share === "function" && navigator.canShare?.({ files: [r.file] })) {
       try {
         await navigator.share({ files: [r.file], title: "Passagem de plantão", text: texto });
         trackEvento("passagem", "compartilhar");
