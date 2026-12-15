@@ -3,9 +3,21 @@
 // que o modelo Coupon não guarda: o slug do link e por quantas cobranças
 // recorrentes o desconto vale no plano mensal.
 
-export const OFERTAS = {
+export interface Oferta {
+  couponCode: string;
+  nome: string;
+  ativa: boolean;
+  /** Cobranças com desconto no mensal; depois a assinatura volta ao preço cheio. */
+  ciclosMensal: number;
+  /** Se definido, o cupom só vale para quem recebeu a campanha: e-mails em
+   *  BrevoQueueSent com campaignId começando por este prefixo (lib/cupom-exclusivo.ts). */
+  campanhaPrefixo?: string;
+}
+
+export const OFERTAS: Record<"blackweek" | "exclusivo", Oferta> = {
   blackweek: {
     couponCode: "BLACKWEEK30",
+    nome: "Black Week",
     // Encerrada em 29/11/2026: o link ?oferta=blackweek abre o checkout normal.
     // Fica aqui só para o webhook saber quantas cobranças com desconto aplicar.
     ativa: false,
@@ -13,7 +25,16 @@ export const OFERTAS = {
     // diante a assinatura no Asaas volta ao preço cheio (webhook do Asaas).
     ciclosMensal: 12,
   },
-} as const;
+  // Dez/2026: 50% nas 3 primeiras mensalidades no cartão, só para os convidados.
+  // Prazo e produto ficam no Coupon (scripts/seed-coupon-exclusivo.mjs).
+  exclusivo: {
+    couponCode: "EXCLUSIVO50",
+    nome: "Convite exclusivo",
+    ativa: true,
+    ciclosMensal: 3,
+    campanhaPrefixo: "cupom_exclusivo_dez26",
+  },
+};
 
 export type OfertaSlug = keyof typeof OFERTAS;
 
@@ -44,8 +65,12 @@ export function diasBonusAnual(pedidoCriadoEm: Date): number {
   return bonusAnualAtivo(pedidoCriadoEm) ? BONUS_ANUAL.dias : 0;
 }
 
-export function ciclosDoCupom(code: string | null | undefined): number | null {
+export function ofertaPorCupom(code: string | null | undefined) {
   if (!code) return null;
-  const o = Object.values(OFERTAS).find((x) => x.couponCode === code.toUpperCase());
-  return o ? o.ciclosMensal : null;
+  const achada = Object.entries(OFERTAS).find(([, o]) => o.couponCode === code.toUpperCase());
+  return achada ? { slug: achada[0] as OfertaSlug, ...achada[1] } : null;
+}
+
+export function ciclosDoCupom(code: string | null | undefined): number | null {
+  return ofertaPorCupom(code)?.ciclosMensal ?? null;
 }

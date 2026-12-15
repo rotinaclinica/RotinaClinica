@@ -11,6 +11,7 @@ import OfferVisitTracker from "@/app/_components/OfferVisitTracker";
 import OfferCountdown from "./OfferCountdown";
 import { ofertaPorSlug, bonusAnualAtivo, BONUS_ANUAL } from "@/lib/promocoes";
 import { pixMensalRecorrente } from "@/lib/payments/asaas";
+import { motivoCupomRecusado, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
 
 const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -37,7 +38,7 @@ export default async function CheckoutPage({
 
   const [product, userProfile, existing] = await Promise.all([
     db.product.findUnique({ where: { slug: plan.slug, active: true }, select: { id: true, priceCents: true } }),
-    userId ? db.user.findUnique({ where: { id: userId }, select: { cpf: true, phone: true, cep: true } }) : null,
+    userId ? db.user.findUnique({ where: { id: userId }, select: { email: true, cpf: true, phone: true, cep: true } }) : null,
     userId ? db.subscription.findUnique({ where: { userId }, select: { status: true, asaasSubscriptionId: true, currentPeriodEnd: true } }) : null,
   ]);
 
@@ -49,20 +50,30 @@ export default async function CheckoutPage({
   const coupon = oferta
     ? await db.coupon.findUnique({
         where: { code: oferta.couponCode },
-        select: { active: true, expiresAt: true, discountType: true, discountValue: true, maxUses: true, usedCount: true, products: { select: { id: true } } },
+        select: { active: true, expiresAt: true, discountType: true, discountValue: true, maxUses: true, usedCount: true, products: { select: { slug: true } } },
       })
     : null;
-  const promo =
+  const noPrazo =
     oferta && coupon && coupon.active &&
     (!coupon.expiresAt || coupon.expiresAt > new Date()) &&
-    (!coupon.maxUses || coupon.usedCount < coupon.maxUses) &&
-    (coupon.products.length === 0 || coupon.products.some((p) => p.id === product.id))
+    (!coupon.maxUses || coupon.usedCount < coupon.maxUses)
       ? { oferta, coupon }
       : null;
-  const descontoDe = (cents: number) =>
-    !promo ? 0 : Math.min(cents, promo.coupon.discountType === "PERCENT" ? Math.round((cents * promo.coupon.discountValue) / 100) : promo.coupon.discountValue);
-  const finalCents = product.priceCents - descontoDe(product.priceCents);
-  const ofQs = promo ? `&oferta=${promo.oferta.slug}` : "";
+  // Cupom de campanha: logado com outro e-mail (ou já usou) vê o preço normal e o motivo
+  const recusa = noPrazo && userId && userProfile
+    ? await motivoCupomRecusado(noPrazo.oferta.couponCode, { id: userId, email: userProfile.email })
+    : null;
+  const ofertaValida = recusa ? null : noPrazo;
+  const cobre = (slug: string) =>
+    !!ofertaValida && (ofertaValida.coupon.products.length === 0 || ofertaValida.coupon.products.some((p) => p.slug === slug));
+  const promo = cobre(plan.slug) ? ofertaValida : null;
+  // Identidade preta/amarela só na Black Week; as outras ofertas usam as cores da marca
+  const bw = promo?.oferta.slug === "blackweek";
+  const descontoDe = (cents: number, slug: string) =>
+    !ofertaValida || !cobre(slug) ? 0 : Math.min(cents, ofertaValida.coupon.discountType === "PERCENT" ? Math.round((cents * ofertaValida.coupon.discountValue) / 100) : ofertaValida.coupon.discountValue);
+  const finalCents = product.priceCents - descontoDe(product.priceCents, plan.slug);
+  // Mantém a oferta ao trocar de plano, mesmo que ela só valha para um deles
+  const ofQs = ofertaValida ? `&oferta=${ofertaValida.oferta.slug}` : "";
   const pct = promo?.coupon.discountType === "PERCENT" ? promo.coupon.discountValue : null;
   if (userId) {
     // Recorrente no cartão já renova sozinho; avulso pode renovar a qualquer momento
@@ -78,12 +89,16 @@ export default async function CheckoutPage({
   const head = !promo
     ? { label: plan.label, price: plan.price, detail: plan.detail, de: null as string | null }
     : isMensal
-      ? { label: "Plano Mensal · Black Week", price: `${brl(finalCents)}/mês`, de: `${brl(product.priceCents)}/mês`,
-          detail: `${pct ? `${pct}% off` : "Desconto"} nas ${ciclos} primeiras mensalidades, enquanto a assinatura seguir ativa` }
-      : { label: "Plano Anual · Black Week", price: `12x de ${brl(finalCents / 12)}`, de: `${brl(product.priceCents)} no ano`,
+      ? { label: `Plano Mensal · ${promo.oferta.nome}`, price: `${brl(finalCents)}/mês`, de: `${brl(product.priceCents)}/mês`,
+          detail: `${pct ? `${pct}% off` : "Desconto"} nas ${ciclos} primeiras mensalidades. Depois, ${brl(product.priceCents)}/mês. Cancele quando quiser.` }
+      : { label: `Plano Anual · ${promo.oferta.nome}`, price: `12x de ${brl(finalCents / 12)}`, de: `${brl(product.priceCents)} no ano`,
           detail: `${brl(finalCents)} no ano · Pix ou cartão em até 12x` };
-  const anualFinal = 40000 - descontoDe(40000);
-  const mensalFinal = 3990 - descontoDe(3990);
+  const anualFinal = 40000 - descontoDe(40000, "assinatura-anual");
+  const mensalFinal = 3990 - descontoDe(3990, "assinatura-mensal");
+  const promoAnual = cobre("assinatura-anual");
+  const promoMensal = cobre("assinatura-mensal");
+  const ciclosOferta = ofertaValida?.oferta.ciclosMensal ?? 0;
+  const pctOferta = ofertaValida?.coupon.discountType === "PERCENT" ? ofertaValida.coupon.discountValue : null;
 
   // Renovação antecipada de quem paga avulso: o novo período soma ao fim do atual
   // (mesma regra dos webhooks), então mostramos as duas datas para evitar compra
@@ -113,14 +128,14 @@ export default async function CheckoutPage({
       {promo && <OfferVisitTracker slug={promo.oferta.slug} step="checkout" />}
       {/* No celular a foto quase não aparece e só pesa: fundo liso; foto a partir do tablet */}
       <img src="/images/turma.jpg" alt="" aria-hidden="true" className="hidden sm:block fixed inset-0 w-full h-full object-cover -z-10" />
-      <div className={`fixed inset-0 -z-10 ${promo ? "bg-[#111111] sm:bg-[#111111]/85" : "bg-[#0b2238] sm:bg-[#0b2238]/80"}`} />
+      <div className={`fixed inset-0 -z-10 ${bw ? "bg-[#111111] sm:bg-[#111111]/85" : "bg-[#0b2238] sm:bg-[#0b2238]/80"}`} />
 
       {/* Card principal de checkout */}
       <div className="relative w-full max-w-sm bg-white rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] overflow-hidden">
-        {/* Oferta: mesma identidade preta/amarela do anúncio e da página, com prazo */}
+        {/* Faixa da oferta, com prazo */}
         {promo && (
-          <div className="bg-[#ffd60a] px-4 py-2 flex items-center justify-between gap-2 text-[#111111]">
-            <span className="text-[11px] font-extrabold uppercase tracking-widest">Black Week · {pct ? `${pct}% off` : "Oferta"}</span>
+          <div className={`${bw ? "bg-[#ffd60a] text-[#111111]" : "bg-[#3db8d4] text-[#0f2d4a]"} px-4 py-2 flex items-center justify-between gap-2`}>
+            <span className="text-[11px] font-extrabold uppercase tracking-widest">{bw ? `${promo.oferta.nome} · ${pct ? `${pct}% off` : "Oferta"}` : pct ? `Cupom de ${pct}%` : promo.oferta.nome}</span>
             <span className="text-[11px] font-bold tabular-nums">
               {promo.coupon.expiresAt
                 ? <OfferCountdown endsAt={promo.coupon.expiresAt.toISOString()} fallback="Por tempo limitado" />
@@ -128,11 +143,11 @@ export default async function CheckoutPage({
             </span>
           </div>
         )}
-        <div className={`${promo ? "bg-[#111111]" : "rc-dark-glow"} px-6 py-6`}>
-          <p className={`${promo ? "text-[#ffd60a]" : "text-[#9ec4de]"} text-xs font-semibold uppercase tracking-wider mb-1`}>{head.label}</p>
+        <div className={`${bw ? "bg-[#111111]" : "rc-dark-glow"} px-6 py-6`}>
+          <p className={`${bw ? "text-[#ffd60a]" : "text-[#9ec4de]"} text-xs font-semibold uppercase tracking-wider mb-1`}>{head.label}</p>
           {head.de && <p className="text-white/60 text-sm line-through">{head.de}</p>}
-          <p className={`${promo ? "text-[#ffd60a]" : "text-white"} text-4xl font-extrabold font-[family-name:var(--font-jakarta)] tracking-tight`}>{head.price}</p>
-          <p className={`${promo ? "text-white/75" : "text-[#9ec4de]"} text-sm mt-1`}>{head.detail}</p>
+          <p className={`${bw ? "text-[#ffd60a]" : "text-white"} text-4xl font-extrabold font-[family-name:var(--font-jakarta)] tracking-tight`}>{head.price}</p>
+          <p className={`${bw ? "text-white/75" : "text-[#9ec4de]"} text-sm mt-1`}>{head.detail}</p>
           {bonusAnual && (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#ffd60a] px-2.5 py-1.5 text-xs font-extrabold text-[#111111]">
               🎁 Só hoje: +2 meses grátis · 14 meses de acesso
@@ -142,7 +157,7 @@ export default async function CheckoutPage({
           <ul className="mt-3 space-y-1.5">
             {["+250 condutas com dose e prescrição", "Modelos de evolução prontos", "Curso Destravando o Plantão"].map((item) => (
               <li key={item} className="flex items-center gap-2 text-sm text-white/90">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={promo ? "#ffd60a" : "#32bcad"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={bw ? "#ffd60a" : "#32bcad"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
                 {item}
@@ -165,7 +180,7 @@ export default async function CheckoutPage({
                 "E muito mais — plataforma em constante atualização",
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2 text-sm text-white/90">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={promo ? "#ffd60a" : "#32bcad"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={bw ? "#ffd60a" : "#32bcad"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                   {item}
@@ -173,7 +188,7 @@ export default async function CheckoutPage({
               ))}
             </ul>
             <div className="mt-4 bg-white/10 rounded-xl px-4 py-3 space-y-1.5">
-              <p className={`${promo ? "text-[#ffd60a]" : "text-[#32bcad]"} text-[10px] font-bold uppercase tracking-widest mb-2`}>Tudo isso está incluído</p>
+              <p className={`${bw ? "text-[#ffd60a]" : "text-[#32bcad]"} text-[10px] font-bold uppercase tracking-widest mb-2`}>Tudo isso está incluído</p>
               {[
                 { title: "Manual Prático de Prescrições: Da UBS à Emergência", price: "R$ 97" },
                 { title: "Sedação, Intubação e Ventilação Mecânica", price: "R$ 47" },
@@ -197,6 +212,17 @@ export default async function CheckoutPage({
               Logado como <span className="font-semibold text-zinc-900">{session?.user?.email}</span>
             </p>
           )}
+          {recusa && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 leading-snug">
+              {MENSAGEM_CUPOM[recusa]} Abaixo está o preço normal.
+            </div>
+          )}
+          {ofertaValida && !promo && (
+            <div className="rounded-xl border border-[#3db8d4] bg-[#f0fdfa] px-4 py-3 text-sm text-[#0f2d4a] leading-snug">
+              Seu cupom vale só no plano mensal.{" "}
+              <Link href={`/checkout?plano=mensal${ofQs}`} className="font-bold underline underline-offset-2">Usar o cupom</Link>
+            </div>
+          )}
           {renewal && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 leading-snug">
               Você já tem acesso até <strong>{renewal.atual}</strong>. Este pagamento estende seu acesso até{" "}
@@ -209,11 +235,11 @@ export default async function CheckoutPage({
           {/* Troca de plano no próprio checkout: o anual fica sempre à vista */}
           <div className="grid grid-cols-2 gap-2">
             {[
-              promo
-                ? { id: "anual", nome: "Anual", valor: `${brl(anualFinal / 12)}/mês`, nota: `${brl(anualFinal)} no ano · Pix ou até 12x`, selo: pct ? `${pct}% off` : "Oferta" }
-                : { id: "anual", nome: "Anual", valor: "R$ 33,33/mês", nota: "Economize R$ 79 · até 12x", selo: "Melhor valor" },
-              promo
-                ? { id: "mensal", nome: "Mensal", valor: `${brl(mensalFinal)}/mês`, nota: `Nos ${ciclos} primeiros meses · cartão`, selo: pct ? `${pct}% off` : "Oferta" }
+              promoAnual
+                ? { id: "anual", nome: "Anual", valor: `${brl(anualFinal / 12)}/mês`, nota: `${brl(anualFinal)} no ano · Pix ou até 12x`, selo: pctOferta ? `${pctOferta}% off` : "Oferta" }
+                : { id: "anual", nome: "Anual", valor: "R$ 33,33/mês", nota: promoMensal ? "R$ 400 no ano · até 12x" : "Economize R$ 79 · até 12x", selo: promoMensal ? null : "Melhor valor" },
+              promoMensal
+                ? { id: "mensal", nome: "Mensal", valor: `${brl(mensalFinal)}/mês`, nota: `Nos ${ciclosOferta} primeiros meses · cartão`, selo: pctOferta ? `${pctOferta}% off` : "Oferta" }
                 : { id: "mensal", nome: "Mensal", valor: "R$ 39,90/mês", nota: "Renova no cartão", selo: null },
             ].map((p) => {
               const ativo = p.id === plano;
@@ -227,7 +253,7 @@ export default async function CheckoutPage({
                   }`}
                 >
                   {p.selo && (
-                    <span className={`absolute -top-2 left-3 rounded-full ${promo ? "bg-[#ffd60a] text-[#111111]" : "bg-[#3db8d4] text-[#0f2d4a]"} px-2 py-0.5 text-[10px] font-bold`}>
+                    <span className={`absolute -top-2 left-3 rounded-full ${bw ? "bg-[#ffd60a] text-[#111111]" : "bg-[#3db8d4] text-[#0f2d4a]"} px-2 py-0.5 text-[10px] font-bold`}>
                       {p.selo}
                     </span>
                   )}
@@ -239,15 +265,15 @@ export default async function CheckoutPage({
             })}
           </div>
           {/* Quem está no mensal: mostrar quanto economiza no anual (e que o Pix fica lá) */}
-          {isMensal && (
+          {isMensal && !(promoMensal && !promoAnual) && (
             <Link
               href={`/checkout?plano=anual${ofQs}`}
               className={`block rounded-xl px-4 py-2.5 text-xs leading-snug transition-colors ${
-                promo ? "bg-[#fff8d6] text-[#111111] hover:bg-[#fff1b0]" : "bg-[#f0fdfa] text-[#0f2d4a] hover:bg-[#e0f7f3]"
+                bw ? "bg-[#fff8d6] text-[#111111] hover:bg-[#fff1b0]" : "bg-[#f0fdfa] text-[#0f2d4a] hover:bg-[#e0f7f3]"
               }`}
             >
               💡 No <strong>anual</strong> você paga <strong>{brl(anualFinal / 12)}/mês</strong> e economiza{" "}
-              <strong>{brl(mensalFinal * 12 - anualFinal)}</strong> no ano.{" "}
+              <strong>{brl(mensalFinal * ciclosOferta + 3990 * (12 - ciclosOferta) - anualFinal)}</strong> no ano.{" "}
               <span className="font-bold underline underline-offset-2">Trocar para o anual</span>
             </Link>
           )}
@@ -269,7 +295,11 @@ export default async function CheckoutPage({
               }
             />
           ) : (
-            <QuickSignup plano={isMensal ? "mensal" : "anual"} oferta={promo?.oferta.slug} />
+            <QuickSignup
+              plano={isMensal ? "mensal" : "anual"}
+              oferta={ofertaValida?.oferta.slug}
+              aviso={promo?.oferta.campanhaPrefixo ? "Use o mesmo e-mail que recebeu o convite: o cupom está ligado a ele." : undefined}
+            />
           )}
           <div className="text-center">
             <Link href="/assinatura" className="text-xs text-zinc-700 hover:text-zinc-900 hover:underline transition-colors">

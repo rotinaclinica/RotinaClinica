@@ -33,7 +33,7 @@ function cpfValido(d: string) {
  * Nome, e-mail, senha, CPF e CEP numa tela só: CPF e CEP (nota fiscal) vinham numa
  * janela surpresa depois do clique em "Pagar"; agora o próximo passo já é pagar.
  */
-export default function QuickSignup({ plano, oferta }: { plano: "mensal" | "anual"; oferta?: string }) {
+export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" | "anual"; oferta?: string; aviso?: string }) {
   const of = oferta ? `&oferta=${oferta}` : "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -131,6 +131,10 @@ export default function QuickSignup({ plano, oferta }: { plano: "mensal" | "anua
           ? "Leva 30 segundos. Em seguida você paga no cartão e já entra na plataforma."
           : "Leva 30 segundos. Em seguida você escolhe cartão ou Pix e já entra na plataforma."}
       </p>
+
+      {aviso && (
+        <p className="rounded-xl border border-[#3db8d4] bg-[#f0fdfa] px-4 py-2.5 text-sm text-[#0f2d4a] leading-snug">{aviso}</p>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>

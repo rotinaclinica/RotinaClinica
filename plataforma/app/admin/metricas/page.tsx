@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { OFERTAS } from "@/lib/promocoes";
 import { db } from "@/lib/db";
 import { BarChart } from "../BarChart";
 import { PieChart } from "../PieChart";
@@ -204,6 +205,25 @@ export default async function MetricasPage() {
     select: { totalCents: true },
   });
   const bwReceita = bwVendas.reduce((s, o) => s + o.totalCents, 0);
+
+  // Cupom exclusivo de dez/26: convidados → abriram o checkout com a oferta → pagaram com o cupom
+  const [cxConvites, cxViews, cxVendas] = await Promise.all([
+    db.brevoQueueSent.findMany({
+      where: { campaignId: { startsWith: OFERTAS.exclusivo.campanhaPrefixo } },
+      distinct: ["email"],
+      select: { email: true },
+    }),
+    db.pageView.findMany({
+      where: { path: { startsWith: "/oferta/exclusivo/checkout" } },
+      distinct: ["userId"],
+      select: { userId: true },
+    }),
+    db.order.findMany({
+      where: { ...pago, ...notTestOrder, couponCode: OFERTAS.exclusivo.couponCode },
+      select: { totalCents: true },
+    }),
+  ]);
+  const cxReceita = cxVendas.reduce((s, o) => s + o.totalCents, 0);
 
   // Lucro líquido estimado
   const totalFeesAll = allPaidOrders.reduce((s, o) => s + estimateGatewayFee(o.provider, o.paymentMethod, o.totalCents), 0);
@@ -437,6 +457,16 @@ export default async function MetricasPage() {
             { label: "Já assinaram", value: subsEver },
             { label: "Ativos", value: subsActive },
           ]} />
+        </div>
+      </section>
+
+      {/* ── Cupom exclusivo ── */}
+      <section>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-100 mb-3">Cupom exclusivo (17 a 22/12/26)</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Tile label="Convidados por e-mail" value={cxConvites.length} sub="envios agendados ou feitos" />
+          <Tile label="Abriram o checkout da oferta" value={cxViews.length} sub="navegadores únicos" />
+          <Tile label={`Vendas com ${OFERTAS.exclusivo.couponCode}`} value={cxVendas.length} color={cxVendas.length ? "green" : "yellow"} sub={`R$ ${(cxReceita / 100).toFixed(2).replace(".", ",")} na 1ª mensalidade`} />
         </div>
       </section>
 

@@ -133,17 +133,17 @@ export function inativoReativacao(name: string) {
 
 const PLANO_LABEL = { mensal: "mensal", anual: "anual" } as const;
 
-export function checkoutRecovery1(name: string, plano: "mensal" | "anual") {
+export function checkoutRecovery1(name: string, plano: "mensal" | "anual", oferta = "") {
   return base("Sua assinatura ficou pela metade", `
     ${hello(name)}
     ${p(`Vimos que você iniciou a assinatura do plano <strong>${PLANO_LABEL[plano]}</strong> do Rotina Clínica, mas o pagamento não foi concluído.`)}
     ${p("Se foi só falta de tempo, você retoma de onde parou. No cartão de crédito a liberação é imediata e a renovação é automática: você não precisa se lembrar de pagar e não perde o acesso no meio de um plantão.")}
-    ${btn(`${APP_URL}/checkout?plano=${plano}`, "Concluir minha assinatura →")}
+    ${btn(`${APP_URL}/checkout?plano=${plano}${oferta ? `&oferta=${oferta}` : ""}`, "Concluir minha assinatura →")}
     ${p("Teve algum problema no pagamento? Responda este email que ajudamos você.")}
   `);
 }
 
-export function checkoutRecovery2(name: string, plano: "mensal" | "anual") {
+export function checkoutRecovery2(name: string, plano: "mensal" | "anual", oferta = "") {
   return base("Ainda dá tempo de concluir", `
     ${hello(name)}
     ${p("Passando para lembrar que sua assinatura ainda não foi concluída. Com ela você tem, num só lugar:")}
@@ -152,7 +152,7 @@ export function checkoutRecovery2(name: string, plano: "mensal" | "anual") {
       item("🧮", "Calculadoras, evoluções e CID-10", "As ferramentas do dia a dia, prontas no celular.", `${APP_URL}/assinatura`) +
       item("🎓", "Cursos, casos clínicos e desafios", "Para estudar no seu ritmo.", `${APP_URL}/assinatura`)
     )}
-    ${btn(`${APP_URL}/checkout?plano=${plano}`, "Concluir no cartão →")}
+    ${btn(`${APP_URL}/checkout?plano=${plano}${oferta ? `&oferta=${oferta}` : ""}`, "Concluir no cartão →")}
     ${p(`Prefere outro plano ou forma de pagamento? <a href="${APP_URL}/assinatura#planos" style="color:#1a6aad;font-weight:600">Veja todas as opções</a>.`)}
   `);
 }

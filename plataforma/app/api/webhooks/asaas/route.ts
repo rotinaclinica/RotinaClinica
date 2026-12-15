@@ -7,6 +7,7 @@ import { createPendingInvoiceForOrder } from "@/lib/nfe";
 import { processReferral } from "@/lib/referral";
 import { verifyAsaasWebhook, updateAsaasSubscriptionValue } from "@/lib/payments/asaas";
 import { ciclosDoCupom, diasBonusAnual } from "@/lib/promocoes";
+import { falharPedidoPendente } from "@/lib/cupom-exclusivo";
 import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
 import { trackPurchase } from "@/lib/meta/capi";
 import { sendCobrancaRecusada } from "@/lib/emails/cobranca-recusada";
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
       orderId &&
       (event === "PAYMENT_REPROVED_BY_RISK_ANALYSIS" || event === "PAYMENT_CREDIT_CARD_CAPTURE_REFUSED")
     ) {
-      await db.order.updateMany({ where: { id: orderId, status: "PENDING" }, data: { status: "FAILED" } });
+      await falharPedidoPendente(orderId);
     }
 
     if (event === "PAYMENT_RECEIVED" || event === "PAYMENT_CONFIRMED") {
@@ -324,10 +325,7 @@ export async function POST(req: NextRequest) {
         }).catch((err) => logError({ route: "/api/webhooks/asaas#dunning", method: "POST", error: err }));
       }
     } else if (event === "PAYMENT_OVERDUE" || event === "PAYMENT_DELETED") {
-      await db.order.updateMany({
-        where: { id: orderId, status: "PENDING" },
-        data: { status: "FAILED" },
-      });
+      await falharPedidoPendente(orderId);
     }
   } catch (err) {
     await logError({ route: "/api/webhooks/asaas", method: "POST", error: err });

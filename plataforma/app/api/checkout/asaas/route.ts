@@ -19,6 +19,7 @@ import { grantAccess } from "@/lib/entitlements";
 import { decryptCpf } from "@/lib/crypto/cpf";
 import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
 import { ciclosDoCupom } from "@/lib/promocoes";
+import { motivoCupomRecusado, falharPedidoPendente, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
 
 // A análise antifraude do Asaas pode levar até ~48h.
 const ANALISE_JANELA_MS = 48 * 60 * 60 * 1000;
@@ -148,6 +149,10 @@ export async function POST(req: NextRequest) {
     if (coupon.minValueCents && product.priceCents < coupon.minValueCents) {
       return NextResponse.json({ error: "Valor mínimo não atingido para este cupom.", code: "INVALID_COUPON" }, { status: 400 });
     }
+    const recusa = await motivoCupomRecusado(couponCode, { id: session.user.id, email: user.email });
+    if (recusa) {
+      return NextResponse.json({ error: MENSAGEM_CUPOM[recusa], code: "INVALID_COUPON" }, { status: 400 });
+    }
     discountCents =
       coupon.discountType === "PERCENT"
         ? Math.round((product.priceCents * coupon.discountValue) / 100)
@@ -201,6 +206,7 @@ export async function POST(req: NextRequest) {
 
     const userCpfPlain = decryptCpf(user.cpf) ?? "";
     if (!userCpfPlain) {
+      await falharPedidoPendente(order.id);
       return NextResponse.json({ error: "CPF não pôde ser lido", code: "CPF_REQUIRED" }, { status: 422 });
     }
     const customerId = await createAsaasCustomer({
@@ -248,7 +254,7 @@ export async function POST(req: NextRequest) {
     // Cartão
     const parsed = cardSchema.safeParse(body);
     if (!parsed.success) {
-      await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+      await falharPedidoPendente(order.id);
       return NextResponse.json({ error: "Dados do cartão inválidos" }, { status: 400 });
     }
 
@@ -295,7 +301,7 @@ export async function POST(req: NextRequest) {
 
       if (sub.status !== "ACTIVE" || asaasPaymentRefused(sub.firstPaymentStatus)) {
         await cancelAsaasSubscription(sub.subscriptionId).catch(() => {});
-        await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+        await falharPedidoPendente(order.id);
         return NextResponse.json(
           { error: sub.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." },
           { status: 422 }
@@ -322,7 +328,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (asaasPaymentRefused(payment.status)) {
-      await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+      await falharPedidoPendente(order.id);
       return NextResponse.json(
         { error: payment.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." },
         { status: 422 }
@@ -334,9 +340,7 @@ export async function POST(req: NextRequest) {
     // Cartão recusado na criação (o Asaas responde com erro): o pedido não fica
     // PENDING para sempre.
     if (orderId) {
-      await db.order
-        .updateMany({ where: { id: orderId, status: "PENDING", providerRef: "pending" }, data: { status: "FAILED" } })
-        .catch(() => {});
+      await falharPedidoPendente(orderId, { providerRef: "pending" }).catch(() => {});
     }
     await logError({ route: "/api/checkout/asaas", method: "POST", error: err, userId: session.user.id });
     return NextResponse.json(

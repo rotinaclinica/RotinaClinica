@@ -1,3 +1,4 @@
+import { ofertaPorCupom } from "@/lib/promocoes";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Resend } from "resend";
@@ -168,6 +169,7 @@ async function sendCheckoutRecovery(now: number) {
       orderBy: { createdAt: "desc" },
       select: {
         createdAt: true,
+        couponCode: true,
         items: { select: { product: { select: { slug: true, type: true } } } },
         user: { select: { id: true, email: true, name: true } },
       },
@@ -191,7 +193,10 @@ async function sendCheckoutRecovery(now: number) {
       const plano = slug === "assinatura-anual" ? "anual" : "mensal";
       const firstName = (o.user.name ?? "").trim().split(/\s+/)[0] ?? "";
       try {
-        const html = step === 301 ? checkoutRecovery1(firstName, plano) : checkoutRecovery2(firstName, plano);
+        // Quem tentou com cupom volta para a mesma oferta (o checkout confere o prazo)
+        const oferta = ofertaPorCupom(o.couponCode);
+        const slugOferta = oferta?.ativa ? oferta.slug : "";
+        const html = step === 301 ? checkoutRecovery1(firstName, plano, slugOferta) : checkoutRecovery2(firstName, plano, slugOferta);
         await resend.emails.send({ from: FROM, to: o.user.email, subject, html });
         await db.emailDrip.create({ data: { userId: o.user.id, step } });
         sent++;
