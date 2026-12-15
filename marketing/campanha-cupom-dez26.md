@@ -1,6 +1,6 @@
 # Campanha: cupom exclusivo de assinatura (dez/2026)
 
-**Situação em 15/12/2026:** oferta e público aprovados. E-mails em revisão. Nada enviado, cupom não criado em produção, código não publicado.
+**Situação em 15/12/2026:** código publicado (commit ac7a81f), cupom criado em produção e e-mail 1 agendado no Brevo para 17/12 às 9h (135 pessoas, 0 falhas). E-mails 2 e 3 dependem de novo ok e devem ser agendados no próprio dia.
 
 ## Oferta
 - Cupom `EXCLUSIVO50`: 50% nas 3 primeiras mensalidades (R$ 19,95); depois, R$ 39,90 por mês.
