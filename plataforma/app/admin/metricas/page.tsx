@@ -104,7 +104,7 @@ export default async function MetricasPage() {
     db.subscription.count({ where: { ...vigente, ...notTestSub } }),
     db.subscription.count({ where: { ...vigente, plan: "MONTHLY", ...notTestSub } }),
     db.subscription.count({ where: { ...vigente, plan: "ANNUAL", ...notTestSub } }),
-    db.subscription.count({ where: { status: "CANCELLED", cancelledAt: { gte: thirtyDaysAgo }, ...notTestSub } }),
+    db.subscription.count({ where: { cancelledAt: { gte: thirtyDaysAgo }, ...notTestSub } }), // inclui quem cancelou pelo perfil (segue ACTIVE até vencer)
     db.subscription.count({
       where: {
         status: { in: ["ACTIVE", "EXPIRED", "PAST_DUE"] },

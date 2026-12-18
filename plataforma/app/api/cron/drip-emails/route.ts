@@ -3,12 +3,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Resend } from "resend";
 import { dripHtml2, dripHtml7 } from "@/lib/emails/drip";
-import { onboardingD1, onboardingD3, onboardingD6, checkoutRecovery1, checkoutRecovery2, trialD1, trialD2, trialD4, trialD5, trialD5Cartao, trialEnded, trialAfter3, inativoReativacao } from "@/lib/emails/retencao";
+import { onboardingD1, onboardingD3, onboardingD6, checkoutRecovery1, checkoutRecovery2, trialD1, trialD2, trialD4, trialD5, trialD5Cartao, trialEnded, trialAfter3, inativoReativacao, seuMes, ofertaAnualMensalista, resumoSemanal, type UsoDoMes } from "@/lib/emails/retencao";
 import { logError } from "@/lib/error-logger";
 import { addToBrevoList, BREVO_LIST_TRIAL_EXPIRED } from "@/lib/brevo-queue";
 import { ADMIN_TEST_EMAILS } from "@/app/admin/_lib/excluded-emails";
 import { getTrialProgress } from "@/lib/subscription";
 import { cobrancaDoTeste, formatarDataCobranca } from "@/lib/teste-cartao";
+import { pausaAtiva, formatarData } from "@/lib/retencao";
+import { NOVIDADES } from "@/lib/novidades";
+import { calculadorasLista } from "@/lib/calculadoras-lista";
+import { VIDEOS } from "@/lib/casos-data";
+import { unsubscribeToken } from "@/lib/brevo-queue";
 
 export const maxDuration = 60;
 
@@ -81,8 +86,11 @@ export async function GET(req: NextRequest) {
   const recovery = await sendCheckoutRecovery(now);
   const trial = await sendTrialEmails(now);
   const inactive = await sendInactiveNudge(now);
+  const seuMesOut = await sendSeuMes(now);
+  const anualOut = await sendOfertaAnual(now);
+  const semanal = await sendResumoSemanal(now);
 
-  return NextResponse.json({ results, onboarding, recovery, trial, inactive });
+  return NextResponse.json({ results, onboarding, recovery, trial, inactive, seuMes: seuMesOut, ofertaAnual: anualOut, semanal });
 }
 
 // Etapas registradas em EmailDrip (userId+step único → cada uma sai uma vez por usuário)
@@ -323,4 +331,163 @@ async function sendInactiveNudge(now: number) {
     }
   }
   return { [INACTIVE_STEP]: { sent, failed } };
+}
+
+// ── Retenção de assinantes ──────────────────────────────────────────────────
+// 601: "Seu mês" 3 dias antes de cada renovação do mensal (no máximo 1 a cada 20 dias)
+// 602: oferta do anual antes da 2ª renovação do mensal (uma vez por pessoa)
+// 701: resumo semanal às segundas para assinantes; 799 = pediu para não receber
+const STEP_SEU_MES = 601;
+const STEP_OFERTA_ANUAL = 602;
+const STEP_SEMANAL = 701;
+const STEP_SEMANAL_SAIR = 799;
+const DIA = 24 * HOUR;
+const diaBrt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
+
+const mensalRecorrente = (now: number) => ({
+  plan: "MONTHLY" as const,
+  status: "ACTIVE" as const,
+  asaasSubscriptionId: { not: null },
+  cancelledAt: null,
+  user: { ...realCustomer, email: { notIn: ADMIN_TEST_EMAILS } },
+  currentPeriodEnd: { gt: new Date(now) },
+});
+
+function primeiroNome(name: string | null) {
+  return (name ?? "").trim().split(/\s+/)[0] ?? "";
+}
+
+async function enviarRegistrando(userId: string, email: string, step: number, subject: string, html: string) {
+  await resend.emails.send({ from: FROM, to: email, subject, html });
+  await db.emailDrip.upsert({
+    where: { userId_step: { userId, step } },
+    create: { userId, step },
+    update: { sentAt: new Date() },
+  });
+}
+
+async function usoDoMes(userId: string, now: number): Promise<UsoDoMes> {
+  const views = await db.pageView.findMany({
+    where: { userId, createdAt: { gte: new Date(now - 30 * DIA) } },
+    select: { path: true, createdAt: true },
+  });
+  const nomes = new Map(calculadorasLista.map((c) => [c.slug, c.nome]));
+  const calcs = new Set<string>();
+  const aulas = new Set<string>();
+  const dias = new Set<string>();
+  let buscas = 0, condutas = 0, evolucoes = 0;
+  for (const v of views) {
+    if (v.path.startsWith("/dashboard")) dias.add(diaBrt.format(v.createdAt));
+    if (v.path === "/evento/busca/conduta") buscas++;
+    else if (v.path.startsWith("/dashboard/prescricoes")) condutas++;
+    else if (v.path.startsWith("/dashboard/evolucoes")) evolucoes++;
+    const calc = v.path.match(/^\/dashboard\/calculadoras\/([^/?]+)/);
+    if (calc) calcs.add(nomes.get(calc[1]) ?? calc[1]);
+    if (/^\/dashboard\/cursos\/[^/]+\/[^/]+/.test(v.path) || /^\/dashboard\/cursos\/\d+/.test(v.path)) aulas.add(v.path);
+  }
+  return { dias: dias.size, buscas, condutas, evolucoes, calculadoras: [...calcs], aulas: aulas.size };
+}
+
+function novidadesDesde(desde: number) {
+  const corte = diaBrt.format(new Date(desde));
+  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.rotinaclinica.com";
+  return NOVIDADES.filter((n) => n.data >= corte).map((n) => ({ titulo: n.titulo, href: `${site}${n.href}` }));
+}
+
+async function sendSeuMes(now: number) {
+  const subs = await db.subscription.findMany({
+    where: {
+      ...mensalRecorrente(now),
+      currentPeriodEnd: { gte: new Date(now + 2 * DIA), lt: new Date(now + 3 * DIA) },
+      user: { ...realCustomer, email: { notIn: ADMIN_TEST_EMAILS }, emailDrips: { none: { step: STEP_SEU_MES, sentAt: { gte: new Date(now - 20 * DIA) } } } },
+    },
+    select: { currentPeriodEnd: true, user: { select: { id: true, email: true, name: true } } },
+  });
+  let sent = 0, failed = 0;
+  const novidades = novidadesDesde(now - 30 * DIA);
+  for (const s of subs) {
+    if (await pausaAtiva(s.user.id)) continue;
+    try {
+      const uso = await usoDoMes(s.user.id, now);
+      const subject = uso.dias >= 2 ? "Seu mês no Rotina Clínica" : "Seu próximo plantão com o Rotina Clínica";
+      await enviarRegistrando(s.user.id, s.user.email, STEP_SEU_MES, subject, seuMes(primeiroNome(s.user.name), uso, formatarData(s.currentPeriodEnd), novidades));
+      sent++;
+    } catch (err) {
+      failed++;
+      await logError({ route: "/api/cron/drip-emails#seu-mes", method: "GET", error: err });
+    }
+  }
+  return { sent, failed };
+}
+
+async function sendOfertaAnual(now: number) {
+  const subs = await db.subscription.findMany({
+    where: {
+      ...mensalRecorrente(now),
+      currentPeriodEnd: { gte: new Date(now + 5 * DIA), lt: new Date(now + 6 * DIA) },
+      user: { ...realCustomer, email: { notIn: ADMIN_TEST_EMAILS }, emailDrips: { none: { step: STEP_OFERTA_ANUAL } } },
+    },
+    select: { createdAt: true, currentPeriodEnd: true, user: { select: { id: true, email: true, name: true } } },
+  });
+  let sent = 0, failed = 0;
+  for (const s of subs) {
+    // Só antes da 2ª renovação em diante (a 1ª renovação recebe o "Seu mês")
+    if (s.currentPeriodEnd.getTime() - s.createdAt.getTime() < 55 * DIA) continue;
+    if (await pausaAtiva(s.user.id)) continue;
+    try {
+      await enviarRegistrando(s.user.id, s.user.email, STEP_OFERTA_ANUAL, "Quer pagar menos e ganhar R$ 541 em bônus?", ofertaAnualMensalista(primeiroNome(s.user.name), formatarData(s.currentPeriodEnd)));
+      sent++;
+    } catch (err) {
+      failed++;
+      await logError({ route: "/api/cron/drip-emails#oferta-anual", method: "GET", error: err });
+    }
+  }
+  return { sent, failed };
+}
+
+async function sendResumoSemanal(now: number) {
+  // Só às segundas (horário de Brasília); o cron roda 1x por dia
+  const semana = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short" }).format(new Date(now));
+  if (semana !== "Mon") return { sent: 0, failed: 0, skipped: "não é segunda" };
+
+  const subs = await db.subscription.findMany({
+    where: {
+      status: "ACTIVE",
+      currentPeriodEnd: { gt: new Date(now) },
+      user: {
+        ...realCustomer,
+        email: { notIn: ADMIN_TEST_EMAILS },
+        AND: [
+          { emailDrips: { none: { step: STEP_SEMANAL, sentAt: { gte: new Date(now - 6 * DIA) } } } },
+          { emailDrips: { none: { step: STEP_SEMANAL_SAIR } } },
+        ],
+      },
+    },
+    take: 80, // limite diário do Resend: o resto sai no próximo ciclo
+    select: { user: { select: { id: true, email: true, name: true } } },
+  });
+  if (subs.length === 0) return { sent: 0, failed: 0 };
+
+  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.rotinaclinica.com";
+  const n = Math.floor(now / (7 * DIA));
+  const calc = calculadorasLista[n % calculadorasLista.length];
+  const video = VIDEOS.length ? VIDEOS[n % VIDEOS.length] : null;
+  const conteudo = {
+    novidades: novidadesDesde(now - 7 * DIA),
+    calculadora: { titulo: calc.nome, desc: calc.descricao, href: `${site}/dashboard/calculadoras/${calc.slug}` },
+    caso: video ? { titulo: video.titulo, href: `${site}/dashboard/casos?video=${video.id}` } : null,
+  };
+
+  let sent = 0, failed = 0;
+  for (const s of subs) {
+    const sair = `${site}/api/resumo-semanal/sair?e=${encodeURIComponent(s.user.email.toLowerCase())}&t=${unsubscribeToken(s.user.email.toLowerCase())}`;
+    try {
+      await enviarRegistrando(s.user.id, s.user.email, STEP_SEMANAL, "Sua semana no Rotina Clínica", resumoSemanal(primeiroNome(s.user.name), conteudo, sair));
+      sent++;
+    } catch (err) {
+      failed++;
+      await logError({ route: "/api/cron/drip-emails#semanal", method: "GET", error: err });
+    }
+  }
+  return { sent, failed };
 }

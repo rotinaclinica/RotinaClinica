@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { db } from "@/lib/db";
+import { MOTIVOS } from "@/lib/retencao";
 import { ExportPdfButton } from "./_components/ExportPdfButton";
 import type { PdfReportData } from "./_components/pdf-generator";
 import { getExcludedEmails } from "./_lib/excluded-emails";
@@ -54,9 +55,19 @@ export default async function AdminPage() {
     db.subscription.count({ where: { ...vigente, plan: "ANNUAL", ...notTestSub } }),
     db.order.aggregate({ where: { status: "PAID", paidAt: { gte: startOfMonth }, ...notTestSub }, _sum: { totalCents: true } }),
     db.subscription.findMany({
-      where: { status: "CANCELLED", cancelledAt: { gte: last30d }, ...notTestSub },
+      where: { cancelledAt: { gte: last30d }, ...notTestSub }, // inclui quem cancelou pelo perfil
       orderBy: { cancelledAt: "desc" },
-      select: { plan: true, cancelledAt: true, user: { select: { name: true, email: true } } },
+      select: {
+        plan: true,
+        cancelledAt: true,
+        user: {
+          select: {
+            name: true,
+            email: true,
+            retentionEvents: { where: { type: "motivo" }, orderBy: { createdAt: "desc" }, take: 1, select: { reason: true, detail: true } },
+          },
+        },
+      },
     }),
     db.subscription.findMany({
       where: { status: "ACTIVE", currentPeriodEnd: { gt: now, lte: next30 }, ...notTestSub },
@@ -467,6 +478,7 @@ export default async function AdminPage() {
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-zinc-400">Usuário</th>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-zinc-400">Plano</th>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-zinc-400">Cancelado em</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-zinc-400">Motivo</th>
                 </tr>
               </thead>
               <tbody>
@@ -481,6 +493,14 @@ export default async function AdminPage() {
                     </td>
                     <td className="px-4 py-3 text-zinc-400 text-xs">
                       {s.cancelledAt ? new Date(s.cancelledAt).toLocaleDateString("pt-BR") : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-300 text-xs max-w-xs">
+                      {(() => {
+                        const m = s.user.retentionEvents[0];
+                        if (!m) return "—";
+                        const label = MOTIVOS.find((x) => x.id === m.reason)?.label ?? m.reason;
+                        return m.detail ? `${label}: “${m.detail}”` : label;
+                      })()}
                     </td>
                   </tr>
                 ))}

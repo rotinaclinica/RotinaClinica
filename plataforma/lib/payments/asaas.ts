@@ -292,6 +292,26 @@ export async function cancelAsaasSubscriptionStrict(subscriptionId: string): Pro
   if (!res.ok && res.status !== 404) throw new Error(await firstError(res, "Erro ao cancelar assinatura"));
 }
 
+/**
+ * Pausa a assinatura: apaga as cobranças ainda pendentes e move a próxima para
+ * `nextDueDate` (AAAA-MM-DD). Nada é cobrado até lá.
+ */
+export async function pauseAsaasSubscription(subscriptionId: string, nextDueDate: string): Promise<void> {
+  const list = await fetch(`${base()}/subscriptions/${subscriptionId}/payments?status=PENDING`, { headers: headers() });
+  if (!list.ok) throw new Error(await firstError(list, "Erro ao listar cobranças da assinatura"));
+  const pendentes: { id: string }[] = (await list.json())?.data ?? [];
+  for (const p of pendentes) {
+    const del = await fetch(`${base()}/payments/${p.id}`, { method: "DELETE", headers: headers() });
+    if (!del.ok && del.status !== 404) throw new Error(await firstError(del, "Erro ao remover cobrança pendente"));
+  }
+  const res = await fetch(`${base()}/subscriptions/${subscriptionId}`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ nextDueDate }),
+  });
+  if (!res.ok) throw new Error(await firstError(res, "Erro ao pausar assinatura"));
+}
+
 export function verifyAsaasWebhook(token: string | null): boolean {
   const expected = process.env.ASAAS_WEBHOOK_TOKEN;
   if (!expected || !token) return false;

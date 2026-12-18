@@ -39,6 +39,7 @@ model User {
   referrerUrl          String?
   orders               Order[]
   enrollments          Enrollment[]
+  retentionEvents      RetentionEvent[]
   accounts             Account[]
   sessions             Session[]
   subscription         Subscription?
@@ -515,4 +516,19 @@ model ErrorLog {
 
   @@index([createdAt])
   @@index([route])
+}
+
+// Retenção: motivo de cancelamento, oferta aceita (desconto/pausa/anual) e cancelamento
+// pelo próprio assinante (lib/retencao.ts). Tabela criada por SQL (prisma/sql/).
+model RetentionEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // motivo | desconto | desconto_fim | pausa | cancelou
+  reason    String?
+  detail    String?  @db.Text
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([createdAt])
 }

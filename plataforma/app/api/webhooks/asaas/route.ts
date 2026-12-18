@@ -7,6 +7,7 @@ import { logError } from "@/lib/error-logger";
 import { createPendingInvoiceForOrder } from "@/lib/nfe";
 import { processReferral } from "@/lib/referral";
 import { cancelarTesteCartao, TESTE_CARTAO } from "@/lib/teste-cartao";
+import { encerrarDescontoRetencao } from "@/lib/retencao";
 import { verifyAsaasWebhook, updateAsaasSubscriptionValue, cancelAsaasSubscription } from "@/lib/payments/asaas";
 import { ciclosDoCupom, diasBonusAnual } from "@/lib/promocoes";
 import { falharPedidoPendente } from "@/lib/cupom-exclusivo";
@@ -167,6 +168,13 @@ export async function POST(req: NextRequest) {
             );
           }
 
+          // Mensalidade com 50% de retenção paga: as próximas voltam ao preço cheio
+          if (existingSub.plan === "MONTHLY") {
+            await encerrarDescontoRetencao(existingSub.userId, asaasSubscriptionId, renewalCents).catch((err) =>
+              logError({ route: "/api/webhooks/asaas#retencao", method: "POST", error: err })
+            );
+          }
+
           // Não envia email de boas-vindas na renovação, só na primeira compra
           return NextResponse.json({ ok: true });
         }
@@ -228,6 +236,16 @@ export async function POST(req: NextRequest) {
           const periodEnd = new Date(base);
           periodEnd.setDate(periodEnd.getDate() + (isAnnual ? 365 + diasBonusAnual(order.createdAt) : 30));
 
+          // Mensal recorrente que comprou o anual (pagamento único): o anual começa ao fim do
+          // mês já pago e a cobrança mensal no Asaas é encerrada. Antes ela seguia ativa e
+          // cada mensalidade estendia a assinatura (já registrada como anual) em 365 dias.
+          const trocaMensalParaAnual = isAnnual && !asaasSubscriptionId && !!existingSub?.asaasSubscriptionId && existingSub.plan === "MONTHLY";
+          if (trocaMensalParaAnual) {
+            await cancelAsaasSubscription(existingSub!.asaasSubscriptionId!).catch((err) =>
+              logError({ route: "/api/webhooks/asaas#mensal-para-anual", method: "POST", error: err })
+            );
+          }
+
           await db.subscription.upsert({
             where: { userId: order.userId },
             create: {
@@ -247,7 +265,7 @@ export async function POST(req: NextRequest) {
               currentPeriodEnd: periodEnd,
               provider: "ASAAS",
               providerRef: paymentId,
-              asaasSubscriptionId: isDuplicate ? undefined : asaasSubscriptionId || undefined,
+              asaasSubscriptionId: trocaMensalParaAnual ? null : isDuplicate ? undefined : asaasSubscriptionId || undefined,
               cancelledAt: null,
             },
           });

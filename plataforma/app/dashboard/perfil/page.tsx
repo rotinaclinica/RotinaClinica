@@ -9,6 +9,7 @@ import DeleteAccountSection from "./DeleteAccountSection";
 import RankingToggle from "./RankingToggle";
 import CancelarTeste from "../_components/CancelarTeste";
 import { cobrancaDoTeste, formatarDataCobranca } from "@/lib/teste-cartao";
+import { pausaAtiva, formatarData } from "@/lib/retencao";
 import ThemeToggle from "@/app/components/ThemeToggle";
 
 export const metadata = { title: "Meu Perfil · Rotina Clínica" };
@@ -51,6 +52,7 @@ export default async function PerfilPage() {
   const isTester = user.role === "TESTER";
   const sub = user.subscription;
   const cobrancaTeste = !sub ? await cobrancaDoTeste(user.id) : null;
+  const pausadaAte = sub?.asaasSubscriptionId ? await pausaAtiva(user.id) : null;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -181,11 +183,42 @@ export default async function PerfilPage() {
                   </div>
                 </div>
 
+                {pausadaAte && sub.status !== "ACTIVE" && (
+                  <p className="text-sm text-amber-700 dark:text-amber-400">⏸ Assinatura pausada. Ela volta em {formatarData(pausadaAte)}, com a cobrança da mensalidade, e seu acesso é liberado de novo na hora. <Link href="/dashboard/perfil/cancelar" className="underline">Cancelar</Link></p>
+                )}
                 {sub.status === "ACTIVE" && sub.currentPeriodEnd.getTime() > Date.now() && !user.isCourtesy && (
                   sub.asaasSubscriptionId ? (
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      ✓ Renovação automática no cartão ativa
-                    </p>
+                    <div className="space-y-2">
+                      {pausadaAte ? (
+                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                          ⏸ Assinatura pausada: nada é cobrado no próximo mês e ela volta em {formatarData(pausadaAte)}.
+                        </p>
+                      ) : (
+                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                          ✓ Renovação automática no cartão ativa
+                        </p>
+                      )}
+                      {sub.plan === "MONTHLY" && (
+                        <p className="text-xs text-[#334e68] dark:text-[#bccbd8]">
+                          💡 No anual você paga R$ 33,33/mês e ganha R$ 541 em bônus. Ele começa quando o mês atual terminar.{" "}
+                          <Link href="/checkout?plano=anual&utm_source=plataforma&utm_medium=perfil&utm_campaign=retencao" className="font-bold text-[#1a6aad] dark:text-[#3db8d4] underline underline-offset-2">Trocar para o anual</Link>
+                        </p>
+                      )}
+                      {sub.plan === "MONTHLY" && (
+                        <Link href="/dashboard/perfil/cancelar" className="inline-block text-xs font-semibold text-zinc-500 dark:text-[#9fb5c7] underline underline-offset-2 hover:text-[#0f2d4a] dark:hover:text-white">
+                          Cancelar assinatura
+                        </Link>
+                      )}
+                    </div>
+                  ) : sub.cancelledAt ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl bg-[#f5f8fb] dark:bg-white/5 border border-[#d9e3ec] dark:border-white/12">
+                      <p className="flex-1 text-sm text-[#0f2d4a] dark:text-[#e8edf5] leading-snug">
+                        <strong>Renovação cancelada.</strong> Nada mais será cobrado e seu acesso continua até {formatarData(sub.currentPeriodEnd)}.
+                      </p>
+                      <Link href={`/checkout?plano=${sub.plan === "ANNUAL" ? "anual" : "mensal"}`} className="shrink-0 self-start sm:self-auto bg-[#1a6aad] hover:bg-[#0f2d4a] text-white px-4 py-2 rounded-xl text-sm font-bold transition-all">
+                        Voltar a assinar
+                      </Link>
+                    </div>
                   ) : (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl bg-[#e8f4fc] dark:bg-[#1e3654] border border-[#3db8d4]/30">
                       <p className="flex-1 text-sm text-[#0f2d4a] dark:text-[#e8edf5] leading-snug">

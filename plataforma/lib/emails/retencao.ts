@@ -257,3 +257,78 @@ export function trialAfter3(name: string) {
     ${p(`Prefere outro plano ou forma de pagamento? <a href="${APP_URL}/assinatura#planos" style="color:#1a6aad;font-weight:600">Veja todas as opções</a>.`)}
   `);
 }
+
+// ── Retenção de assinantes ──────────────────────────────────────────────────
+
+export type UsoDoMes = { dias: number; buscas: number; condutas: number; evolucoes: number; calculadoras: string[]; aulas: number };
+type Link = { titulo: string; href: string };
+
+function linha(rotulo: string, valor: string) {
+  return `<tr><td style="padding:8px 0;border-bottom:1px solid #eef3f7;color:#4a6a80;font-size:14px">${rotulo}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #eef3f7;color:#0f2d4a;font-size:15px;font-weight:700">${valor}</td></tr>`;
+}
+
+/** 3 dias antes da renovação do mensal: o que a pessoa usou no mês + novidades. */
+export function seuMes(name: string, uso: UsoDoMes, renovaEm: string, novidades: Link[]) {
+  const usou = uso.dias >= 2;
+  const novas = novidades.length
+    ? `${p("<strong>Chegou na plataforma este mês:</strong>")}${list(novidades.slice(0, 5).map((n) => item("🆕", escapeHtml(n.titulo), "", n.href)).join(""))}`
+    : "";
+  const corpo = usou
+    ? `${p("Fizemos um resumo do seu mês na plataforma:")}
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">
+        ${linha("Dias em que você usou", String(uso.dias))}
+        ${uso.buscas + uso.condutas > 0 ? linha("Condutas consultadas", String(uso.buscas + uso.condutas)) : ""}
+        ${uso.evolucoes > 0 ? linha("Modelos de evolução abertos", String(uso.evolucoes)) : ""}
+        ${uso.calculadoras.length ? linha("Calculadoras usadas", escapeHtml(uso.calculadoras.slice(0, 4).join(", "))) : ""}
+        ${uso.aulas > 0 ? linha("Aulas assistidas", String(uso.aulas)) : ""}
+      </table>
+      ${novas}
+      ${btn(`${APP_URL}/dashboard`, "Abrir a plataforma →")}`
+    : `${p("Notamos que você quase não usou a plataforma neste mês. Para ela começar a trabalhar por você no próximo plantão, comece por aqui:")}
+      ${list(
+        item("📋", "Busque a conduta do próximo paciente", "Pela queixa, diagnóstico ou medicamento, com dose e prescrição prontas.", `${APP_URL}/dashboard/prescricoes`) +
+        item("📝", "Copie um modelo de evolução", "Ganhe tempo no fim do plantão.", `${APP_URL}/dashboard/evolucoes`) +
+        item("🧮", "Use uma calculadora", "CURB-65, Wells, SOFA, noradrenalina e outras direto na tela.", `${APP_URL}/dashboard/calculadoras`)
+      )}
+      ${novas}
+      ${btn(`${APP_URL}/dashboard`, "Começar agora →")}`;
+  return base("Seu mês no Rotina Clínica", `
+    ${hello(name)}
+    ${corpo}
+    ${p(`Sua assinatura renova em <strong>${escapeHtml(renovaEm)}</strong>. Para pausar, trocar de plano ou cancelar, é só ir ao <a href="${APP_URL}/dashboard/perfil" style="color:#1a6aad;font-weight:600">seu perfil</a>.`)}
+  `);
+}
+
+/** Antes da 2ª renovação do mensal: troca para o anual com bônus, sem perder dias. */
+export function ofertaAnualMensalista(name: string, renovaEm: string) {
+  return base("Quer pagar menos e ganhar R$ 541 em bônus?", `
+    ${hello(name)}
+    ${p("Você já está com a gente há 2 meses. Se a plataforma virou parte do seu plantão, o plano anual sai mais em conta:")}
+    ${list(
+      item("💳", "R$ 400 por ano, ou 12x de R$ 33,33", "Economia de R$ 79 em relação a 12 meses do mensal.", `${APP_URL}/checkout?plano=anual&utm_source=email&utm_medium=retencao&utm_campaign=mensal-para-anual`) +
+      item("🎁", "R$ 541 em bônus que ficam com você para sempre", "Manual de Prescrições e e-book de Sedação, Intubação e Ventilação em PDF, e o curso Destravando o Plantão com acesso vitalício.", `${APP_URL}/checkout?plano=anual&utm_source=email&utm_medium=retencao&utm_campaign=mensal-para-anual`)
+    )}
+    ${p(`<strong>Você não perde nenhum dia:</strong> o anual começa quando o mês já pago terminar (${escapeHtml(renovaEm)}), e a cobrança mensal é encerrada sozinha.`)}
+    ${btn(`${APP_URL}/checkout?plano=anual&utm_source=email&utm_medium=retencao&utm_campaign=mensal-para-anual`, "Trocar para o anual →")}
+  `);
+}
+
+/** Resumo semanal para assinantes: novidades, calculadora e caso da semana. */
+export function resumoSemanal(name: string, c: { novidades: Link[]; calculadora: Link & { desc: string }; caso: Link | null }, sairUrl: string) {
+  const html = base("Sua semana no Rotina Clínica", `
+    ${hello(name)}
+    ${c.novidades.length
+      ? `${p("<strong>Novidades desta semana:</strong>")}${list(c.novidades.slice(0, 6).map((n) => item("🆕", escapeHtml(n.titulo), "", n.href)).join(""))}`
+      : p("Três atalhos para o seu próximo plantão:")}
+    ${list(
+      item("🧮", `Calculadora da semana: ${escapeHtml(c.calculadora.titulo)}`, escapeHtml(c.calculadora.desc), c.calculadora.href) +
+      (c.caso ? item("🎬", `Caso da semana: ${escapeHtml(c.caso.titulo)}`, "Um caso clínico comentado em poucos minutos.", c.caso.href) : "") +
+      item("📋", "Busque a conduta do próximo paciente", "Dose, diluição e prescrição prontas, pela queixa ou diagnóstico.", `${APP_URL}/dashboard/prescricoes`)
+    )}
+    ${btn(`${APP_URL}/dashboard`, "Abrir a plataforma →")}
+  `);
+  return html.replace(
+    "</body>",
+    `<p style="margin:0 0 32px;text-align:center;font-family:sans-serif;font-size:11px;color:#94a3b8">Não quer receber o resumo semanal? <a href="${sairUrl}" style="color:#94a3b8">Parar de receber</a>.</p></body>`
+  );
+}
