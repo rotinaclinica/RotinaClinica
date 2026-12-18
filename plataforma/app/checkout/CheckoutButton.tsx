@@ -86,7 +86,10 @@ export default function CheckoutButton({
   couponCode,
   mensalNote,
   cardOnly = false,
+  trial = false,
 }: {
+  // Teste grátis com cartão: nada é cobrado hoje; o mensal começa no fim do teste
+  trial?: boolean;
   productId: string;
   userCpf?: string | null;
   userPhone?: string | null;
@@ -186,7 +189,7 @@ export default function CheckoutButton({
       return;
     }
 
-    trackFb("InitiateCheckout", { content_type: "product", content_ids: [productId] });
+    if (!trial) trackFb("InitiateCheckout", { content_type: "product", content_ids: [productId] });
 
     setLoading(true);
     setError("");
@@ -221,6 +224,7 @@ export default function CheckoutButton({
             ambassadorCode: code,
             couponCode,
             installments,
+            ...(trial ? { trial: true } : {}),
             card: {
               holderName: cardName.trim(),
               number: cardNumber.replace(/\s/g, ""),
@@ -236,7 +240,9 @@ export default function CheckoutButton({
           if (data?.code === "PAYMENT_IN_ANALYSIS" && data.orderId) { router.push(`/pedido/${data.orderId}`); return; }
           throw new Error(data.error ?? "Pagamento recusado");
         }
-        if (data.status === "confirmed") {
+        if (data.status === "trial") {
+          router.push("/dashboard?teste=ativado");
+        } else if (data.status === "confirmed") {
           router.push(`/pedido/${data.orderId}?status=sucesso`);
         } else {
           router.push(`/pedido/${data.orderId}`);
@@ -312,7 +318,7 @@ export default function CheckoutButton({
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-1 h-5 rounded-full bg-[#0d9488]" />
-          <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">Forma de pagamento</p>
+          <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">{trial ? "Cartão para depois do teste" : "Forma de pagamento"}</p>
         </div>
 
         {/* Só o método escolhido aparece: cartão é o caminho principal; Pix fica abaixo do botão de pagar */}
@@ -329,7 +335,7 @@ export default function CheckoutButton({
                 </span>
               )}
             </span>
-            <span className="block text-xs text-zinc-600 mt-0.5">{current.sub}</span>
+            <span className="block text-xs text-zinc-600 mt-0.5">{trial ? "Nada é cobrado hoje" : current.sub}</span>
           </span>
         </div>
 
@@ -343,7 +349,7 @@ export default function CheckoutButton({
             Prefere Pix? <span className="font-bold text-[#0f2d4a] underline underline-offset-2">Trocar</span>
           </button>
         )}
-        {cardOnly && isMensal && (
+        {cardOnly && isMensal && !trial && (
           <p className="text-xs text-center text-zinc-700">
             O mensal é só no cartão. Prefere Pix? Escolha o plano <strong>Anual</strong> acima.
           </p>
@@ -396,7 +402,7 @@ export default function CheckoutButton({
             </div>
             {isMensal ? (
               <p className="text-xs text-zinc-700">
-                {mensalNote ?? `Cobrança de ${brl(priceCents)} por mês, renovada automaticamente.`} Cancele quando quiser.
+                {mensalNote ?? `Cobrança de ${brl(priceCents)} por mês, renovada automaticamente.`}{trial ? "" : " Cancele quando quiser."}
               </p>
             ) : (
               <div>
@@ -450,7 +456,7 @@ export default function CheckoutButton({
           ) : (
             <span className="flex items-center justify-center gap-2">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-              {`Pagar com ${selected === "pix" ? "PIX" : "cartão de crédito"}`}
+              {trial ? "Começar meus 7 dias grátis" : `Pagar com ${selected === "pix" ? "PIX" : "cartão de crédito"}`}
             </span>
           )}
         </button>

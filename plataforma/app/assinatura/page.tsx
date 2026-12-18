@@ -6,6 +6,7 @@ import { trialEligibility, getActiveTrialEnd } from "@/lib/subscription";
 import { shareMeta } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { prescricoesMeta } from "@/lib/prescricoes-meta";
+import { BONUS_ANUAL_ITENS, BONUS_ANUAL_TOTAL } from "@/lib/bonus-anual";
 import Reveal from "@/app/_components/home/Reveal";
 import { DarkBackdrop, Pill, DISPLAY, JAKARTA, Seta, Estrelas, Marquee, RecursosBento, SectionHeading, SiteFooter, CtaBand, CARD, BTN_PRIMARY, BTN_GHOST_DARK, BTN_NAVY } from "@/app/_components/site/ui";
 
@@ -38,6 +39,7 @@ const annualItems = [
 ];
 
 const faqs = [
+  { q: "O que são os bônus do plano anual?", a: `No anual você leva ${BONUS_ANUAL_TOTAL} em bônus que ficam com você mesmo se não renovar: o Manual Prático de Prescrições e o material de Sedação, Intubação e Ventilação Mecânica em PDF para baixar, e o curso Destravando o Plantão com acesso vitalício.` },
   { q: "Posso cancelar quando quiser?", a: "Sim. No plano mensal você cancela a qualquer momento, sem multa. No plano anual, o acesso se mantém até o fim do período contratado." },
   { q: "O conteúdo é atualizado com frequência?", a: "Sim. Novos casos clínicos toda semana e prescrições revisadas continuamente com base nas diretrizes mais recentes." },
   { q: "Funciona no celular?", a: "Perfeitamente. A plataforma é totalmente responsiva — acesse pelo celular, tablet ou computador, em qualquer lugar." },
@@ -296,6 +298,22 @@ export default async function AssinaturaPage({
                     </li>
                   ))}
                 </ul>
+                <div className="mt-6 rounded-2xl border border-[#3db8d4]/50 bg-[#3db8d4]/10 px-5 py-4">
+                  <p className="text-[#7fd6ea] text-xs font-extrabold uppercase tracking-wider">
+                    🎁 Bônus exclusivos do anual · {BONUS_ANUAL_TOTAL} que ficam com você para sempre
+                  </p>
+                  <ul className="mt-3 space-y-2">
+                    {BONUS_ANUAL_ITENS.map((b) => (
+                      <li key={b.titulo} className="flex items-start justify-between gap-3 text-sm text-white/90 leading-snug">
+                        <span>
+                          <span className="font-semibold text-white">{b.titulo}</span> · {b.detalhe}
+                        </span>
+                        <span className="font-semibold whitespace-nowrap text-white/70">{b.preco}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-xs text-white/70">Mesmo se você não renovar, os bônus continuam na sua conta.</p>
+                </div>
                 <Link
                   href="/checkout?plano=anual"
                   className="mt-8 group flex items-center justify-center gap-2 bg-[#3db8d4] hover:bg-[#5cc8e8] text-[#0f2d4a] font-extrabold py-4 rounded-full transition-all shadow-[0_12px_30px_-8px_rgba(61,184,212,0.7)] text-base sm:text-lg"

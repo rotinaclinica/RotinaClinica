@@ -12,6 +12,7 @@ import OfferCountdown from "./OfferCountdown";
 import { ofertaPorSlug, bonusAnualAtivo, BONUS_ANUAL } from "@/lib/promocoes";
 import { pixMensalRecorrente } from "@/lib/payments/asaas";
 import { motivoCupomRecusado, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
+import { BONUS_ANUAL_ITENS, BONUS_ANUAL_TOTAL } from "@/lib/bonus-anual";
 
 const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -153,6 +154,24 @@ export default async function CheckoutPage({
               🎁 Só hoje: +2 meses grátis · 14 meses de acesso
             </p>
           )}
+          {!isMensal && (
+            <div className={`mt-4 rounded-xl border ${bw ? "border-[#ffd60a]/60 bg-[#ffd60a]/10" : "border-[#3db8d4]/50 bg-[#3db8d4]/10"} px-4 py-3`}>
+              <p className={`${bw ? "text-[#ffd60a]" : "text-[#7fd6ea]"} text-[11px] font-extrabold uppercase tracking-wider`}>
+                🎁 Bônus do anual · ficam com você para sempre
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {BONUS_ANUAL_ITENS.map((b) => (
+                  <li key={b.titulo} className="flex items-start justify-between gap-3 text-xs text-white/90 leading-snug">
+                    <span>
+                      <span className="font-semibold text-white">{b.titulo}</span> · {b.detalhe}
+                    </span>
+                    <span className="font-semibold whitespace-nowrap text-white/70">{b.preco}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-white/70 leading-snug">Mesmo se você não renovar, eles continuam na sua conta.</p>
+            </div>
+          )}
           {/* Quem chegou aqui já decidiu: 3 pontos-chave e o resto recolhido, para o pagamento subir */}
           <ul className="mt-3 space-y-1.5">
             {["+250 condutas com dose e prescrição", "Modelos de evolução prontos", "Curso Destravando o Plantão"].map((item) => (
@@ -237,7 +256,7 @@ export default async function CheckoutPage({
             {[
               promoAnual
                 ? { id: "anual", nome: "Anual", valor: `${brl(anualFinal / 12)}/mês`, nota: `${brl(anualFinal)} no ano · Pix ou até 12x`, selo: pctOferta ? `${pctOferta}% off` : "Oferta" }
-                : { id: "anual", nome: "Anual", valor: "R$ 33,33/mês", nota: promoMensal ? "R$ 400 no ano · até 12x" : "Economize R$ 79 · até 12x", selo: promoMensal ? null : "Melhor valor" },
+                : { id: "anual", nome: "Anual", valor: "R$ 33,33/mês", nota: promoMensal ? "R$ 400 no ano · até 12x" : `Economize R$ 79 + ${BONUS_ANUAL_TOTAL} em bônus`, selo: promoMensal ? null : "Melhor valor" },
               promoMensal
                 ? { id: "mensal", nome: "Mensal", valor: `${brl(mensalFinal)}/mês`, nota: `Nos ${ciclosOferta} primeiros meses · cartão`, selo: pctOferta ? `${pctOferta}% off` : "Oferta" }
                 : { id: "mensal", nome: "Mensal", valor: "R$ 39,90/mês", nota: "Renova no cartão", selo: null },
@@ -273,7 +292,8 @@ export default async function CheckoutPage({
               }`}
             >
               💡 No <strong>anual</strong> você paga <strong>{brl(anualFinal / 12)}/mês</strong> e economiza{" "}
-              <strong>{brl(mensalFinal * ciclosOferta + 3990 * (12 - ciclosOferta) - anualFinal)}</strong> no ano.{" "}
+              <strong>{brl(mensalFinal * ciclosOferta + 3990 * (12 - ciclosOferta) - anualFinal)}</strong> no ano, e ainda leva{" "}
+              <strong>{BONUS_ANUAL_TOTAL} em bônus</strong> que ficam com você para sempre.{" "}
               <span className="font-bold underline underline-offset-2">Trocar para o anual</span>
             </Link>
           )}

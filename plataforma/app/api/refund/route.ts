@@ -123,7 +123,8 @@ export async function POST(req: NextRequest) {
     db.enrollment.deleteMany({
       where: {
         userId: session.user.id,
-        productId: { in: order.items.map((i) => i.productId) },
+        // Itens do pedido + bônus liberados por ele (ex.: bônus do anual, ver lib/bonus-anual.ts)
+        OR: [{ productId: { in: order.items.map((i) => i.productId) } }, { sourceOrderId: order.id }],
       },
     }),
     // Reembolsar um pedido de assinatura cancela a assinatura do usuário —

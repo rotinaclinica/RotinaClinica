@@ -70,7 +70,7 @@ function LoginForm() {
       } else if (teste) {
         // Veio do caminho do teste: ativa os 7 dias e vai direto ao painel
         const r = await fetch("/api/trial/activate", { method: "POST" }).then((x) => x.json()).catch(() => null);
-        router.push(r?.activated ? "/dashboard?teste=ativado" : "/teste");
+        router.push(r?.activated ? "/dashboard?teste=ativado" : r?.next ?? "/teste");
       } else if (plano) {
         router.push(`/checkout?plano=${plano}${of}`);
       } else if (callbackUrl) {

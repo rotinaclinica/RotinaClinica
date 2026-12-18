@@ -226,6 +226,18 @@ export function trialD5(name: string) {
   `);
 }
 
+// Teste grátis com cartão: aviso do 5º dia com valor e data da 1ª cobrança, a oferta
+// do anual e o caminho para cancelar sem cobrança (exigência de transparência do CDC).
+export function trialD5Cartao(name: string, cobranca: { data: string; valor: string }) {
+  return base("Seu teste termina em 2 dias", `
+    ${hello(name)}
+    ${p(`Faltam <strong>2 dias</strong> para o fim do seu teste grátis. Em <strong>${escapeHtml(cobranca.data)}</strong> ele vira o <strong>plano mensal de ${escapeHtml(cobranca.valor)}</strong>, cobrado no cartão que você cadastrou. Você não precisa fazer nada para continuar.`)}
+    ${p("💡 <strong>Quer economizar?</strong> No plano anual você paga R$ 400 (12x de R$ 33,33), economiza R$ 79 e ainda leva R$ 541 em bônus que ficam com você para sempre: o Manual de Prescrições e o e-book de Sedação, Intubação e Ventilação em PDF, e o curso Destravando o Plantão com acesso vitalício.")}
+    ${btn(`${APP_URL}/checkout?plano=anual`, "Quero o anual com bônus →")}
+    ${p(`Se preferir não continuar, cancele em 1 clique no <a href="${APP_URL}/dashboard/perfil" style="color:#1a6aad;font-weight:600">seu perfil</a> até ${escapeHtml(cobranca.data)}. Nada será cobrado.`)}
+  `);
+}
+
 export function trialEnded(name: string) {
   return base("Seu teste grátis terminou", `
     ${hello(name)}

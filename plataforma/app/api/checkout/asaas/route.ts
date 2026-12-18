@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { hasBlockingSubscription } from "@/lib/subscription";
+import { hasBlockingSubscription, trialEligibility } from "@/lib/subscription";
 import { z } from "zod";
 import { logError } from "@/lib/error-logger";
 import {
@@ -20,6 +20,8 @@ import { decryptCpf } from "@/lib/crypto/cpf";
 import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
 import { ciclosDoCupom } from "@/lib/promocoes";
 import { motivoCupomRecusado, falharPedidoPendente, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
+import { TESTE_CARTAO, datasDoTesteCartao, ativarTesteCartao, pedidoTesteCartaoPendente } from "@/lib/teste-cartao";
+import { trackTrialStart } from "@/lib/meta/capi";
 
 // A análise antifraude do Asaas pode levar até ~48h.
 const ANALISE_JANELA_MS = 48 * 60 * 60 * 1000;
@@ -80,6 +82,11 @@ export async function POST(req: NextRequest) {
     if (await hasBlockingSubscription(session.user.id, isAnnual ? "ANNUAL" : "MONTHLY")) {
       return NextResponse.json({ error: "Você já possui esta assinatura ativa." }, { status: 409 });
     }
+  }
+
+  // Teste grátis com cartão (lib/teste-cartao.ts): nada cobrado hoje, mensal no 8º dia
+  if (body?.trial === true) {
+    return iniciarTesteCartao(req, body, { product, user, userId: session.user.id, email: session.user.email! });
   }
 
   // Cartão já cobrado e retido na análise antifraude: sem acesso liberado, o aluno
@@ -347,5 +354,113 @@ export async function POST(req: NextRequest) {
       { error: err instanceof Error ? err.message : "Erro ao processar pagamento." },
       { status: 500 }
     );
+  }
+}
+
+/**
+ * Teste grátis de 7 dias com cartão: cria a assinatura mensal no Asaas com a 1ª cobrança
+ * no 8º dia (nada é cobrado hoje) e libera o teste. O pedido fica PENDING (TESTE_CARTAO)
+ * até a 1ª cobrança; o webhook do Asaas o marca como pago e cria a Subscription.
+ */
+async function iniciarTesteCartao(
+  req: NextRequest,
+  body: unknown,
+  ctx: {
+    product: { id: string; slug: string; priceCents: number; currency: string };
+    user: { cpf: string | null; name: string | null; phone: string | null; cep: string | null };
+    userId: string;
+    email: string;
+  }
+) {
+  const { product, user, userId, email } = ctx;
+  if (product.slug !== "assinatura-mensal") {
+    return NextResponse.json({ error: "O teste grátis vale para o plano mensal." }, { status: 400 });
+  }
+  const elig = await trialEligibility(userId);
+  if (!elig.ok) {
+    return NextResponse.json(
+      { error: elig.reason === "used" ? "Você já usou o seu teste grátis. Para continuar, escolha um plano." : "Sua conta já tem acesso à plataforma.", code: "TRIAL_UNAVAILABLE" },
+      { status: 409 }
+    );
+  }
+  if (await pedidoTesteCartaoPendente(userId)) {
+    return NextResponse.json({ error: "Seu teste grátis já está ativo.", code: "TRIAL_UNAVAILABLE" }, { status: 409 });
+  }
+  const parsed = cardSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Dados do cartão inválidos" }, { status: 400 });
+
+  const userCpfPlain = decryptCpf(user.cpf) ?? "";
+  if (!userCpfPlain) return NextResponse.json({ error: "CPF não pôde ser lido", code: "CPF_REQUIRED" }, { status: 422 });
+
+  const code = parsed.data.ambassadorCode?.trim().toUpperCase() || undefined;
+  const agora = new Date();
+  const { dataCobranca } = datasDoTesteCartao(agora);
+
+  let orderId: string | undefined;
+  let asaasSubId: string | undefined;
+  try {
+    const buyerSnapshot = await captureBuyerSnapshot(userId);
+    const order = await db.order.create({
+      data: {
+        userId,
+        provider: "ASAAS",
+        providerRef: "pending",
+        totalCents: product.priceCents,
+        currency: product.currency,
+        paymentMethod: TESTE_CARTAO,
+        ambassadorCode: code,
+        buyerSnapshot,
+        items: { create: [{ productId: product.id, priceCents: product.priceCents }] },
+      },
+    });
+    orderId = order.id;
+
+    const customerId = await createAsaasCustomer({
+      name: user.name ?? "Cliente",
+      email,
+      cpfCnpj: userCpfPlain,
+      externalReference: userId,
+    });
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip") ?? "0.0.0.0";
+    const cleanCep = user.cep?.replace(/\D/g, "") || undefined;
+    const sub = await createAsaasSubscription({
+      customerId,
+      orderId: order.id,
+      valueCents: product.priceCents,
+      cycle: "MONTHLY",
+      firstDueDate: dataCobranca,
+      card: parsed.data.card,
+      holderInfo: {
+        name: parsed.data.card.holderName,
+        email,
+        cpfCnpj: userCpfPlain,
+        phone: user.phone ?? undefined,
+        postalCode: cleanCep && cleanCep.length === 8 ? cleanCep : undefined,
+      },
+      remoteIp: ip,
+    });
+    asaasSubId = sub.subscriptionId;
+
+    if (sub.status !== "ACTIVE") {
+      await cancelAsaasSubscription(sub.subscriptionId).catch(() => {});
+      await falharPedidoPendente(order.id);
+      return NextResponse.json({ error: sub.failReason ?? "Cartão recusado. Verifique os dados e tente novamente." }, { status: 422 });
+    }
+
+    await db.order.update({ where: { id: order.id }, data: { providerRef: sub.subscriptionId } });
+
+    if (!(await ativarTesteCartao(userId, agora))) {
+      // Corrida (outra aba ativou o teste): não deixa uma cobrança futura sem teste correspondente
+      await cancelAsaasSubscription(sub.subscriptionId).catch(() => {});
+      await falharPedidoPendente(order.id);
+      return NextResponse.json({ error: "Seu teste grátis já está ativo.", code: "TRIAL_UNAVAILABLE" }, { status: 409 });
+    }
+    await trackTrialStart(userId).catch(() => {});
+    return NextResponse.json({ orderId: order.id, status: "trial", dataCobranca });
+  } catch (err) {
+    if (asaasSubId) await cancelAsaasSubscription(asaasSubId).catch(() => {});
+    if (orderId) await falharPedidoPendente(orderId).catch(() => {});
+    await logError({ route: "/api/checkout/asaas#teste", method: "POST", error: err, userId });
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Erro ao iniciar o teste." }, { status: 500 });
   }
 }

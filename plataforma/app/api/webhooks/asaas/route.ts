@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { grantAccess } from "@/lib/entitlements";
+import { grantAnnualBonus } from "@/lib/bonus-anual";
 import { sendPurchaseConfirmation, sendNewSubscriberNotification, sendEbookSaleNotification, sendRefundNotification, sendDuplicateChargeAlert } from "@/lib/email";
 import { logError } from "@/lib/error-logger";
 import { createPendingInvoiceForOrder } from "@/lib/nfe";
 import { processReferral } from "@/lib/referral";
-import { verifyAsaasWebhook, updateAsaasSubscriptionValue } from "@/lib/payments/asaas";
+import { cancelarTesteCartao, TESTE_CARTAO } from "@/lib/teste-cartao";
+import { verifyAsaasWebhook, updateAsaasSubscriptionValue, cancelAsaasSubscription } from "@/lib/payments/asaas";
 import { ciclosDoCupom, diasBonusAnual } from "@/lib/promocoes";
 import { falharPedidoPendente } from "@/lib/cupom-exclusivo";
 import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
@@ -64,6 +66,21 @@ export async function POST(req: NextRequest) {
   if (existing) return NextResponse.json({ ok: true });
 
   try {
+    // 1ª cobrança do teste com cartão (8º dia) recusada, reprovada ou vencida: encerra a
+    // assinatura no Asaas (sem nova tentativa de cobrança depois) e a pessoa segue a
+    // sequência de "teste terminou". Ainda não há Subscription para avisar.
+    if (
+      orderId && asaasSubscriptionId &&
+      (event === "PAYMENT_REPROVED_BY_RISK_ANALYSIS" || event === "PAYMENT_CREDIT_CARD_CAPTURE_REFUSED" || event === "PAYMENT_OVERDUE")
+    ) {
+      const pedidoTeste = await db.order.findFirst({ where: { id: orderId, status: "PENDING", paymentMethod: TESTE_CARTAO }, select: { id: true } });
+      if (pedidoTeste) {
+        await cancelAsaasSubscription(asaasSubscriptionId).catch(() => {});
+        await falharPedidoPendente(pedidoTeste.id);
+        return NextResponse.json({ ok: true });
+      }
+    }
+
     // Cartão reprovado pelo antifraude/captura depois da criação: libera o aluno
     // para tentar de novo (o checkout bloqueia nova compra com cobrança em análise).
     if (
@@ -191,6 +208,7 @@ export async function POST(req: NextRequest) {
 
         if (item.product.type === "SUBSCRIPTION") {
           const isAnnual = item.product.slug === "assinatura-anual";
+          if (isAnnual) await grantAnnualBonus(order.userId, order.id);
           const existingSub = await db.subscription.findUnique({ where: { userId: order.userId } });
           // Já existe outra assinatura recorrente ativa: esta é uma 2ª assinatura no
           // Asaas (ex.: o aluno pagou de novo enquanto a 1ª estava em análise).
@@ -287,6 +305,8 @@ export async function POST(req: NextRequest) {
       }
 
       await createPendingInvoiceForOrder(order.id).catch(() => {});
+      // Assinou (ex.: anual) durante o teste com cartão: a cobrança futura do teste não acontece
+      await cancelarTesteCartao(order.userId, order.id).catch((err) => console.error("[teste-cartao] falha ao cancelar", err));
       await processReferral(order.id).catch(() => {});
       trackPurchase(order.id);
     } else if (event === "PAYMENT_REFUNDED" || event === "PAYMENT_CHARGEBACK_REQUESTED") {

@@ -10,6 +10,8 @@ import { canAccessPaidContent, getActiveTrialEnd, getTrialProgress, isTrialRoute
 import { gruposNovidades, SECOES_NOVIDADE } from "@/lib/novidades";
 import NovidadesCard from "./_components/NovidadesCard";
 import TrialChecklist from "./_components/TrialChecklist";
+import CancelarTeste from "./_components/CancelarTeste";
+import { cobrancaDoTeste, formatarDataCobranca } from "@/lib/teste-cartao";
 import TrialFirstStep from "./_components/TrialFirstStep";
 import BuscaPainel from "./_components/BuscaPainel";
 
@@ -142,6 +144,7 @@ export default async function DashboardPage() {
 
   const trialStart = isTrial ? user?.trialStartedAt ?? null : null;
   const trialProgress = trialStart ? await getTrialProgress(session.user.id, trialStart) : null;
+  const cobrancaTeste = isTrial ? await cobrancaDoTeste(session.user.id) : null;
 
   const subscription =
     user && !isAdmin && !isTester
@@ -228,6 +231,11 @@ export default async function DashboardPage() {
         {/* Teste: antes da 1ª conduta, uma tarefa direta; depois, o checklist */}
         {trialProgress && !trialProgress.conduta && <TrialFirstStep />}
         {trialProgress && trialProgress.conduta && <TrialChecklist progress={trialProgress} />}
+        {cobrancaTeste && (
+          <div className="mb-8">
+            <CancelarTeste data={formatarDataCobranca(cobrancaTeste.data)} valor={(cobrancaTeste.valorCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} />
+          </div>
+        )}
         {novidades.length > 0 && <NovidadesCard grupos={novidades} />}
 
         <div className="flex items-center justify-between mb-4">

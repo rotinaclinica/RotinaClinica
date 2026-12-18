@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { canAccessPaidContent, getActiveTrialEnd, trialEligibility, TRIAL_DAYS } from "@/lib/subscription";
 import { redirect } from "next/navigation";
 import { activateTrialAction } from "./actions";
+import { testeExigeCartao } from "@/lib/teste-cartao";
 import { shareMeta } from "@/lib/seo";
 import { DarkBackdrop, Pill, DISPLAY, Seta, Marquee, SiteFooter, BTN_NAVY } from "@/app/_components/site/ui";
 
@@ -13,7 +14,7 @@ export const metadata = {
   ...shareMeta(
     "/teste",
     "Teste grátis o Rotina Clínica por 7 dias",
-    "Condutas clínicas, modelos de evolução e calculadoras liberados por 7 dias para usar no seu plantão. Sem cartão de crédito.",
+    "Condutas clínicas, modelos de evolução e calculadoras liberados por 7 dias para usar no seu plantão. Nada é cobrado no teste.",
     "/teste/opengraph-image.jpg"
   ),
 };
@@ -30,6 +31,7 @@ export default async function TestePage() {
   const session = await auth();
   const userId = session?.user?.id;
 
+  const comCartao = testeExigeCartao();
   let state: "anon" | "eligible" | "used" = "anon";
   if (userId) {
     if (await canAccessPaidContent(userId)) redirect("/dashboard");
@@ -46,7 +48,7 @@ export default async function TestePage() {
         <DarkBackdrop />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24 grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 items-center">
           <div className="rc-pop">
-            <Pill>{TRIAL_DAYS} dias grátis · sem cartão</Pill>
+            <Pill>{TRIAL_DAYS} dias grátis · {comCartao ? "cancele em 1 clique" : "sem cartão"}</Pill>
             <h1 className={`mt-6 ${DISPLAY} text-[2.3rem] sm:text-5xl lg:text-[3.6rem]`}>
               Teste a plataforma que veio para ser <span className="text-[#3db8d4]">sua aliada na prática clínica</span>
             </h1>
@@ -104,7 +106,9 @@ export default async function TestePage() {
                 )}
 
                 <p className="text-xs text-[#4d6175] text-center mt-4">
-                  Ao fim dos {TRIAL_DAYS} dias, o acesso é pausado e você decide se quer assinar.
+                  {comCartao
+                    ? `Nada é cobrado nos  dias. Depois, plano mensal de R$ 39,90 no cartão; cancele antes em 1 clique e não paga nada.`
+                    : `Ao fim dos  dias, o acesso é pausado e você decide se quer assinar.`}
                 </p>
               </div>
             </div>

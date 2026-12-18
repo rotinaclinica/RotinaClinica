@@ -165,8 +165,10 @@ export async function createAsaasSubscription(params: {
     addressNumber?: string;
   };
   remoteIp: string;
+  /** AAAA-MM-DD da 1ª cobrança (teste grátis com cartão); padrão: hoje. */
+  firstDueDate?: string;
 }): Promise<{ subscriptionId: string; status: string; firstPaymentStatus?: string; failReason?: string }> {
-  const nextDueDate = new Date().toISOString().slice(0, 10);
+  const nextDueDate = params.firstDueDate ?? new Date().toISOString().slice(0, 10);
   const res = await fetch(`${base()}/subscriptions`, {
     method: "POST",
     headers: headers(),
@@ -279,6 +281,15 @@ export async function cancelAsaasSubscription(subscriptionId: string): Promise<v
     method: "DELETE",
     headers: headers(),
   });
+}
+
+/** Igual a cancelAsaasSubscription, mas falha se o Asaas não confirmar (404 = já não existe). */
+export async function cancelAsaasSubscriptionStrict(subscriptionId: string): Promise<void> {
+  const res = await fetch(`${base()}/subscriptions/${subscriptionId}`, {
+    method: "DELETE",
+    headers: headers(),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(await firstError(res, "Erro ao cancelar assinatura"));
 }
 
 export function verifyAsaasWebhook(token: string | null): boolean {

@@ -40,7 +40,7 @@ function btn(href: string, label: string) {
 // com 1 clique para quem está logado e, para quem não está, ativa logo após o login.
 const TESTE_URL = `${APP_URL}/teste?utm_source=email&utm_medium=drip`;
 function trialNote() {
-  return `<p style="margin:12px 0 0;color:#64748b;font-size:13px;text-align:center;line-height:1.6">Sem cartão e sem compromisso. Condutas, modelos de evolução e calculadoras liberados na hora.</p>`;
+  return `<p style="margin:12px 0 0;color:#64748b;font-size:13px;text-align:center;line-height:1.6">Nada é cobrado nos 7 dias e você cancela em 1 clique. Condutas, modelos de evolução e calculadoras liberados na hora.</p>`;
 }
 
 export function dripHtml0(name: string) {

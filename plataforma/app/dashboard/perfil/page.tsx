@@ -7,6 +7,8 @@ import Link from "next/link";
 import ChangePasswordForm from "./ChangePasswordForm";
 import DeleteAccountSection from "./DeleteAccountSection";
 import RankingToggle from "./RankingToggle";
+import CancelarTeste from "../_components/CancelarTeste";
+import { cobrancaDoTeste, formatarDataCobranca } from "@/lib/teste-cartao";
 import ThemeToggle from "@/app/components/ThemeToggle";
 
 export const metadata = { title: "Meu Perfil · Rotina Clínica" };
@@ -48,6 +50,7 @@ export default async function PerfilPage() {
   const isAdmin = user.role === "ADMIN";
   const isTester = user.role === "TESTER";
   const sub = user.subscription;
+  const cobrancaTeste = !sub ? await cobrancaDoTeste(user.id) : null;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -127,7 +130,11 @@ export default async function PerfilPage() {
 
           {!isAdmin && !isTester && !sub && (
             <div className="flex flex-col gap-4 p-4 rounded-xl bg-[#f5f8fb] dark:bg-white/5 border border-[#d9e3ec] dark:border-white/12">
-              <p className="text-[#0f2d4a] dark:text-[#bccbd8] text-sm">Você não possui uma assinatura ativa.</p>
+              {cobrancaTeste ? (
+                <CancelarTeste data={formatarDataCobranca(cobrancaTeste.data)} valor={(cobrancaTeste.valorCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} />
+              ) : (
+                <p className="text-[#0f2d4a] dark:text-[#bccbd8] text-sm">Você não possui uma assinatura ativa.</p>
+              )}
               <a
                 href="/assinatura"
                 className="self-start bg-[#1a6aad] hover:bg-[#0f2d4a] text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all"

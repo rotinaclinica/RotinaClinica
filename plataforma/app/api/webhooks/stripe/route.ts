@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/payments/stripe";
 import { db } from "@/lib/db";
 import { grantAccess } from "@/lib/entitlements";
+import { grantAnnualBonus } from "@/lib/bonus-anual";
 import { sendPurchaseConfirmation, sendNewSubscriberNotification, sendRefundNotification } from "@/lib/email";
 import { logError } from "@/lib/error-logger";
 import { createPendingInvoiceForOrder } from "@/lib/nfe";
 import { processReferral } from "@/lib/referral";
+import { cancelarTesteCartao } from "@/lib/teste-cartao";
 import { trackPurchase } from "@/lib/meta/capi";
 import { diasBonusAnual } from "@/lib/promocoes";
 
@@ -61,6 +63,7 @@ export async function POST(req: NextRequest) {
 
       if (item.product.type === "SUBSCRIPTION") {
         const isAnnual = item.product.slug === "assinatura-anual";
+        if (isAnnual) await grantAnnualBonus(order.userId, orderId);
         // Estende a partir do fim vigente (se ainda ativo), para renovações/trocas
         // não descartarem tempo já pago. Caso contrário, começa de agora.
         const existing = await db.subscription.findUnique({ where: { userId: order.userId } });
@@ -120,6 +123,8 @@ export async function POST(req: NextRequest) {
     // Enfileira a emissão da nota fiscal (no-op se NFE_ENABLED != true).
     // Nunca deve quebrar a confirmação de pagamento — daí o catch.
     await createPendingInvoiceForOrder(order.id).catch(() => {});
+    // Assinou (ex.: anual) durante o teste com cartão: a cobrança futura do teste não acontece
+    await cancelarTesteCartao(order.userId, order.id).catch((err) => console.error("[teste-cartao] falha ao cancelar", err));
     await processReferral(order.id).catch(() => {});
     trackPurchase(order.id);
   }

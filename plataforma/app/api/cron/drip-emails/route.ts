@@ -3,11 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Resend } from "resend";
 import { dripHtml2, dripHtml7 } from "@/lib/emails/drip";
-import { onboardingD1, onboardingD3, onboardingD6, checkoutRecovery1, checkoutRecovery2, trialD1, trialD2, trialD4, trialD5, trialEnded, trialAfter3, inativoReativacao } from "@/lib/emails/retencao";
+import { onboardingD1, onboardingD3, onboardingD6, checkoutRecovery1, checkoutRecovery2, trialD1, trialD2, trialD4, trialD5, trialD5Cartao, trialEnded, trialAfter3, inativoReativacao } from "@/lib/emails/retencao";
 import { logError } from "@/lib/error-logger";
 import { addToBrevoList, BREVO_LIST_TRIAL_EXPIRED } from "@/lib/brevo-queue";
 import { ADMIN_TEST_EMAILS } from "@/app/admin/_lib/excluded-emails";
 import { getTrialProgress } from "@/lib/subscription";
+import { cobrancaDoTeste, formatarDataCobranca } from "@/lib/teste-cartao";
 
 export const maxDuration = 60;
 
@@ -162,6 +163,7 @@ async function sendCheckoutRecovery(now: number) {
     const orders = await db.order.findMany({
       where: {
         status: { in: ["PENDING", "EXPIRED", "FAILED"] },
+        NOT: { paymentMethod: "teste_cartao" }, // teste grátis com cartão tem e-mails próprios
         createdAt: dayWindow(now, day),
         items: { some: { product: { type: "SUBSCRIPTION" } } },
         user: { ...realCustomer, emailDrips: { none: { step } } },
@@ -246,11 +248,18 @@ async function sendTrialEmails(now: number) {
       // Já assinou: para a sequência
       const assinou = await db.subscription.count({ where: { userId: user.id, status: "ACTIVE", currentPeriodEnd: { gt: new Date(now) } } });
       if (assinou > 0) continue;
+      // Teste com cartão com a 1ª cobrança ainda em processamento: não diz que o acesso acabou
+      if ((step === 407 || step === 410) && (await cobrancaDoTeste(user.id))) continue;
       const uso = await getTrialProgress(user.id, user.trialStartedAt ?? new Date(now));
       if (maxDias != null && uso.dias > maxDias) continue; // já está usando: não precisa do empurrão
       const firstName = (user.name ?? "").trim().split(/\s+/)[0] ?? "";
       try {
-        await resend.emails.send({ from: FROM, to: user.email, subject, html: html(firstName, uso) });
+        // Teste com cartão: o 5º dia avisa valor e data da cobrança e como cancelar
+        const cobranca = step === 405 ? await cobrancaDoTeste(user.id) : null;
+        const corpo = cobranca
+          ? trialD5Cartao(firstName, { data: formatarDataCobranca(cobranca.data), valor: (cobranca.valorCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) })
+          : html(firstName, uso);
+        await resend.emails.send({ from: FROM, to: user.email, subject, html: corpo });
         await db.emailDrip.create({ data: { userId: user.id, step } });
         sent++;
         // Teste encerrado sem assinar: entra na lista de remarketing do Brevo
