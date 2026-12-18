@@ -1,5 +1,5 @@
 import Link from "next/link";
-import GlasgowCalc from "../GlasgowCalc";
+import Conteudo from "./Conteudo";
 
 export const metadata = { title: "Glasgow · Rotina Clínica" };
 
@@ -18,15 +18,7 @@ export default function GlasgowPage() {
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-4">
-          <GlasgowCalc />
-          <div className="px-1">
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Referência:</span> Teasdale G, Jennett B. Assessment of coma and impaired consciousness.{" "}
-              <em>Lancet.</em> 1974;2(7872):81–84.
-            </p>
-          </div>
-        </div>
+        <Conteudo />
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import QsofaCalc from "../QsofaCalc";
+import Conteudo from "./Conteudo";
 
 export const metadata = { title: "qSOFA · Rotina Clínica" };
 
@@ -18,15 +18,7 @@ export default function QsofaPage() {
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-4">
-          <QsofaCalc />
-          <div className="px-1">
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Referência:</span> Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3).{" "}
-              <em>JAMA.</em> 2016;315(8):801–810.
-            </p>
-          </div>
-        </div>
+        <Conteudo />
       </main>
     </div>
   );

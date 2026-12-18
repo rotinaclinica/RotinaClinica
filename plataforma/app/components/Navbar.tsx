@@ -166,6 +166,7 @@ export default function Navbar() {
         <div className="lg:hidden border-t border-white/10 bg-[#0f2d4a] px-6 py-4 space-y-1">
           <Link href="/" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Início</Link>
           <Link href="/tour" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Conhecer a plataforma</Link>
+          <Link href="/calculadoras" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Calculadoras</Link>
           <Link href="/conheca" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Sobre nós</Link>
           <Link href="/produtos" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Ebooks e Cursos</Link>
           <Link href="/contato" onClick={() => setOpen(false)} className="block text-white hover:text-[#3db8d4] transition-colors py-3 text-base font-bold">Contato</Link>

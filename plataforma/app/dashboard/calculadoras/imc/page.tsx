@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ImcCalc from "../ImcCalc";
+import Conteudo from "./Conteudo";
 
 export const metadata = { title: "IMC · Rotina Clínica" };
 
@@ -18,14 +18,7 @@ export default function ImcPage() {
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-4">
-          <ImcCalc />
-          <div className="px-1">
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Referência:</span> American Society for Metabolic and Bariatric Surgery (ASMBS). BMI Classification and Obesity Categories.
-            </p>
-          </div>
-        </div>
+        <Conteudo />
       </main>
     </div>
   );

@@ -216,6 +216,7 @@ export function SiteFooter() {
           <div className="flex flex-col md:flex-row items-center gap-4 text-sm text-[#9ec4de]">
             <a href="mailto:contato@rotinaclinica.com" className="hover:text-white transition-colors">contato@rotinaclinica.com</a>
             <span className="hidden md:inline text-white/20">|</span>
+            <Link href="/calculadoras" className="hover:text-white transition-colors">Calculadoras médicas</Link>
             <Link href="/termos" className="hover:text-white transition-colors">Termos de Uso</Link>
             <Link href="/privacidade" className="hover:text-white transition-colors">Privacidade</Link>
           </div>

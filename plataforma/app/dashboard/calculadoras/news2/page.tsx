@@ -1,5 +1,5 @@
 import Link from "next/link";
-import News2Calc from "../News2Calc";
+import Conteudo from "./Conteudo";
 
 export const metadata = { title: "NEWS2 · Rotina Clínica" };
 
@@ -22,17 +22,7 @@ export default function News2Page() {
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-4">
-          <News2Calc />
-          <div className="px-1 space-y-2">
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Nota:</span> Em pacientes com falência respiratória hipercápnica (ex: DPOC), utilizar a Escala 2 para SpO₂, com alvo de 88–92%.
-            </p>
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Referências:</span> Royal College of Physicians. National Early Warning Score (NEWS) 2. London: RCP, 2017. Calculator: National Early Warning Score (NEWS2) for acute illness in adults. <em>UpToDate.</em> 2024.
-            </p>
-          </div>
-        </div>
+        <Conteudo />
       </main>
     </div>
   );

@@ -1,17 +1,7 @@
 import Link from "next/link";
-import ChadsvascCalc from "../ChadsvascCalc";
+import Conteudo from "./Conteudo";
 
 export const metadata = { title: "CHA₂DS₂-VA · Rotina Clínica" };
-
-const INTERPRETACAO = [
-  { pontos: "0",  risco: "Muito baixo", conduta: "Anticoagulação não recomendada",          cor: "text-emerald-600 dark:text-emerald-400" },
-  { pontos: "1",  risco: "Baixo",       conduta: "Avaliar individualmente",                  cor: "text-yellow-600 dark:text-yellow-400"  },
-  { pontos: "2",  risco: "Moderado",    conduta: "Anticoagulação oral recomendada",           cor: "text-red-500 dark:text-red-400"         },
-  { pontos: "3",  risco: "Moderado",    conduta: "Anticoagulação oral recomendada",           cor: "text-red-500 dark:text-red-400"         },
-  { pontos: "4",  risco: "Alto",        conduta: "Anticoagulação oral recomendada",           cor: "text-red-600 dark:text-red-400"         },
-  { pontos: "5",  risco: "Alto",        conduta: "Anticoagulação oral recomendada",           cor: "text-red-600 dark:text-red-400"         },
-  { pontos: "≥6", risco: "Muito alto",  conduta: "Anticoagulação fortemente recomendada",     cor: "text-red-700 dark:text-red-300"         },
-];
 
 export default function ChadsvascPage() {
   return (
@@ -28,33 +18,7 @@ export default function ChadsvascPage() {
       </header>
 
       <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-4">
-          <ChadsvascCalc />
-
-          {/* Tabela de interpretação */}
-          <div className="bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#e6edf3] dark:border-white/12">
-              <p className="text-xs font-bold text-[#0f2d4a] dark:text-[#bccbd8] uppercase tracking-wide">Interpretação da pontuação</p>
-            </div>
-            <div className="divide-y divide-zinc-100 dark:divide-white/10">
-              {INTERPRETACAO.map((row) => (
-                <div key={row.pontos} className="flex items-center gap-3 px-5 py-3">
-                  <span className="w-8 text-center font-extrabold text-sm text-[#0f2d4a] dark:text-[#e8edf5] shrink-0">{row.pontos}</span>
-                  <span className={`w-24 text-xs font-semibold shrink-0 ${row.cor}`}>{row.risco}</span>
-                  <span className="text-xs text-[#0f2d4a] dark:text-[#bccbd8]">{row.conduta}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="px-1">
-            <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
-              <span className="font-semibold">Referência:</span> Lip GYH, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach.{" "}
-              <em>Chest.</em> 2010;137(2):263–272.
-            </p>
-          </div>
-
-        </div>
+        <Conteudo />
       </main>
     </div>
   );
