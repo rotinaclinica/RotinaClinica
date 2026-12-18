@@ -9,7 +9,7 @@ import QuickSignup from "./QuickSignup";
 import AnonCheckoutTracker from "./AnonCheckoutTracker";
 import OfferVisitTracker from "@/app/_components/OfferVisitTracker";
 import OfferCountdown from "./OfferCountdown";
-import { ofertaPorSlug, bonusAnualAtivo, BONUS_ANUAL } from "@/lib/promocoes";
+import { ofertaPorSlug, janelaBonusAnual, BONUS_ANUAL } from "@/lib/promocoes";
 import { pixMensalRecorrente } from "@/lib/payments/asaas";
 import { motivoCupomRecusado, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
 import { BONUS_ANUAL_ITENS, BONUS_ANUAL_TOTAL } from "@/lib/bonus-anual";
@@ -85,10 +85,11 @@ export default async function CheckoutPage({
   const isMensal = plano === "mensal";
   // Bônus de sexta (27/11): anual com +2 meses. ?simular=sexta só fora de produção, para testar a tela.
   const agora = process.env.NODE_ENV !== "production" && simular === "sexta" ? new Date(BONUS_ANUAL.inicio) : new Date();
-  const bonusAnual = !isMensal && bonusAnualAtivo(agora);
+  const janelaBonus = isMensal ? null : janelaBonusAnual(agora);
+  const bonusAnual = !!janelaBonus;
   const ciclos = promo?.oferta.ciclosMensal ?? 0;
   const head = !promo
-    ? { label: plan.label, price: plan.price, detail: plan.detail, de: null as string | null }
+    ? { label: plan.label, price: plan.price, detail: janelaBonus ? "R$ 400/ano · acesso por 14 meses" : plan.detail, de: null as string | null }
     : isMensal
       ? { label: `Plano Mensal · ${promo.oferta.nome}`, price: `${brl(finalCents)}/mês`, de: `${brl(product.priceCents)}/mês`,
           detail: `${pct ? `${pct}% off` : "Desconto"} nas ${ciclos} primeiras mensalidades. Depois, ${brl(product.priceCents)}/mês. Cancele quando quiser.` }
@@ -108,7 +109,7 @@ export default async function CheckoutPage({
     existing?.status === "ACTIVE" && existing.currentPeriodEnd > new Date()
       ? (() => {
           const novoFim = new Date(existing.currentPeriodEnd);
-          novoFim.setDate(novoFim.getDate() + (isMensal ? 30 : 365 + (bonusAnual ? BONUS_ANUAL.dias : 0)));
+          novoFim.setDate(novoFim.getDate() + (isMensal ? 30 : 365 + (janelaBonus?.dias ?? 0)));
           const fmt = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
           return { atual: fmt(existing.currentPeriodEnd), novo: fmt(novoFim) };
         })()
@@ -151,7 +152,7 @@ export default async function CheckoutPage({
           <p className={`${bw ? "text-white/75" : "text-[#9ec4de]"} text-sm mt-1`}>{head.detail}</p>
           {bonusAnual && (
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#ffd60a] px-2.5 py-1.5 text-xs font-extrabold text-[#111111]">
-              🎁 Só hoje: +2 meses grátis · 14 meses de acesso
+              {janelaBonus?.rotulo}
             </p>
           )}
           {!isMensal && (

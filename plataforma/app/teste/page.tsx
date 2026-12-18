@@ -5,6 +5,7 @@ import { canAccessPaidContent, getActiveTrialEnd, trialEligibility, TRIAL_DAYS }
 import { redirect } from "next/navigation";
 import { activateTrialAction } from "./actions";
 import { testeExigeCartao } from "@/lib/teste-cartao";
+import { bonusAnualAtivo } from "@/lib/promocoes";
 import { shareMeta } from "@/lib/seo";
 import { DarkBackdrop, Pill, DISPLAY, Seta, Marquee, SiteFooter, BTN_NAVY } from "@/app/_components/site/ui";
 
@@ -32,6 +33,7 @@ export default async function TestePage() {
   const userId = session?.user?.id;
 
   const comCartao = testeExigeCartao();
+  const natal = bonusAnualAtivo(); // campanha de Natal (mesma janela do anual +2 meses)
   let state: "anon" | "eligible" | "used" = "anon";
   if (userId) {
     if (await canAccessPaidContent(userId)) redirect("/dashboard");
@@ -48,7 +50,7 @@ export default async function TestePage() {
         <DarkBackdrop />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24 grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 items-center">
           <div className="rc-pop">
-            <Pill>{TRIAL_DAYS} dias grátis · {comCartao ? "cancele em 1 clique" : "sem cartão"}</Pill>
+            <Pill>{natal ? "🎄 Presente de Natal · " : ""}{TRIAL_DAYS} dias grátis · {comCartao ? "cancele em 1 clique" : "sem cartão"}</Pill>
             <h1 className={`mt-6 ${DISPLAY} text-[2.3rem] sm:text-5xl lg:text-[3.6rem]`}>
               Teste a plataforma que veio para ser <span className="text-[#3db8d4]">sua aliada na prática clínica</span>
             </h1>

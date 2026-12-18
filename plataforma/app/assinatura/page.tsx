@@ -7,6 +7,7 @@ import { shareMeta } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { prescricoesMeta } from "@/lib/prescricoes-meta";
 import { BONUS_ANUAL_ITENS, BONUS_ANUAL_TOTAL } from "@/lib/bonus-anual";
+import { janelaBonusAnual } from "@/lib/promocoes";
 import Reveal from "@/app/_components/home/Reveal";
 import { DarkBackdrop, Pill, DISPLAY, JAKARTA, Seta, Estrelas, Marquee, RecursosBento, SectionHeading, SiteFooter, CtaBand, CARD, BTN_PRIMARY, BTN_GHOST_DARK, BTN_NAVY } from "@/app/_components/site/ui";
 
@@ -272,7 +273,7 @@ export default async function AssinaturaPage({
             <Reveal>
               <div className="relative rounded-[2.25rem] bg-gradient-to-br from-[#163f68] to-[#0f2d4a] p-6 sm:p-10 shadow-[0_40px_80px_-30px_rgba(61,184,212,0.55)] ring-2 ring-[#3db8d4]/60">
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#3db8d4] text-[#0f2d4a] text-xs font-extrabold px-5 py-1.5 rounded-full uppercase tracking-wider shadow-md whitespace-nowrap">
-                  ⭐ Recomendado — Melhor valor
+                  {janelaBonusAnual() ? "🎄 Natal: 14 meses pelo preço de 12 · até 31/12" : "⭐ Recomendado — Melhor valor"}
                 </div>
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mt-2">
                   <div>

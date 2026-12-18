@@ -55,14 +55,25 @@ export const BONUS_ANUAL = {
   dias: 61,
 } as const;
 
-export function bonusAnualAtivo(agora: Date = new Date()): boolean {
+// Janelas em que o anual ganha +2 meses. A de Natal vai de 18/12/2026, 19h, até
+// 31/12/2026, 23h59 de Brasília. Vale pela data do pedido, como na Black Week.
+export const JANELAS_BONUS_ANUAL = [
+  { ...BONUS_ANUAL, rotulo: "🎁 Só hoje: +2 meses grátis · 14 meses de acesso" },
+  { inicio: "2026-12-18T22:00:00Z", fim: "2027-01-01T03:00:00Z", dias: 61, rotulo: "🎄 Presente de Natal: +2 meses grátis · 14 meses de acesso, até 31/12" },
+] as const;
+
+export function janelaBonusAnual(agora: Date = new Date()) {
   const t = agora.getTime();
-  return t >= Date.parse(BONUS_ANUAL.inicio) && t < Date.parse(BONUS_ANUAL.fim);
+  return JANELAS_BONUS_ANUAL.find((j) => t >= Date.parse(j.inicio) && t < Date.parse(j.fim)) ?? null;
+}
+
+export function bonusAnualAtivo(agora: Date = new Date()): boolean {
+  return janelaBonusAnual(agora) !== null;
 }
 
 /** Dias extras do anual para um pedido criado nesta data (0 fora do bônus). */
 export function diasBonusAnual(pedidoCriadoEm: Date): number {
-  return bonusAnualAtivo(pedidoCriadoEm) ? BONUS_ANUAL.dias : 0;
+  return janelaBonusAnual(pedidoCriadoEm)?.dias ?? 0;
 }
 
 export function ofertaPorCupom(code: string | null | undefined) {
