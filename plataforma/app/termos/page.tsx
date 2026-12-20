@@ -2,7 +2,10 @@ import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import { SiteFooter } from "@/app/_components/site/ui";
 
-export const metadata = { title: "Termos de Uso · Rotina Clínica" };
+export const metadata = {
+  title: { absolute: "Termos de Uso · Rotina Clínica" },
+  alternates: { canonical: "https://www.rotinaclinica.com/termos" },
+};
 
 const sections = [
   {
