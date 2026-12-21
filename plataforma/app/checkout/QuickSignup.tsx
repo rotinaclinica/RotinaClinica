@@ -28,13 +28,24 @@ function cpfValido(d: string) {
   return true;
 }
 
+type QuickSignupProps = { aviso?: string } & (
+  | { plano: "mensal" | "anual"; oferta?: string }
+  // Produto avulso (ebook ou curso): caminho do checkout para onde a pessoa volta logada
+  | { destino: string }
+);
+
 /**
  * Cadastro curto dentro do checkout, para quem chega sem conta (anúncio, bio, e-mail).
  * Nome, e-mail, senha, CPF e CEP numa tela só: CPF e CEP (nota fiscal) vinham numa
  * janela surpresa depois do clique em "Pagar"; agora o próximo passo já é pagar.
  */
-export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" | "anual"; oferta?: string; aviso?: string }) {
-  const of = oferta ? `&oferta=${oferta}` : "";
+export default function QuickSignup(props: QuickSignupProps) {
+  const { aviso } = props;
+  const avulso = "destino" in props;
+  const loginQuery = avulso
+    ? `callbackUrl=${encodeURIComponent(props.destino)}`
+    : `plano=${props.plano}${props.oferta ? `&oferta=${props.oferta}` : ""}`;
+  const checkoutHref = avulso ? props.destino : `/checkout?${loginQuery}`;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,7 +56,7 @@ export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" 
   const [emailExists, setEmailExists] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const loginHref = `/login?plano=${plano}${of}`;
+  const loginHref = `/login?${loginQuery}`;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -110,11 +121,11 @@ export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" 
     const result = await signIn("credentials", { email, password, redirect: false });
     if (result?.error) {
       // Conta criada, mas o login automático falhou: segue pelo login, que volta ao checkout
-      window.location.assign(`/login?registered=1&plano=${plano}${of}`);
+      window.location.assign(`/login?registered=1&${loginQuery}`);
       return;
     }
     // Recarrega o checkout já logado, com as formas de pagamento
-    window.location.assign(`/checkout?plano=${plano}${of}`);
+    window.location.assign(checkoutHref);
   }
 
   const inputClass =
@@ -124,10 +135,12 @@ export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" 
     <div className="space-y-3">
       <div className="flex items-center gap-3">
         <div className="w-1 h-5 rounded-full bg-[#3db8d4]" />
-        <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">Crie sua conta para assinar</p>
+        <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">{avulso ? "Seus dados para a compra" : "Crie sua conta para assinar"}</p>
       </div>
       <p className="text-xs text-zinc-700 leading-snug">
-        {plano === "mensal"
+        {avulso
+          ? "Leva 30 segundos. Em seguida você escolhe cartão ou Pix, e o material fica guardado na sua conta."
+          : props.plano === "mensal"
           ? "Leva 30 segundos. Em seguida você paga no cartão e já entra na plataforma."
           : "Leva 30 segundos. Em seguida você escolhe cartão ou Pix e já entra na plataforma."}
       </p>

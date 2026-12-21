@@ -21,7 +21,7 @@ import { captureBuyerSnapshot } from "@/lib/crypto/buyer-snapshot";
 import { ciclosDoCupom } from "@/lib/promocoes";
 import { motivoCupomRecusado, falharPedidoPendente, MENSAGEM_CUPOM } from "@/lib/cupom-exclusivo";
 import { TESTE_CARTAO, datasDoTesteCartao, ativarTesteCartao, pedidoTesteCartaoPendente } from "@/lib/teste-cartao";
-import { trackTrialStart } from "@/lib/meta/capi";
+import { saveOrderTracking, trackTrialStart } from "@/lib/meta/capi";
 
 // A análise antifraude do Asaas pode levar até ~48h.
 const ANALISE_JANELA_MS = 48 * 60 * 60 * 1000;
@@ -210,6 +210,8 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ orderId: order.id, status: "confirmed" });
     }
+
+    await saveOrderTracking(order.id);
 
     const userCpfPlain = decryptCpf(user.cpf) ?? "";
     if (!userCpfPlain) {

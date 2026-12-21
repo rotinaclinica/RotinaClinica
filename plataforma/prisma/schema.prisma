@@ -262,6 +262,21 @@ model Order {
   // Snapshot fiscal do comprador, criptografado (enc:v1:...). Preservado
   // mesmo após anonimização do User — obrigação legal (CTN Art. 195).
   buyerSnapshot  String?         @db.Text
+  tracking       OrderTracking?
+}
+
+// Dados do navegador guardados entre o checkout e a confirmação do pagamento, para
+// enviar a compra à Meta (lib/meta/capi.ts). Apagados após o envio ou em 30 dias.
+model OrderTracking {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fbp       String?
+  fbc       String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 enum OrderStatus {

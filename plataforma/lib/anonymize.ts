@@ -52,6 +52,9 @@ export async function anonymizeUser({
     }
   }
 
+  // Dados de navegação de pedidos não pagos (IP, cookies do pixel)
+  await db.orderTracking.deleteMany({ where: { order: { userId } } }).catch(() => {});
+
   // 2. Anonimização em transação atômica
   const anonEmail = `deleted-${userId}@anonymized.local`;
 

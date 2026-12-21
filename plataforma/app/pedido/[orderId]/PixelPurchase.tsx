@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackPixel } from "@/lib/fbq";
 
 export default function PixelPurchase({
   orderId,
@@ -12,18 +13,18 @@ export default function PixelPurchase({
   currency: string;
 }) {
   useEffect(() => {
+    const key = `fbq_purchase_${orderId}`;
     try {
-      const key = `fbq_purchase_${orderId}`;
       if (sessionStorage.getItem(key)) return;
-      const w = window as unknown as { fbq?: (...args: unknown[]) => void };
-      if (w.fbq) {
-        // Mesmo event ID do envio pelo servidor (lib/meta/capi.ts): a Meta conta uma vez só
-        w.fbq("track", "Purchase", { value: valueCents / 100, currency }, { eventID: `purchase_${orderId}` });
-        sessionStorage.setItem(key, "1");
-      }
     } catch {
-      // fbq indisponível ou storage bloqueado — ignora
+      return; // storage bloqueado: o servidor já envia a compra
     }
+    // Mesmo event ID do envio pelo servidor (lib/meta/capi.ts): a Meta conta uma vez só
+    return trackPixel(
+      "Purchase",
+      { value: valueCents / 100, currency },
+      { eventID: `purchase_${orderId}`, onSent: () => sessionStorage.setItem(key, "1") },
+    );
   }, [orderId, valueCents, currency]);
 
   return null;

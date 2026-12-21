@@ -120,6 +120,10 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error("[health-check] Falha ao apagar PageView antigos:", err);
   }
+  // Pedido não pago: os dados do navegador (IP, cookies do pixel) saem em 30 dias.
+  await db.orderTracking
+    .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } })
+    .catch((err) => console.error("[health-check] Falha ao apagar OrderTracking antigos:", err));
 
   return NextResponse.json({
     checkedAt: new Date().toISOString(),

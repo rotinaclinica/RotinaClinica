@@ -8,6 +8,10 @@ import { hasAccess } from "@/lib/entitlements";
 import { formatPrice } from "@/lib/format";
 import { Logo } from "@/app/components/Navbar";
 import EbookCheckoutClient from "./EbookCheckoutClient";
+import QuickSignup from "@/app/checkout/QuickSignup";
+import PixelViewContent from "@/app/components/PixelViewContent";
+import OfferVisitTracker from "@/app/_components/OfferVisitTracker";
+import { hotmartLink } from "@/lib/hotmart";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -25,22 +29,26 @@ export default async function EbookCheckoutPage({ params }: { params: Promise<{ 
 
   if (!product) notFound();
 
+  // Visitante sem conta não vai mais para o login (na Hotmart ele comprava sem isso):
+  // cria a conta aqui mesmo e a página recarrega com o pagamento.
   const session = await auth();
-  if (!session?.user?.id) {
-    redirect(`/login?callbackUrl=/checkout/ebook/${slug}`);
-  }
+  const userId = session?.user?.id ?? null;
 
   const [userProfile, alreadyOwns] = await Promise.all([
-    db.user.findUnique({ where: { id: session.user.id }, select: { cpf: true, phone: true } }),
-    hasAccess(session.user.id, product.id),
+    userId ? db.user.findUnique({ where: { id: userId }, select: { cpf: true, phone: true } }) : null,
+    userId ? hasAccess(userId, product.id) : false,
   ]);
 
   if (alreadyOwns) redirect("/dashboard/meus-ebooks");
 
   const maxInstallments = product.priceCents >= 9000 ? 6 : product.priceCents >= 4000 ? 3 : 1;
 
+  const hotmart = hotmartLink(slug);
+
   return (
     <div className="min-h-screen bg-[#f0f4f8] dark:bg-[#0c1117]">
+      <PixelViewContent name={product.title} productId={product.id} valueCents={product.priceCents} />
+      <OfferVisitTracker slug={slug} step="checkout" />
       {/* Header */}
       <header className="bg-[#0f2d4a] py-4 px-6">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
@@ -52,13 +60,13 @@ export default async function EbookCheckoutPage({ params }: { params: Promise<{ 
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-8 md:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
 
           {/* Coluna esquerda — produto */}
           <div className="space-y-6">
             {product.coverImage && (
               <div className="bg-white dark:bg-[#131c2e] rounded-2xl border border-zinc-200 dark:border-white/8 p-6 flex items-center justify-center">
-                <img src={product.coverImage} alt={product.title} className="max-h-72 w-auto object-contain" />
+                <img src={product.coverImage} alt={product.title} className="max-h-40 md:max-h-72 w-auto object-contain" />
               </div>
             )}
 
@@ -77,6 +85,10 @@ export default async function EbookCheckoutPage({ params }: { params: Promise<{ 
               )}
             </div>
 
+          </div>
+
+          {/* No celular, o pagamento vem antes dos detalhes */}
+          <div className="space-y-6 order-last md:order-none md:col-start-1">
             {/* Cross-sell assinatura */}
             <div className="bg-gradient-to-br from-[#0f2d4a] to-[#1a4a6e] rounded-2xl p-5 text-white">
               <div className="flex items-center gap-2 mb-2">
@@ -121,23 +133,28 @@ export default async function EbookCheckoutPage({ params }: { params: Promise<{ 
           </div>
 
           {/* Coluna direita — pagamento */}
-          <div className="md:sticky md:top-8">
-            <div className="bg-white dark:bg-[#131c2e] rounded-2xl border border-zinc-200 dark:border-white/8 shadow-sm overflow-hidden">
+          <div className="md:sticky md:top-8 md:col-start-2 md:row-start-1 md:row-span-2">
+            {/* O cadastro rápido só tem versão clara */}
+            <div data-theme={userId ? undefined : "light"} className="bg-white dark:bg-[#131c2e] rounded-2xl border border-zinc-200 dark:border-white/8 shadow-sm overflow-hidden">
               <div className="bg-[#0f2d4a] px-6 py-4">
                 <p className="text-white text-sm font-bold">Finalizar compra</p>
                 <p className="text-[#9ec4de] text-xs mt-0.5">
-                  Logado como {session.user.email}
+                  {userId ? `Logado como ${session?.user?.email}` : "Acesso liberado assim que o pagamento é confirmado"}
                 </p>
               </div>
               <div className="px-6 py-6">
-                <EbookCheckoutClient
-                  productId={product.id}
-                  priceCents={product.priceCents}
-                  currency={product.currency}
-                  maxInstallments={maxInstallments}
-                  userCpf={userProfile?.cpf}
-                  userPhone={userProfile?.phone}
-                />
+                {userId ? (
+                  <EbookCheckoutClient
+                    productId={product.id}
+                    priceCents={product.priceCents}
+                    currency={product.currency}
+                    maxInstallments={maxInstallments}
+                    userCpf={userProfile?.cpf}
+                    userPhone={userProfile?.phone}
+                  />
+                ) : (
+                  <QuickSignup destino={`/checkout/ebook/${slug}`} />
+                )}
               </div>
             </div>
 
@@ -158,6 +175,13 @@ export default async function EbookCheckoutPage({ params }: { params: Promise<{ 
                 7 dias de garantia
               </span>
             </div>
+
+            {hotmart && (
+              <p className="text-center text-xs text-[#6a8fa5] mt-5">
+                Prefere pagar por outra plataforma?{" "}
+                <a href={hotmart} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Comprar pela Hotmart</a>
+              </p>
+            )}
           </div>
         </div>
       </main>

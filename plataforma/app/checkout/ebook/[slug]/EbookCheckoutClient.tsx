@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { trackPixel } from "@/lib/fbq";
 
 function maskCpf(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 11);
@@ -157,6 +158,13 @@ export default function EbookCheckoutClient({
       setShowCpfModal(true);
       return;
     }
+
+    trackPixel("InitiateCheckout", {
+      content_type: "product",
+      content_ids: [productId],
+      value: effectivePrice / 100,
+      currency,
+    });
 
     setLoading(true);
     setError("");

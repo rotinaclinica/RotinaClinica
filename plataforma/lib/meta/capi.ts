@@ -46,8 +46,8 @@ async function sendEvent(
   const token = process.env.META_CAPI_TOKEN;
   if (!token) return { configured: false as const };
 
-  // A Meta exige user agent em eventos "website". O webhook de pagamento não vê o
-  // navegador do comprador, então a compra vai como evento gerado pelo sistema.
+  // A Meta exige user agent em eventos "website". Sem os dados do navegador (pedido
+  // sem OrderTracking), a compra vai como evento gerado pelo sistema.
   const fromBrowser = Boolean(browser?.userAgent);
 
   const body = {
@@ -131,6 +131,41 @@ async function loadMeasurableUser(userId: string) {
   return user;
 }
 
+async function readBrowserContext(): Promise<BrowserContext> {
+  const [cookieStore, hdrs] = await Promise.all([cookies(), headers()]);
+  return {
+    fbp: cookieStore.get("_fbp")?.value,
+    fbc: cookieStore.get("_fbc")?.value,
+    ip: hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined,
+    userAgent: hdrs.get("user-agent") ?? undefined,
+  };
+}
+
+/**
+ * Guarda o navegador do comprador na criação do pedido. O pagamento é confirmado pelo
+ * webhook, que não o vê; sem isso a Meta recebe a compra como "gerada pelo sistema" e não
+ * consegue ligá-la ao clique no anúncio. Chamar antes de cobrar: o webhook pode chegar logo.
+ */
+export async function saveOrderTracking(orderId: string) {
+  try {
+    const browser = await readBrowserContext();
+    await db.orderTracking.create({ data: { orderId, ...browser } });
+  } catch (err) {
+    console.error(`[capi] tracking ${orderId}: ${err instanceof Error ? err.message : "erro"}`);
+  }
+}
+
+async function loadOrderTracking(orderId: string): Promise<BrowserContext | undefined> {
+  const row = await db.orderTracking.findUnique({ where: { orderId } }).catch(() => null);
+  if (!row) return undefined;
+  return {
+    fbp: row.fbp ?? undefined,
+    fbc: row.fbc ?? undefined,
+    ip: row.ip ?? undefined,
+    userAgent: row.userAgent ?? undefined,
+  };
+}
+
 /** Primeira compra ou pagamento avulso, chamado pelos webhooks. Renovação automática não entra. */
 export function trackPurchase(orderId: string) {
   after(async () => {
@@ -148,9 +183,11 @@ export function trackPurchase(orderId: string) {
         name: "Purchase",
         eventId: `purchase_${orderId}`,
         user,
+        browser: await loadOrderTracking(orderId),
         sourcePath: `/pedido/${orderId}`,
         customData: { value: order.totalCents / 100, currency: order.currency },
       });
+      await db.orderTracking.deleteMany({ where: { orderId } }).catch(() => {});
     } catch (err) {
       console.error(`[capi] Purchase ${orderId}: ${err instanceof Error ? err.message : "erro"}`);
     }
@@ -159,13 +196,7 @@ export function trackPurchase(orderId: string) {
 
 /** Ativação do teste grátis, chamada dentro da requisição do próprio usuário. */
 export async function trackTrialStart(userId: string) {
-  const [cookieStore, hdrs] = await Promise.all([cookies(), headers()]);
-  const browser: BrowserContext = {
-    fbp: cookieStore.get("_fbp")?.value,
-    fbc: cookieStore.get("_fbc")?.value,
-    ip: hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined,
-    userAgent: hdrs.get("user-agent") ?? undefined,
-  };
+  const browser = await readBrowserContext();
 
   after(async () => {
     try {

@@ -26,7 +26,6 @@ const PAID_PRODUCTS = [
     price: "R$ 97",
     bg: "#0f2d4a",
     href: "/checkout/ebook/manual-prescricoes",
-    hotmart: "https://pay.hotmart.com/X103386000T?off=93hk0q5o&checkoutMode=10",
   },
   {
     title: "Sedação, IOT e VM",
@@ -37,7 +36,6 @@ const PAID_PRODUCTS = [
     bg: "#020d1f", // mesma cor do fundo da capa, para não aparecer recorte
     solida: true,
     href: "/checkout/ebook/sedacao-iot-vm",
-    hotmart: "https://pay.hotmart.com/F93057611I?off=fpgutvut&checkoutMode=10",
   },
   {
     title: "Destravando o Plantão",
@@ -48,7 +46,6 @@ const PAID_PRODUCTS = [
     bg: "#050c2c", // mesma cor do fundo da capa
     solida: true,
     href: "/checkout/curso/destravando-o-plantao",
-    hotmart: "https://pay.hotmart.com/T106092708E?checkoutMode=10",
   },
 ];
 
@@ -135,7 +132,6 @@ export default function ProdutosPage() {
                   <p>{p.description}</p>
                   <div className="val"><b>{p.price}</b><small>ou incluso<br />na assinatura</small></div>
                   <Link href={p.href} className="btn btn-ink">Comprar <Seta /></Link>
-                  <a href={p.hotmart} target="_blank" rel="noopener noreferrer" className="hot">Ou comprar via Hotmart</a>
                 </div>
               </article>
             ))}
