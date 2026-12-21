@@ -123,7 +123,7 @@ export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
-        <div className="w-1 h-5 rounded-full bg-[#0d9488]" />
+        <div className="w-1 h-5 rounded-full bg-[#3db8d4]" />
         <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">Crie sua conta para assinar</p>
       </div>
       <p className="text-xs text-zinc-700 leading-snug">
@@ -186,7 +186,7 @@ export default function QuickSignup({ plano, oferta, aviso }: { plano: "mensal" 
         )}
 
         <button type="submit" disabled={loading}
-          className="w-full bg-[#0d9488] hover:bg-[#0f766e] disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold text-sm transition-colors">
+          className="w-full bg-[#06131f] hover:bg-[#0f2d4a] disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 rounded-full font-extrabold text-base transition-colors font-[family-name:var(--font-jakarta)]">
           {loading ? "Criando conta…" : "Continuar para o pagamento"}
         </button>
         <p className="text-[11px] text-zinc-500 text-center leading-relaxed">

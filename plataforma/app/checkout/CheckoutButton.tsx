@@ -68,12 +68,12 @@ const brl = (cents: number) =>
 
 const ACCENT: Record<"pix" | "card", string> = {
   pix:  "border-[#0f2d4a] bg-[#f0f5f9]",
-  card: "border-[#0d9488] bg-[#f0fdfa]",
+  card: "border-[#3db8d4] bg-[#f0fafd]",
 };
 
 const BTN_COLOR: Record<"pix" | "card", string> = {
-  pix:  "bg-[#0f2d4a] hover:bg-[#1a4a6e]",
-  card: "bg-[#0d9488] hover:bg-[#0f766e]",
+  pix:  "bg-[#06131f] hover:bg-[#0f2d4a]",
+  card: "bg-[#3db8d4] hover:bg-[#5fcbe3] !text-[#06131f] shadow-[0_18px_40px_-14px_rgba(61,184,212,0.8)]",
 };
 
 export default function CheckoutButton({
@@ -317,20 +317,20 @@ export default function CheckoutButton({
 
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-1 h-5 rounded-full bg-[#0d9488]" />
+          <div className="w-1 h-5 rounded-full bg-[#3db8d4]" />
           <p className="text-sm font-bold text-[#0f2d4a] uppercase tracking-wider">{trial ? "Cartão para depois do teste" : "Forma de pagamento"}</p>
         </div>
 
         {/* Só o método escolhido aparece: cartão é o caminho principal; Pix fica abaixo do botão de pagar */}
         <div className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 ${ACCENT[selected]}`}>
-          <span className={`flex-shrink-0 ${selected === "card" ? "text-[#0d9488]" : "text-[#0f2d4a]"}`}>
+          <span className={`flex-shrink-0 ${selected === "card" ? "text-[#1a6aad]" : "text-[#0f2d4a]"}`}>
             {current.icon}
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
               {current.label}
               {current.badge && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#0d9488] text-white">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#3db8d4] text-white">
                   {current.badge}
                 </span>
               )}
@@ -446,7 +446,7 @@ export default function CheckoutButton({
         <button
           onClick={() => pay(selected)}
           disabled={loading}
-          className={`w-full ${BTN_COLOR[selected]} disabled:opacity-60 text-white font-extrabold py-5 rounded-xl transition-all text-base shadow-lg tracking-wide`}
+          className={`w-full ${BTN_COLOR[selected]} disabled:opacity-60 text-white font-extrabold py-5 rounded-full transition-all text-base shadow-lg font-[family-name:var(--font-jakarta)]`}
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
