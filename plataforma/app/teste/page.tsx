@@ -109,8 +109,8 @@ export default async function TestePage() {
 
                 <p className="text-xs text-[#4d6175] text-center mt-4">
                   {comCartao
-                    ? `Nada é cobrado nos  dias. Depois, plano mensal de R$ 39,90 no cartão; cancele antes em 1 clique e não paga nada.`
-                    : `Ao fim dos  dias, o acesso é pausado e você decide se quer assinar.`}
+                    ? `Nada é cobrado nos ${TRIAL_DAYS} dias. Depois, plano mensal de R$ 39,90 no cartão; cancele antes em 1 clique e não paga nada.`
+                    : `Ao fim dos ${TRIAL_DAYS} dias, o acesso é pausado e você decide se quer assinar.`}
                 </p>
               </div>
             </div>
