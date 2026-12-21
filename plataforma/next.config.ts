@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
       // Black Week 2026 encerrada: links antigos (anúncios, e-mails, stories) caem nos planos
       { source: "/black-week", destination: "/assinatura", permanent: false },
       { source: "/black-friday", destination: "/assinatura", permanent: false },
+      // Tour removido em 20/12/26: o conteúdo passou para a home e para os planos
+      { source: "/tour", destination: "/", permanent: true },
     ];
   },
   async headers() {

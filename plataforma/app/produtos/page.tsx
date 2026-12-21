@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
-import Reveal from "@/app/_components/home/Reveal";
-import { PageHero, Marquee, SectionHeading, SiteFooter, DISPLAY, JAKARTA, Seta, BTN_PRIMARY } from "@/app/_components/site/ui";
+import { SiteFooter } from "@/app/_components/site/ui";
 import { prescricoesMeta } from "@/lib/prescricoes-meta";
+import { BONUS_ANUAL_TOTAL } from "@/lib/bonus-anual";
 import { shareMeta } from "@/lib/seo";
+import "@/app/_components/site27/rc27.css";
 
 export const metadata = {
   title: "Ebooks e Cursos",
@@ -19,129 +20,136 @@ export const metadata = {
 const PAID_PRODUCTS = [
   {
     title: "Manual de Prescrições",
-    description: `Nunca mais trave na hora de prescrever! Consulte mais de ${prescricoesMeta.length} modelos de prescrições prontas em segundos - da UBS à emergência.`,
-    image: "/images/ebook-manual.png",
-    tag: "E-book",
+    description: `Nunca mais trave na hora de prescrever! Consulte mais de ${prescricoesMeta.length} modelos de prescrições prontas em segundos, da UBS à emergência.`,
+    image: "/images/ebook-manual-capa.png",
+    tag: "Ebook",
     price: "R$ 97",
+    bg: "#0f2d4a",
     href: "/checkout/ebook/manual-prescricoes",
     hotmart: "https://pay.hotmart.com/X103386000T?off=93hk0q5o&checkoutMode=10",
   },
   {
     title: "Sedação, IOT e VM",
-    description: "Prepare-se para ACABAR com o medo da intubação orotraqueal e adquirir SEGURANÇA e EFETIVIDADE!",
+    description: "Prepare-se para acabar com o medo da intubação orotraqueal e adquirir segurança e efetividade!",
     image: "/images/ebook-iot.png",
-    tag: "E-book",
+    tag: "Ebook",
     price: "R$ 47",
+    bg: "#020d1f", // mesma cor do fundo da capa, para não aparecer recorte
+    solida: true,
     href: "/checkout/ebook/sedacao-iot-vm",
     hotmart: "https://pay.hotmart.com/F93057611I?off=fpgutvut&checkoutMode=10",
   },
   {
     title: "Destravando o Plantão",
-    description: "Domine as 10 principais queixas do paciente adulto no PS. A faculdade te ensinou a teoria, mas a realidade do plantão exige decisões rápidas, raciocínio clínico e condutas efetivas. Foi exatamente para encurtar essa distância entre a teoria e a prática que nasceu o Destravando o Plantão.",
+    description: "Domine as principais queixas do paciente adulto no PS. A faculdade te ensinou a teoria, mas o plantão exige decisões rápidas, raciocínio clínico e condutas efetivas.",
     image: "/images/curso-plantao.png",
-    tag: "Curso Online",
+    tag: "Curso online",
     price: "R$ 397",
+    bg: "#050c2c", // mesma cor do fundo da capa
+    solida: true,
     href: "/checkout/curso/destravando-o-plantao",
     hotmart: "https://pay.hotmart.com/T106092708E?checkoutMode=10",
   },
 ];
 
 const FREE_EBOOKS_LIST = [
-  {
-    title: "O Racional da Prescrição Médica",
-    description: "Entenda a lógica por trás de cada prescrição médica.",
-  },
-  {
-    title: "Manual de Prescrições (Amostra)",
-    description: "Mais de 224 prescrições prontas, da UBS à emergência.",
-  },
-  {
-    title: "Abordagem da HAS e DM2 na Atenção Primária",
-    description: "Condutas para as doenças mais prevalentes na UBS.",
-  },
+  { title: "O Racional da Prescrição Médica", description: "Entenda a lógica por trás de cada prescrição médica." },
+  { title: "Manual de Prescrições (Amostra)", description: "Prescrições prontas, da UBS à emergência, para conhecer o Manual." },
+  { title: "Abordagem da HAS e DM2 na Atenção Primária", description: "Condutas para as doenças mais prevalentes na UBS." },
 ];
+
+function Seta() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 export default function ProdutosPage() {
   return (
-    <main data-theme="light" className="min-h-screen bg-white overflow-x-hidden">
+    <main data-theme="light" className="rc27 min-h-screen">
       <Navbar />
 
-      <PageHero
-        pill="Ebooks e cursos"
-        title="Materiais para"
-        highlight="ir além"
-        subtitle="Materiais desenvolvidos para médicos e estudantes que querem ir além."
-      />
-
-      {/* Gratuitos — destaque no topo */}
-      <section className="px-4 sm:px-6 py-16 sm:py-20 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeading eyebrow="Sem custo" title="Comece por aqui" highlight="grátis" />
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2.25rem] bg-[#0f2d4a] text-white">
-              <div aria-hidden="true" className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#3db8d4]/25 blur-3xl" />
-              <div className="relative flex flex-col md:flex-row">
-                <div className="md:w-2/5 flex items-center justify-center p-6 md:p-10">
-                  <img src="/images/ebooks-gratuitos-bundle.png" alt="3 ebooks gratuitos do Rotina Clínica" className="w-full max-w-xs md:max-w-none object-contain rounded-[1.5rem] drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)] rc-float" style={{ ["--rc-rot" as string]: "-2deg" }} />
-                </div>
-                <div className="md:w-3/5 p-6 sm:p-10 flex flex-col justify-center">
-                  <span className="text-xs font-bold text-[#3db8d4] uppercase tracking-widest mb-3">Download gratuito</span>
-                  <h3 className={`${DISPLAY} text-2xl sm:text-4xl mb-4`}>
-                    Faça o download gratuito de materiais que irão impactar grandemente na sua prática clínica
-                  </h3>
-                  <p className="text-sm text-[#b8d8ee] mb-6">Preencha um único cadastro e baixe os 3 ebooks de uma vez.</p>
-                  <ul className="space-y-3 mb-8">
-                    {FREE_EBOOKS_LIST.map((e, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <span className={`shrink-0 w-7 h-7 rounded-full bg-[#3db8d4] text-[#0f2d4a] text-sm font-extrabold flex items-center justify-center ${JAKARTA}`}>{i + 1}</span>
-                        <div className="pt-0.5">
-                          <span className="text-sm sm:text-base font-bold text-white">{e.title}</span>
-                          <span className="text-xs sm:text-sm text-[#9ec4de] ml-1">— {e.description}</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/download/ebooks-gratuitos" className={`${BTN_PRIMARY} self-start`}>
-                    Baixar os 3 ebooks gratuitamente
-                    <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </Reveal>
+      <section className="ph">
+        <div className="wrap">
+          <p className="eyebrow">Ebooks e cursos</p>
+          <h1 className="mega">materiais para<br /><em>ir além.</em></h1>
+          <p className="lead">Os ebooks e o curso do Rotina Clínica, feitos por quem está no plantão. Comece pelos gratuitos, compre separado ou leve todos na assinatura.</p>
+          <div className="row">
+            <a href="#gratis" className="btn btn-cyan">Baixar os gratuitos <Seta /></a>
+            <Link href="/assinatura#planos" className="btn btn-ghost">Ver a assinatura</Link>
+          </div>
         </div>
       </section>
 
-      <Marquee items={["Manual de Prescrições", "Sedação, IOT e VM", "Destravando o Plantão", "Ebooks gratuitos"]} />
+      <div className="wrap">
+        <div className="incluso">
+          <div>
+            <b>Todos os ebooks e o curso já vêm na assinatura.</b>
+            <span>Separados, curso e ebooks somam {BONUS_ANUAL_TOTAL}. No anual sai R$ 400, com condutas, evoluções e calculadoras junto.</span>
+          </div>
+          <Link href="/assinatura#planos" className="btn btn-ink">Ver os planos <Seta /></Link>
+        </div>
+      </div>
 
-      {/* O que produzimos */}
-      <section className="px-4 sm:px-6 py-16 sm:py-24 bg-[#eef6fb]">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeading eyebrow="Ebooks e cursos" title="O que" highlight="produzimos" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PAID_PRODUCTS.map((p, i) => (
-              <Reveal key={p.title} delay={i * 90}>
-                <div className="group h-full bg-white rounded-[2rem] overflow-hidden flex flex-col transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_20px_50px_-30px_rgba(15,45,74,0.45)]">
-                  <div className={`relative flex items-center justify-center h-64 overflow-hidden ${["bg-[#0f2d4a]", "bg-[#3db8d4]", "bg-[#1a6aad]"][i % 3]}`}>
-                    <img src={p.image} alt={p.title} className="h-full w-full object-contain p-6 group-hover:scale-105 transition-transform duration-500 drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]" />
-                    <span className="absolute top-4 left-4 bg-white text-[#0f2d4a] text-xs font-extrabold px-3 py-1 rounded-full">{p.tag}</span>
-                  </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="font-extrabold text-[#0f2d4a] text-xl mb-2">{p.title}</h3>
-                    <p className="text-[#334e68] text-sm flex-1 mb-5 leading-relaxed">{p.description}</p>
-                    <span className={`${JAKARTA} text-3xl font-extrabold text-[#0f2d4a] mb-4`}>{p.price}</span>
-                    <div className="flex flex-col gap-2">
-                      <Link href={p.href} className="w-full text-center bg-[#0f2d4a] hover:bg-[#1a4a6e] text-white font-bold text-sm py-3 rounded-full transition-colors">
-                        Comprar →
-                      </Link>
-                      <a href={p.hotmart} target="_blank" rel="noopener noreferrer" className="w-full text-center text-xs text-[#6a8fa5] hover:text-[#0f2d4a] transition-colors underline underline-offset-2">
-                        Ou comprar via Hotmart
-                      </a>
-                    </div>
-                  </div>
+      <section className="sec" id="gratis">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 className="mega">comece por aqui.<br /><em>é grátis.</em></h2>
+            <p>Um único cadastro e você baixa os 3 ebooks de uma vez.</p>
+          </div>
+          <div className="gratis">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/ebooks-gratuitos-bundle.png" alt="3 ebooks gratuitos do Rotina Clínica" />
+            <div>
+              <p className="vt">Download gratuito</p>
+              <h3>Materiais que mudam a sua prática clínica, sem custo.</h3>
+              <ol>
+                {FREE_EBOOKS_LIST.map((e) => (
+                  <li key={e.title}><b>{e.title}</b>{e.description}</li>
+                ))}
+              </ol>
+              <Link href="/download/ebooks-gratuitos" className="btn btn-cyan btn-big">Baixar os 3 ebooks <Seta /></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" style={{ background: "#fff" }}>
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 className="mega">o que<br /><em>produzimos.</em></h2>
+            <p>Compre só o que precisa ou leve tudo na assinatura do Rotina Clínica.</p>
+          </div>
+          <div className="prods">
+            {PAID_PRODUCTS.map((p) => (
+              <article className="prod" key={p.title}>
+                <div className={`capa${p.solida ? " solida" : ""}`} style={{ background: p.bg }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt={p.title} loading="lazy" />
+                  <i>{p.tag}</i>
                 </div>
-              </Reveal>
+                <div className="corpo">
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                  <div className="val"><b>{p.price}</b><small>ou incluso<br />na assinatura</small></div>
+                  <Link href={p.href} className="btn btn-ink">Comprar <Seta /></Link>
+                  <a href={p.hotmart} target="_blank" rel="noopener noreferrer" className="hot">Ou comprar via Hotmart</a>
+                </div>
+              </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="fim">
+        <div className="wrap">
+          <h2 className="mega">por que comprar<br /><em>separado?</em></h2>
+          <p>No anual você leva o curso e os ebooks para guardar ({BONUS_ANUAL_TOTAL}) e ainda tem a plataforma inteira por R$ 400.</p>
+          <div className="row">
+            <Link className="btn btn-ink btn-big" href="/assinatura#planos">Ver os planos <Seta /></Link>
+            <Link className="btn btn-line" href="/teste?utm_source=site&utm_medium=produtos&utm_campaign=teste-gratis">Testar grátis por 7 dias</Link>
           </div>
         </div>
       </section>

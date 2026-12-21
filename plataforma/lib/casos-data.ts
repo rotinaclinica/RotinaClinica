@@ -1,5 +1,5 @@
 // Fonte única dos casos clínicos: usada pela plataforma (/dashboard/casos)
-// e pelo tour público (/tour). Adicione casos novos só aqui.
+// e pela home. Adicione casos novos só aqui.
 
 // ── Adicione novas sequências aqui ──────────────────────────────────
 // slug (opcional): link direto /dashboard/casos?caso=SLUG e selo "Novo" via lib/novidades.ts

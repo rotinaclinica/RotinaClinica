@@ -361,8 +361,8 @@ export default function HomePage() {
           Testar grátis por 7 dias
           <span className="transition-transform group-hover:translate-x-1"><Seta /></span>
         </Link>
-        <Link href="/tour" className="inline-flex items-center justify-center gap-2 border-2 border-[#0f2d4a]/30 hover:border-[#0f2d4a] text-[#0f2d4a] font-bold px-8 py-4 rounded-full transition-all text-base sm:text-lg">
-          Fazer o tour da plataforma
+        <Link href="/assinatura" className="inline-flex items-center justify-center gap-2 border-2 border-[#0f2d4a]/30 hover:border-[#0f2d4a] text-[#0f2d4a] font-bold px-8 py-4 rounded-full transition-all text-base sm:text-lg">
+          Ver os planos
         </Link>
       </CtaBand>
 
