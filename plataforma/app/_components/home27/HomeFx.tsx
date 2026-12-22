@@ -63,7 +63,7 @@ export default function HomeFx() {
     };
 
     function frame() {
-      const p2 = reduce ? 1 : prog(monta);
+      const p2 = prog(monta); // a troca dos passos segue a rolagem da pessoa, então vale mesmo com "reduzir animações"
       const step = p2 < 0.3 ? 0 : p2 < 0.72 ? 1 : 2;
       if (step !== curStep) {
         curStep = step;
@@ -79,13 +79,13 @@ export default function HomeFx() {
       result.classList.toggle("on", p2 > 0.2);
       openLayer.classList.toggle("on", p2 > 0.3);
       const shown = Math.floor(seg(p2, 0.34, 0.74) * blocks.length + 0.0001);
-      blocks.forEach((b, i) => b.classList.toggle("on", i < shown || reduce));
+      blocks.forEach((b, i) => b.classList.toggle("on", i < shown));
       copyBtn.classList.toggle("on", p2 > 0.76);
       const done = p2 > 0.86;
       copyBtn.classList.toggle("done", done);
       copyBtn.querySelector("span")!.textContent = done ? "Copiado ✓" : "Copiar";
 
-      const p3 = reduce ? 1 : prog(camadas);
+      const p3 = prog(camadas);
       const m = mobile();
       const tilt = ease(seg(p3, 0, 0.35));
       const open = ease(seg(p3, 0.2, 0.7));
@@ -100,8 +100,8 @@ export default function HomeFx() {
       stack.style.setProperty("--sc", String(sc));
       stack.style.setProperty("--sy", gap * Math.sin(rad(56 * tilt)) * sc * 0.45 + "px");
       layers.forEach((l, i) => l.style.setProperty("--z", String(i * gap)));
-      tags.forEach((t, i) => t.classList.toggle("on", reduce || open > 0.5 + i * 0.14));
-      tagMore.classList.toggle("on", reduce || open > 0.95);
+      tags.forEach((t, i) => t.classList.toggle("on", open > 0.5 + i * 0.14));
+      tagMore.classList.toggle("on", open > 0.95);
 
       updFloat();
     }
