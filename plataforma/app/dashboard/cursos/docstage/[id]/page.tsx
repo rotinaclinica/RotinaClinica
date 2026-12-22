@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { CursosHero } from "../../_ui";
+import Vitrine from "../../Vitrine";
 import { DOCSTAGE_MODULOS } from "@/lib/docstage-data";
 import { notFound } from "next/navigation";
 
@@ -15,25 +16,14 @@ export default async function DocstageModuloPage({
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
-        <Link
-          href="/dashboard/cursos/docstage"
-          className="inline-flex items-center gap-1 text-xs text-[#9ec4de] hover:text-white mb-3 transition-colors"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          Docstage
-        </Link>
-        <h1 className="text-lg sm:text-xl font-extrabold text-white leading-snug mb-1">
-          {modulo.titulo}
-        </h1>
-        <p className="text-[#b8d8ee] text-sm leading-relaxed">
-          {modulo.descricao}
-        </p>
-      </header>
+      <CursosHero
+        voltar={{ href: "/dashboard/cursos/docstage", rotulo: "Docstage" }}
+        eyebrow="Docstage · minicurso"
+        titulo={modulo.titulo}
+        texto={modulo.descricao}
+      />
 
-      <main className="flex-1 p-6 sm:p-8">
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
         {modulo.aulas.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center max-w-xs mx-auto gap-3">
             <div className="w-16 h-16 rounded-2xl bg-[#1a2d45]/10 dark:bg-[#1e3654] flex items-center justify-center">
@@ -48,43 +38,19 @@ export default async function DocstageModuloPage({
             </p>
           </div>
         ) : (
-          <div className="max-w-2xl flex flex-col gap-2">
-            {modulo.aulas.map((aula, idx) => (
-              <Link
-                key={aula.id}
-                href={`/dashboard/cursos/docstage/${id}/${aula.id}`}
-                className="flex items-center gap-4 bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-xl p-3 hover:border-[#1a6aad]/40 dark:hover:border-[#3db8d4]/30 transition-colors group"
-              >
-                <div className="relative shrink-0 rounded-lg overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]" style={{ width: 120, height: 68 }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`/api/docstage/${id}/${aula.id}/thumb`}
-                    alt={aula.titulo}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  {aula.duracao && (
-                    <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                      {aula.duracao}
-                    </span>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-[11px] text-[#0f2d4a] dark:text-[#a3b8c9] font-medium">
-                    Aula {idx + 1}
-                  </span>
-                  <p className="text-sm font-semibold text-[#0f2d4a] dark:text-[#e8edf5] leading-snug group-hover:text-[#1a6aad] dark:group-hover:text-[#3db8d4] transition-colors">
-                    {aula.titulo}
-                  </p>
-                </div>
-                <svg
-                  className="shrink-0 text-zinc-300 dark:text-[#5a7a8e] group-hover:text-[#1a6aad] dark:group-hover:text-[#3db8d4] transition-colors"
-                  width="16" height="16" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                >
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
-              </Link>
-            ))}
+          <div className="max-w-6xl">
+            <Vitrine
+              titulo="Aulas"
+              itens={modulo.aulas.map((aula, idx) => ({
+                id: aula.id,
+                href: `/dashboard/cursos/docstage/${id}/${aula.id}`,
+                titulo: aula.titulo,
+                rotulo: `Aula ${String(idx + 1).padStart(2, "0")}`,
+                numero: String(idx + 1).padStart(2, "0"),
+                imagem: `/api/docstage/${id}/${aula.id}/thumb?hd=1`,
+                duracao: aula.duracao || undefined,
+              }))}
+            />
           </div>
         )}
       </main>

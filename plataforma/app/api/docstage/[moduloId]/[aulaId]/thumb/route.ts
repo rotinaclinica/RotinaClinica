@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { DOCSTAGE_YOUTUBE_IDS } from "@/lib/docstage-videos";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ moduloId: string; aulaId: string }> }
 ) {
   const session = await auth();
@@ -17,8 +17,14 @@ export async function GET(
     return new NextResponse(null, { status: 404 });
   }
 
-  const res = await fetch(`https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg`);
-  if (!res.ok) {
+  // ?hd=1: versão grande (vitrine); sem o parâmetro, a miniatura leve de sempre
+  const tamanhos = req.nextUrl.searchParams.get("hd") ? ["maxresdefault", "sddefault", "hqdefault"] : ["mqdefault"];
+  let res: Response | null = null;
+  for (const t of tamanhos) {
+    const r = await fetch(`https://img.youtube.com/vi/${youtubeId}/${t}.jpg`);
+    if (r.ok) { res = r; break; }
+  }
+  if (!res) {
     return new NextResponse(null, { status: 404 });
   }
 
