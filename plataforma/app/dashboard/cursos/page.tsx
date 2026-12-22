@@ -3,7 +3,7 @@ import Image from "next/image";
 import { auth } from "@/lib/auth";
 import { canAccessPaidContent } from "@/lib/subscription";
 import { getAllAulas } from "@/lib/cursos-data";
-import { CursosHero, Numero, Seta } from "./_ui";
+import { CursosHero, Numero, Seta } from "@/app/components/plataforma/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cursos · Rotina Clínica" };

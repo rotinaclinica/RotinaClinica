@@ -1,7 +1,7 @@
 import { DOCSTAGE_MODULOS } from "@/lib/docstage-data";
 import DocStageCupomBanner from "./DocStageCupomBanner";
-import { CursosHero } from "../_ui";
-import Vitrine from "../Vitrine";
+import { CursosHero } from "@/app/components/plataforma/ui";
+import Vitrine from "@/app/components/plataforma/Vitrine";
 
 export const metadata = { title: "Docstage · Rotina Clínica" };
 

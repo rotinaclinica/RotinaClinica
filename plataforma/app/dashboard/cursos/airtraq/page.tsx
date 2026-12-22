@@ -1,7 +1,7 @@
 import { AIRTRAQ_TITULO, AIRTRAQ_DESCRICAO, AIRTRAQ_VIDEOS } from "@/lib/airtraq-data";
 import CupomBanner from "./CupomBanner";
-import { CursosHero } from "../_ui";
-import Vitrine from "../Vitrine";
+import { CursosHero } from "@/app/components/plataforma/ui";
+import Vitrine from "@/app/components/plataforma/Vitrine";
 
 export const metadata = { title: "Airtraq · Rotina Clínica" };
 

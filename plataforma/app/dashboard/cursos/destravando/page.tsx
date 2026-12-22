@@ -1,5 +1,5 @@
 import { CURSO_TITULO, getAllAulas } from "@/lib/cursos-data";
-import { CursosHero, Numero } from "../_ui";
+import { CursosHero, Numero } from "@/app/components/plataforma/ui";
 import AulasLista from "./AulasLista";
 
 export const dynamic = "force-dynamic";

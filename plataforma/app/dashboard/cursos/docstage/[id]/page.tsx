@@ -1,5 +1,5 @@
-import { CursosHero } from "../../_ui";
-import Vitrine from "../../Vitrine";
+import { CursosHero } from "@/app/components/plataforma/ui";
+import Vitrine from "@/app/components/plataforma/Vitrine";
 import { DOCSTAGE_MODULOS } from "@/lib/docstage-data";
 import { notFound } from "next/navigation";
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Aula } from "@/lib/cursos-data";
 import ThumbnailImage from "../ThumbnailImage";
-import Vitrine from "../Vitrine";
+import Vitrine from "@/app/components/plataforma/Vitrine";
 
 const STORAGE_KEY = "destravando-completed"; // mesma chave do player
 

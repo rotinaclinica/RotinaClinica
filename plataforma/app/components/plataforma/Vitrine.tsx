@@ -11,7 +11,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type VitrineItem = {
   id: string | number;
-  href: string;
+  href?: string; // vai para a página da aula
+  onAbrir?: () => void; // ou abre algo na própria página (ex.: caso clínico)
+  selo?: string; // ex.: "Novo"
   titulo: string;
   rotulo: string; // ex.: "Aula 02", "Caso 03"
   numero: string; // número gigante ao fundo
@@ -59,7 +61,46 @@ function Capa({ src, foco }: { src?: string; foco?: string }) {
   );
 }
 
-export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineItem[]; inicio?: number; titulo?: string }) {
+function Alvo({
+  it,
+  arrastou,
+  className,
+  children,
+}: {
+  it: VitrineItem;
+  arrastou: React.RefObject<boolean>;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (it.href) {
+    return (
+      <Link href={it.href} draggable={false} onClick={(e) => { if (arrastou.current) e.preventDefault(); }} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={(e) => { if (arrastou.current) return; e.currentTarget.blur(); /* as setas passam a valer só para o que abriu */ it.onAbrir?.(); }} className={`${className} text-left`}>
+      {children}
+    </button>
+  );
+}
+
+export default function Vitrine({
+  itens,
+  inicio = 0,
+  titulo,
+  formato = "video",
+  icone = "play",
+}: {
+  itens: VitrineItem[];
+  inicio?: number;
+  titulo?: string;
+  formato?: "video" | "quadrado"; // proporção da capa: 16:9 ou 1:1
+  icone?: "play" | "abrir";
+}) {
+  const quadrado = formato === "quadrado";
+  const capaCls = quadrado ? "aspect-square" : "aspect-video";
   const [cur, setCur] = useState(Math.min(Math.max(inicio, 0), Math.max(itens.length - 1, 0)));
   const total = itens.length;
   const ir = useCallback((i: number) => setCur(Math.min(Math.max(i, 0), total - 1)), [total]);
@@ -119,7 +160,7 @@ export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineI
 
       {/* palco */}
       <div
-        className="relative h-[min(92vw,400px)] sm:h-[440px] lg:h-[490px] touch-pan-y select-none cursor-grab active:cursor-grabbing"
+        className={`relative ${quadrado ? "h-[calc(min(74vw,320px)+190px)] sm:h-[575px] lg:h-[605px]" : "h-[min(92vw,400px)] sm:h-[440px] lg:h-[490px]"} touch-pan-y select-none cursor-grab active:cursor-grabbing`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -136,7 +177,7 @@ export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineI
           return (
             <div
               key={it.id}
-              className="absolute left-1/2 top-1/2 w-[min(80vw,360px)] sm:w-[460px] lg:w-[540px] h-[min(80vw,360px)] sm:h-[400px] lg:h-[450px]"
+              className={`absolute left-1/2 top-1/2 ${quadrado ? "w-[min(74vw,320px)] sm:w-[360px] lg:w-[390px] h-[calc(min(74vw,320px)+156px)] sm:h-[515px] lg:h-[545px]" : "w-[min(80vw,360px)] sm:w-[460px] lg:w-[540px] h-[min(80vw,360px)] sm:h-[400px] lg:h-[450px]"}`}
               style={{
                 transform: `translate(-50%,-50%) translateX(${desloc}) scale(${escala})`,
                 zIndex: 10 - ad,
@@ -147,21 +188,27 @@ export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineI
               aria-hidden={!centro}
             >
               {centro ? (
-                <Link
-                  href={it.href}
-                  draggable={false}
-                  onClick={(e) => { if (arrastou.current) e.preventDefault(); }}
+                <Alvo
+                  it={it}
+                  arrastou={arrastou}
                   className="group flex h-full w-full flex-col overflow-hidden rounded-[26px] bg-[#0b2238] ring-1 ring-[#3db8d4]/40 shadow-[0_40px_80px_-30px_rgba(61,184,212,.55)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#3db8d4]"
                 >
-                  <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]">
+                  <div className={`relative ${capaCls} w-full shrink-0 overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]`}>
                     <Capa src={it.imagem} foco={it.foco} />
                     <span className="absolute inset-0 grid place-items-center">
                       <span className="grid h-14 w-14 place-items-center rounded-full bg-[#3db8d4]/90 text-[#06131f] shadow-[0_10px_30px_rgba(0,0,0,.4)] scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-[transform,opacity] duration-300">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+                        {icone === "abrir" ? (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+                        )}
                       </span>
                     </span>
                     {it.duracao && (
                       <span className="absolute right-3 bottom-3 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-bold tabular-nums text-white">{it.duracao}</span>
+                    )}
+                    {it.selo && !it.feita && (
+                      <span className="absolute left-3 top-3 rounded-full bg-[#3db8d4] px-2.5 py-1 text-[11px] font-extrabold text-[#06131f] shadow">{it.selo}</span>
                     )}
                     {it.feita && (
                       <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-extrabold text-white">
@@ -178,11 +225,11 @@ export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineI
                     <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                       <span className="text-xs font-semibold text-[#9ec0d8]">{it.detalhe ?? ""}</span>
                       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#3db8d4] px-4 py-2 text-sm font-extrabold text-[#06131f] shadow-[0_14px_30px_-12px_rgba(61,184,212,.8)] group-hover:bg-[#5fcbe3] transition-colors">
-                        {PLAY} {it.acao ?? "Assistir"}
+                        {icone === "play" && PLAY} {it.acao ?? "Assistir"}
                       </span>
                     </div>
                   </div>
-                </Link>
+                </Alvo>
               ) : (
                 <button
                   type="button"
@@ -190,7 +237,7 @@ export default function Vitrine({ itens, inicio = 0, titulo }: { itens: VitrineI
                   onClick={() => { if (!arrastou.current) ir(i); }}
                   className="flex h-full w-full flex-col overflow-hidden rounded-[26px] bg-[#0b2238] ring-1 ring-white/10 text-left"
                 >
-                  <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]">
+                  <div className={`relative ${capaCls} w-full shrink-0 overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]`}>
                     <Capa src={it.imagem} foco={it.foco} />
                   </div>
                   <div className="p-4 sm:p-5">
