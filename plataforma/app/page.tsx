@@ -116,7 +116,7 @@ export default function HomePage() {
   ].map((c) => ({ ...c, n: porCat(c.cat).length, itens: exemplos(c.cat, c.pref) })).filter((c) => c.n > 0);
   const mais = [
     ["Medicamento", "medicamentos"],
-    ["Clínica Médica", "de clínica médica"],
+    ["Clínica Médica", "clínica médica"],
     ["Guias práticos", "guias práticos"],
   ].map(([c, l]) => ({ n: porCat(c).length, l })).filter((x) => x.n > 0);
 
@@ -376,12 +376,12 @@ GERAL: BEG, NORMOCORADA, HIDRATADA, ACIANÓTICA, ANICTÉRICA E AFEBRIL.`}</div>
                 {cenarios.map((c) => (
                   <Link key={c.cls} className={`card ${c.cls}`} href={`${teste("cenarios")}&utm_content=${encodeURIComponent(c.cat)}`}>
                     <Go />
-                    <span className="cn">{c.n}</span><h3>{c.h}</h3>
+                    <h3>{c.h}</h3>
                     <ul>{c.itens.map((t) => <li key={t}>{t}</li>)}</ul>
                   </Link>
                 ))}
               </div>
-              <div className="mais">{mais.map((m) => <span key={m.l}>+ {m.n} {m.l}</span>)}</div>
+              <div className="mais">{mais.map((m) => <span key={m.l}>+ {m.l}</span>)}</div>
             </div>
           </section>
 

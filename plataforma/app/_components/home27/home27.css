@@ -689,3 +689,14 @@
   .h27 .calc-card,.h27 .sheets,.h27 .course-vis{transform-origin:center;scale:.86}
   .h27 .vis-phone .phone{width:min(300px,calc((100svh - 150px) * .49))}
 }
+/* Busque → abra → prescreva sem prender a rolagem: seção de altura normal, passos automáticos */
+.h27 #monta{height:auto}
+.h27 #monta .sticky{position:relative;height:auto;min-height:min(820px,calc(100svh - 64px));padding:56px 0 56px}
+.h27 #monta .phone{width:min(340px,calc((100svh - 190px) * .49))}
+.h27 #monta .step{cursor:pointer}
+@media (max-width:980px){
+  .h27 #monta{height:auto}
+  .h27 #monta .sticky{min-height:0;padding:40px 0 56px}
+  .h27 .monta-grid{padding-top:0}
+  .h27 #monta .phone{width:min(300px,72vw)}
+}

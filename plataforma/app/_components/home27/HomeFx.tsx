@@ -62,8 +62,27 @@ export default function HomeFx() {
       return span > 0 ? clamp(-(r.top - NAV) / span) : r.top < innerHeight * 0.5 ? 1 : 0;
     };
 
-    function frame() {
-      const p2 = prog(monta); // a troca dos passos segue a rolagem da pessoa, então vale mesmo com "reduzir animações"
+    /* Busque → abra → prescreva: roda sozinho enquanto o trecho está na tela,
+       sem prender a rolagem (pedido do Yan). Repete com uma pausa no "Copiado". */
+    const RODA = 8000, PAUSA = 2600;
+    let montaVis = false, montaT0 = 0, montaRaf = 0;
+    function montaLoop(t: number) {
+      if (!montaVis) return;
+      if (!montaT0) montaT0 = t;
+      montaFrame(Math.min(1, ((t - montaT0) % (RODA + PAUSA)) / RODA));
+      montaRaf = requestAnimationFrame(montaLoop);
+    }
+    const ioMonta = new IntersectionObserver(([en]) => {
+      montaVis = en.isIntersecting;
+      cancelAnimationFrame(montaRaf);
+      if (montaVis) { montaT0 = 0; montaRaf = requestAnimationFrame(montaLoop); }
+    }, { threshold: 0.35 });
+    ioMonta.observe(monta);
+    // clicar num passo pula para ele
+    const INICIO_PASSO = [0, 0.3, 0.72];
+    steps.forEach((st, i) => on(st, "click", () => { montaT0 = performance.now() - INICIO_PASSO[i] * RODA; }));
+
+    function montaFrame(p2: number) {
       const step = p2 < 0.3 ? 0 : p2 < 0.72 ? 1 : 2;
       if (step !== curStep) {
         curStep = step;
@@ -84,6 +103,9 @@ export default function HomeFx() {
       const done = p2 > 0.86;
       copyBtn.classList.toggle("done", done);
       copyBtn.querySelector("span")!.textContent = done ? "Copiado ✓" : "Copiar";
+    }
+
+    function frame() {
 
       const p3 = prog(camadas);
       const m = mobile();
@@ -231,6 +253,8 @@ export default function HomeFx() {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(tickRaf);
       io.disconnect();
+      ioMonta.disconnect();
+      cancelAnimationFrame(montaRaf);
       ioHero.disconnect();
     };
   }, []);
