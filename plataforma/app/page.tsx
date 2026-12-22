@@ -109,8 +109,8 @@ export default function HomePage() {
   const [marqTop, marqBot] = faixas();
 
   const cenarios = [
-    { cls: "c-ps", cat: "Temas PS/UPA", h: "temas de PS/UPA", pref: ["Celulite e Erisipela", "Intoxicação por opioides", "Escabiose"] },
-    { cls: "c-em", cat: "Emergência", h: "emergência", pref: ["Sepse", "Cetoacidose diabética", "Hemorragia digestiva alta"] },
+    { cls: "c-ps", cat: "Temas PS/UPA", h: "Temas de PS/UPA", pref: ["Celulite e Erisipela", "Intoxicação por opioides", "Escabiose"] },
+    { cls: "c-em", cat: "Emergência", h: "Emergência", pref: ["Sepse", "Cetoacidose diabética", "Hemorragia digestiva alta"] },
     { cls: "c-iot", cat: "IOT, Sedação e VM", h: "IOT, sedação e VM", pref: ["Os 7 Ps da Intubação", "Medicações da ISR", "Ventilação Não Invasiva (VNI)"] },
     { cls: "c-ubs", cat: "UBS/Atenção primária", h: "UBS e atenção primária", pref: ["Abordagem da Hipertensão Arterial (HAS) na UBS/Atenção primária", "Abordagem da DM2 na UBS/Atenção primária", "Abordagem da Osteoporose na UBS/Atenção primária"] },
   ].map((c) => ({ ...c, n: porCat(c.cat).length, itens: exemplos(c.cat, c.pref) })).filter((c) => c.n > 0);
@@ -162,10 +162,10 @@ export default function HomePage() {
                   <h1 className="mega s-title"><Ln>nunca mais</Ln><Ln>trave no</Ln><Ln><em>plantão.</em></Ln></h1>
                   <p className="s-lead">Digite o tema e encontre em segundos a conduta, o modelo de evolução e a calculadora certa, numa busca só. Do internato à emergência, passando pela UBS e pelos plantões em UPA e PS.</p>
                   <div className="cta-row">
-                    <Link className="btn btn-cyan btn-big" href={teste("hero")}>Testar grátis por 7 dias <Seta /></Link>
-                    <a className="btn btn-ghost" href="#planos">Ver planos</a>
+                    <Link className="btn btn-cyan btn-big" href="/checkout?plano=anual" data-clique="anual-hero">Assinar o anual · <span className="up">R$</span>&nbsp;33,33/mês <Seta /></Link>
+                    <Link className="btn btn-ghost" href={teste("hero")} data-clique="teste-hero">ou testar grátis</Link>
                   </div>
-                  <p className="cta-note"><Check />{notaTeste}</p>
+                  <p className="cta-note"><Check />7 dias de garantia · pagamento seguro</p>
                   <div className="proof"><span className="stars">★★★★★</span><span><b>900+ alunos</b> na comunidade</span></div>
                 </div>
                 <div className="s-vis">
@@ -196,8 +196,8 @@ export default function HomePage() {
                   <h2 className="mega s-title"><Ln>a conduta</Ln><Ln><em>pronta.</em></Ln></h2>
                   <p className="s-lead">Dose, via, diluição e tempo de infusão, do jeito que você prescreve. Condutas práticas e baseadas em evidências, da UBS à emergência.</p>
                   <div className="cta-row">
-                    <Link className="btn btn-cyan" href={teste("hero-condutas")}>Testar grátis por 7 dias <Seta /></Link>
-                    <a className="btn btn-ghost" href="#planos">Ver planos</a>
+                    <Link className="btn btn-cyan" href="/checkout?plano=anual" data-clique="anual-hero-condutas">Assinar o anual · <span className="up">R$</span>&nbsp;33,33/mês <Seta /></Link>
+                    <Link className="btn btn-ghost" href={teste("hero-condutas")} data-clique="teste-hero-condutas">ou testar grátis</Link>
                   </div>
                   <div className="proof"><span className="stars">★★★★★</span><span><b>900+ alunos</b> na comunidade</span></div>
                 </div>
@@ -230,8 +230,8 @@ export default function HomePage() {
                   <h2 className="mega s-title"><Ln>a evolução</Ln><Ln><em>pronta.</em></Ln></h2>
                   <p className="s-lead">Anamnese e exame físico estruturados. Copie, ajuste ao seu paciente e cole no prontuário.</p>
                   <div className="cta-row">
-                    <Link className="btn btn-ink" href={teste("hero-evolucao")}>Testar grátis por 7 dias <Seta /></Link>
-                    <a className="btn btn-line-ink" href="#planos">Ver planos</a>
+                    <Link className="btn btn-ink" href="/checkout?plano=anual" data-clique="anual-hero-evolucao">Assinar o anual · <span className="up">R$</span>&nbsp;33,33/mês <Seta /></Link>
+                    <Link className="btn btn-line-ink" href={teste("hero-evolucao")} data-clique="teste-hero-evolucao">ou testar grátis</Link>
                   </div>
                 </div>
                 <div className="s-vis">

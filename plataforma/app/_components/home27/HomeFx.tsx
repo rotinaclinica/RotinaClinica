@@ -26,6 +26,24 @@ export default function HomeFx() {
     const mobile = () => innerWidth <= 980;
     const NAV = 64; // altura do menu fixo do site
 
+    /* ── cliques dos botões do topo (anual x teste), para comparar os dois.
+       Grava em PageView como "/oferta/home-topo?o=<anual|teste>-<slide>", 1 por pessoa a cada 5 s. ── */
+    on(root, "click", (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-clique]");
+      if (!el) return;
+      let visitorId = "";
+      try {
+        visitorId = localStorage.getItem("rc_vid") || crypto.randomUUID().replace(/-/g, "");
+        localStorage.setItem("rc_vid", visitorId);
+      } catch { return; }
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: "/oferta/home-topo", visitorId, origem: el.dataset.clique }),
+        keepalive: true,
+      }).catch(() => {});
+    });
+
     /* ── conduta que se monta ── */
     const monta = $("#monta")!;
     const steps = $$("#steps .step");
