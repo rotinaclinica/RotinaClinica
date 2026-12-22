@@ -73,9 +73,9 @@ function MaterialDownloadButton({
     <button
       onClick={handleDownload}
       disabled={loading}
-      className="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 hover:border-[#3db8d4]/30 transition-colors text-left w-full disabled:opacity-60"
+      className="group flex items-center gap-3 p-3.5 rounded-2xl bg-[#0b2238] hover:bg-[#0f2d4a] ring-1 ring-white/10 hover:ring-[#3db8d4]/50 transition-colors text-left w-full disabled:opacity-60"
     >
-      <div className="w-9 h-9 rounded-lg bg-[#1a2d45] flex items-center justify-center shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-[#3db8d4]/12 ring-1 ring-[#3db8d4]/25 flex items-center justify-center shrink-0">
         {loading ? (
           <svg className="animate-spin text-[#3db8d4]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a9 9 0 1 1-6.219-8.56" />
@@ -87,10 +87,10 @@ function MaterialDownloadButton({
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-white truncate">{titulo}</p>
-        {tamanho && <p className="text-xs text-[#5a8caa]">PDF · {tamanho}</p>}
+        <p className="text-sm font-bold text-white truncate">{titulo}</p>
+        {tamanho && <p className="text-xs text-[#8fb0c8]">PDF · {tamanho}</p>}
       </div>
-      <svg className="shrink-0 text-[#5a8caa]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="shrink-0 text-[#8fb0c8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
       </svg>
     </button>
@@ -224,12 +224,12 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
   const progress = Math.round((completedInModule / modulo.aulas.length) * 100);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-[#0c1117]">
+    <div className="flex flex-col flex-1 min-h-0 bg-[#06131f]">
       {/* Top bar */}
-      <header className="flex items-center gap-3 px-4 py-3 bg-[#0f1923] border-b border-white/8 shrink-0">
+      <header className="flex items-center gap-3 px-4 sm:px-5 py-3 bg-[#06131f] border-b border-white/10 shrink-0">
         <Link
           href="/dashboard/cursos/destravando"
-          className="flex items-center gap-1.5 text-[#5a8caa] hover:text-white transition-colors text-sm shrink-0"
+          className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[.04] px-3 py-1.5 text-xs font-semibold text-[#8fdcec] hover:border-[#3db8d4]/60 hover:text-white transition-colors shrink-0"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6" />
@@ -238,8 +238,10 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
         </Link>
 
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] text-[#5a8caa] truncate hidden sm:block">{CURSO_TITULO}</p>
-          <p className="text-sm font-semibold text-white line-clamp-2 leading-snug">{aula.titulo}</p>
+          <p className="text-[10.5px] font-bold uppercase tracking-[.16em] text-[#3db8d4] truncate">
+            <span className="hidden sm:inline">{CURSO_TITULO} · </span>{aula.semVideo ? "Material bônus" : `Aula ${currentIdx + 1} de ${allAulas.filter((a) => !a.semVideo).length}`}
+          </p>
+          <p className="font-[family-name:var(--font-jakarta)] text-sm sm:text-[15px] font-bold tracking-[-.01em] text-white line-clamp-2 leading-snug">{aula.titulo}</p>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
@@ -247,9 +249,9 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
             onClick={() => prevAula && router.push(`/dashboard/cursos/${prevAula.id}`)}
             disabled={!prevAula}
             title="Aula anterior"
-            className="p-2 rounded-lg text-[#5a8caa] hover:text-white hover:bg-white/8 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="grid h-9 w-9 place-items-center rounded-full border border-white/12 text-[#b5cfe2] hover:text-[#06131f] hover:bg-[#3db8d4] hover:border-[#3db8d4] disabled:opacity-30 disabled:pointer-events-none transition-colors"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="19 20 9 12 19 4 19 20" /><line x1="5" y1="19" x2="5" y2="5" />
             </svg>
           </button>
@@ -257,9 +259,9 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
             onClick={() => nextAula && router.push(`/dashboard/cursos/${nextAula.id}`)}
             disabled={!nextAula}
             title="Próxima aula"
-            className="p-2 rounded-lg text-[#5a8caa] hover:text-white hover:bg-white/8 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="grid h-9 w-9 place-items-center rounded-full border border-white/12 text-[#b5cfe2] hover:text-[#06131f] hover:bg-[#3db8d4] hover:border-[#3db8d4] disabled:opacity-30 disabled:pointer-events-none transition-colors"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="5 4 15 12 5 20 5 4" /><line x1="19" y1="5" x2="19" y2="19" />
             </svg>
           </button>
@@ -267,7 +269,7 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
 
         <button
           onClick={() => setSidebarOpen((v) => !v)}
-          className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#5a8caa] hover:text-white hover:bg-white/8 text-sm transition-colors shrink-0"
+          className="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/12 text-[#b5cfe2] hover:text-white hover:border-[#3db8d4]/60 text-xs font-semibold transition-colors shrink-0"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" />
@@ -282,7 +284,7 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
           {/* Video area */}
           {!aula.semVideo && <div className="relative w-full bg-black" style={{ paddingBottom: "56.25%" }}>
             {videoLoading ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#0a1220]">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#081a2b]">
                 <svg className="animate-spin text-[#3db8d4]" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                 </svg>
@@ -290,53 +292,53 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
             ) : videoId ? (
               <div ref={playerContainerRef} className="absolute inset-0" style={{ width: "100%", height: "100%" }} />
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0a1220] gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-[#1a2d45] flex items-center justify-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#081a2b] gap-3">
+                <div className="w-16 h-16 rounded-2xl bg-[#0f2d4a] flex items-center justify-center">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3db8d4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                     <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <p className="text-[#5a8caa] text-sm">Vídeo em breve</p>
+                <p className="text-[#8fb0c8] text-sm">Vídeo em breve</p>
               </div>
             )}
           </div>}
 
           {/* Tabs */}
-          <div className="bg-[#0f1923] border-t border-white/8 shrink-0">
-            <div className="flex border-b border-white/8 px-4">
+          <div className="bg-[#06131f] shrink-0">
+            <div className="flex gap-2 px-4 sm:px-6 pt-5">
               {(["descricao", "materiais"] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                  className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
                     activeTab === tab
-                      ? "border-[#3db8d4] text-[#3db8d4]"
-                      : "border-transparent text-[#5a8caa] hover:text-white"
+                      ? "bg-[#3db8d4] text-[#06131f]"
+                      : "bg-white/[.05] text-[#b5cfe2] ring-1 ring-white/10 hover:text-white hover:ring-[#3db8d4]/50"
                   }`}
                 >
-                  {tab === "descricao" ? "Descrição" : "Materiais"}
+                  {tab === "descricao" ? "Sobre a aula" : `Materiais${aula.materiais?.length ? ` · ${aula.materiais.length}` : ""}`}
                 </button>
               ))}
             </div>
-            <div className="p-5">
+            <div className="px-4 sm:px-6 py-5 max-w-3xl">
               {activeTab === "descricao" ? (
                 <div className="flex flex-col gap-4">
                   {aula.descricao ? (
                     <div className="flex flex-col gap-3">
                       {aula.descricao.split("\n\n").map((p, i) => (
-                        <p key={i} className="text-sm text-[#8aabb8] leading-relaxed">{p}</p>
+                        <p key={i} className={`leading-relaxed ${i === 0 ? "font-[family-name:var(--font-jakarta)] text-base sm:text-lg font-bold tracking-[-.01em] text-white" : "text-[15px] text-[#b5cfe2]"}`}>{p}</p>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-[#5a8caa]">Nenhuma descrição disponível para esta aula.</p>
+                    <p className="text-sm text-[#8fb0c8]">Nenhuma descrição disponível para esta aula.</p>
                   )}
                   <button
                     onClick={() => toggle(lessonId)}
-                    className={`self-start inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                    className={`self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-extrabold transition-colors ${
                       completed.has(lessonId)
-                        ? "bg-green-600/20 text-green-400 hover:bg-green-600/30"
-                        : "bg-[#1a6aad]/20 text-[#3db8d4] hover:bg-[#1a6aad]/30"
+                        ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/40 hover:bg-emerald-500/25"
+                        : "bg-[#3db8d4] text-[#06131f] shadow-[0_14px_30px_-12px_rgba(61,184,212,.7)] hover:bg-[#5fcbe3]"
                     }`}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -358,20 +360,20 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-[#5a8caa]">Nenhum material disponível para esta aula.</p>
+                <p className="text-sm text-[#8fb0c8]">Nenhum material disponível para esta aula.</p>
               )}
             </div>
           </div>
 
           {/* Mobile lesson list */}
-          <div className="lg:hidden border-t border-white/8 bg-[#0f1923]">
-            <div className="px-4 py-3 border-b border-white/8">
+          <div className="lg:hidden border-t border-white/10 bg-[#0b2238]">
+            <div className="px-4 py-3 border-b border-white/10">
               <p className="text-xs font-bold text-white uppercase tracking-wider">{modulo.titulo}</p>
               <div className="flex items-center gap-2 mt-1.5">
-                <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#3db8d4] rounded-full transition-all" style={{ width: `${progress}%` }} />
+                <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-[#1a6aad] to-[#3db8d4] rounded-full transition-all" style={{ width: `${progress}%` }} />
                 </div>
-                <span className="text-[11px] text-[#5a8caa] shrink-0">{progress}%</span>
+                <span className="text-[11px] text-[#8fb0c8] shrink-0">{progress}%</span>
               </div>
             </div>
             {modulo.aulas.map((a) => (
@@ -382,33 +384,34 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
 
         {/* Sidebar — desktop */}
         {sidebarOpen && (
-          <aside className="hidden lg:flex flex-col w-[360px] shrink-0 bg-[#0f1923] border-l border-white/8 overflow-hidden">
-            <div className="p-3 border-b border-white/8 shrink-0">
+          <aside className="hidden lg:flex flex-col w-[360px] shrink-0 bg-[#0b2238] border-l border-white/10 overflow-hidden">
+            <div className="p-3 border-b border-white/10 shrink-0">
               <div className="relative">
                 <input
                   type="text"
                   placeholder="Buscar conteúdo"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-[#0c1117] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-[#4a6a7e] pr-8 outline-none focus:border-[#3db8d4]/40"
+                  className="w-full bg-[#06131f] border border-white/10 rounded-full px-4 py-2 text-sm text-white placeholder-[#6f93ad] pr-8 outline-none focus:border-[#3db8d4]/40"
                 />
-                <svg className="absolute right-2.5 top-2.5 text-[#4a6a7e]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="absolute right-3.5 top-2.5 text-[#6f93ad]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </div>
             </div>
 
-            <div className="px-4 py-3 border-b border-white/8 shrink-0 flex items-start gap-3">
-              <div className="w-7 h-7 rounded-full bg-[#1a2d45] flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">
-                {modulo.id}
+            <div className="px-4 py-3 border-b border-white/10 shrink-0 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-[#3db8d4]/12 ring-1 ring-[#3db8d4]/30 flex items-center justify-center text-xs font-extrabold text-[#8fdcec] shrink-0">
+                {completedInModule}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-white">{modulo.titulo}</p>
+                <p className="font-[family-name:var(--font-jakarta)] text-sm font-extrabold tracking-[-.01em] text-white">{modulo.titulo}</p>
+                <p className="text-[11px] text-[#8fb0c8]">{completedInModule} de {modulo.aulas.length} concluídas</p>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#3db8d4] rounded-full transition-all" style={{ width: `${progress}%` }} />
+                  <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[#1a6aad] to-[#3db8d4] rounded-full transition-all" style={{ width: `${progress}%` }} />
                   </div>
-                  <span className="text-[11px] text-[#5a8caa] shrink-0">{progress}%</span>
+                  <span className="text-[11px] text-[#8fb0c8] shrink-0">{progress}%</span>
                 </div>
               </div>
             </div>
@@ -418,7 +421,7 @@ export default function PlayerClient({ lessonId }: { lessonId: number }) {
                 <AulaItem key={a.id} aula={a} lessonId={lessonId} completed={completed} />
               ))}
               {filteredAulas.length === 0 && (
-                <p className="text-xs text-[#5a8caa] px-4 py-6 text-center">Nenhuma aula encontrada.</p>
+                <p className="text-xs text-[#8fb0c8] px-4 py-6 text-center">Nenhuma aula encontrada.</p>
               )}
             </div>
           </aside>
@@ -443,21 +446,21 @@ function AulaItem({
   return (
     <Link
       href={`/dashboard/cursos/${aula.id}`}
-      className={`flex items-center gap-3 px-3 py-3 border-b border-white/5 transition-colors ${
-        isActive ? "bg-white/8" : "hover:bg-white/5"
+      className={`relative flex items-center gap-3 mx-2 my-1 px-2.5 py-2.5 rounded-2xl transition-colors ${
+        isActive ? "bg-[#3db8d4]/[.1] ring-1 ring-[#3db8d4]/35" : "hover:bg-white/[.05]"
       }`}
     >
-      <div className="relative shrink-0 w-[90px] h-[51px] rounded-md overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]">
+      <div className="relative shrink-0 w-[92px] h-[52px] rounded-xl overflow-hidden bg-gradient-to-br from-[#0f2d4a] to-[#1a6aad]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/api/cursos/${aula.id}/thumb`}
-          alt={aula.titulo}
+          src={aula.thumbLocal ? `/${aula.thumbLocal}` : `/api/cursos/${aula.id}/thumb`}
+          alt=""
           className="absolute inset-0 w-full h-full object-cover"
           onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
         />
         {isActive && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="text-[9px] font-bold text-white bg-[#1a6aad] px-1.5 py-0.5 rounded">
+            <span className="text-[9px] font-extrabold uppercase tracking-wide text-[#06131f] bg-[#3db8d4] px-1.5 py-0.5 rounded-full">
               Tocando agora
             </span>
           </div>
@@ -467,12 +470,12 @@ function AulaItem({
         </span>
       </div>
 
-      <p className={`flex-1 text-xs leading-snug line-clamp-3 ${isActive ? "text-white font-semibold" : "text-[#8aabb8]"}`}>
+      <p className={`flex-1 text-xs leading-snug line-clamp-3 ${isActive ? "text-white font-semibold" : "text-[#b5cfe2]"}`}>
         {aula.titulo}
       </p>
 
       {isDone && (
-        <div className="shrink-0 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
+        <div className="shrink-0 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
           </svg>
