@@ -12,8 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/contato`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/privacidade`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/termos`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE}/login`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.4 },
-    { url: `${BASE}/registro`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.4 },
     { url: `${BASE}/calculadoras`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     ...calculadorasPublicas.map((c) => ({
       url: `${BASE}/calculadoras/${c.slug}`,
