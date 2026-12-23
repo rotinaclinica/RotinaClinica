@@ -24,8 +24,8 @@ export function QuizClient({ questions, dateStr, existingResult }: Props) {
   if (finished) {
     const displayAnswers = savedAnswers.length > 0 ? savedAnswers : answers;
     return (
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6 sm:p-8 text-center mb-6">
+      <div className="max-w-2xl mx-auto xl:max-w-none">
+        <div className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6 sm:p-8 text-center mb-6">
           <div className="text-5xl mb-3">
             {finalScore === 3 ? "🏆" : finalScore >= 2 ? "💪" : "📚"}
           </div>
@@ -54,7 +54,7 @@ export function QuizClient({ questions, dateStr, existingResult }: Props) {
             return (
               <div
                 key={q.id}
-                className={`bg-white dark:bg-[#172741] border rounded-xl p-5 ${
+                className={`bg-white dark:bg-[#0b2238] border rounded-2xl p-5 ${
                   wasCorrect
                     ? "border-emerald-300 dark:border-emerald-700/50"
                     : "border-red-300 dark:border-red-700/50"
@@ -135,7 +135,7 @@ export function QuizClient({ questions, dateStr, existingResult }: Props) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto xl:max-w-none">
       {/* Progress */}
       <div className="flex items-center gap-2 mb-6">
         {questions.map((_, i) => (
@@ -152,7 +152,7 @@ export function QuizClient({ questions, dateStr, existingResult }: Props) {
         ))}
       </div>
 
-      <div className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6 sm:p-8">
+      <div className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6 sm:p-8">
         {/* Category + counter */}
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs font-bold bg-[#3db8d4]/15 dark:bg-[#3db8d4]/20 text-[#1a6aad] dark:text-[#3db8d4] px-2.5 py-1 rounded-xl">

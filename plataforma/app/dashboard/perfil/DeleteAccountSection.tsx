@@ -47,7 +47,7 @@ export default function DeleteAccountSection({ email }: { email: string }) {
 
   if (!open) {
     return (
-      <section className="bg-white dark:bg-[#172741] border border-red-200 dark:border-red-900/40 rounded-2xl p-6">
+      <section className="bg-white dark:bg-[#0b2238] border border-red-200 dark:border-red-900/40 rounded-[22px] p-6">
         <h2 className="text-sm font-bold text-red-700 dark:text-red-400 uppercase tracking-wider mb-2">
           Zona de risco
         </h2>
@@ -67,7 +67,7 @@ export default function DeleteAccountSection({ email }: { email: string }) {
   }
 
   return (
-    <section className="bg-white dark:bg-[#172741] border-2 border-red-300 dark:border-red-800 rounded-2xl p-6">
+    <section className="bg-white dark:bg-[#0b2238] border-2 border-red-300 dark:border-red-800 rounded-[22px] p-6">
       <h2 className="text-sm font-bold text-red-700 dark:text-red-400 uppercase tracking-wider mb-4">
         Confirmar exclusão de conta
       </h2>

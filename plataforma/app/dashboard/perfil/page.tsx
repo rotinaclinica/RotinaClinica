@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { CursosHero } from "@/app/components/plataforma/ui";
 import ChangePasswordForm from "./ChangePasswordForm";
 import DeleteAccountSection from "./DeleteAccountSection";
 import RankingToggle from "./RankingToggle";
@@ -56,26 +57,25 @@ export default async function PerfilPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6"/>
-              </svg>
-              Início
-            </Link>
-            <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white">Meu <span className="text-[#3db8d4]">perfil</span></h1>
-            <p className="text-[#b8d8ee] text-sm mt-0.5">Suas informações e configurações de conta.</p>
-          </div>
-          <ThemeToggle variant="switch" className="mt-1 flex-shrink-0" />
+      <CursosHero
+        voltar={{ href: "/dashboard", rotulo: "Início" }}
+        eyebrow="Sua conta"
+        titulo="Meu"
+        destaque="perfil."
+        texto="Suas informações e configurações de conta."
+      >
+        <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[.04] py-1.5 pl-4 pr-2">
+          <span className="text-xs font-semibold text-[#8fb0c8]">Tema</span>
+          <ThemeToggle variant="switch" className="flex-shrink-0" />
         </div>
-      </header>
+      </CursosHero>
 
-      <main className="flex-1 p-6 sm:p-8 space-y-6 max-w-2xl">
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+        <div className="max-w-6xl grid gap-6 xl:grid-cols-2 xl:items-start">
+        <div className="space-y-6 min-w-0">
 
         {/* Dados do usuário */}
-        <section className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6">
+        <section className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6">
           <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#9fb5c7] uppercase tracking-wider mb-5">Dados da conta</h2>
 
           <div className="flex items-center gap-4 mb-6">
@@ -113,7 +113,7 @@ export default async function PerfilPage() {
         </section>
 
         {/* Plano / assinatura */}
-        <section className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6">
+        <section className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6">
           <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#9fb5c7] uppercase tracking-wider mb-5">Assinatura</h2>
 
           {isAdmin && (
@@ -238,16 +238,19 @@ export default async function PerfilPage() {
           })()}
         </section>
 
+        </div>
+        <div className="space-y-6 min-w-0">
+
         {/* Ranking do Desafio Diário — só assinantes (contas da equipe não entram) */}
         {!isAdmin && !isTester && (
-          <section id="ranking" className="scroll-mt-6 bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6">
+          <section id="ranking" className="scroll-mt-6 bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6">
             <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#9fb5c7] uppercase tracking-wider mb-5">Ranking</h2>
             <RankingToggle participa={!user.rankingOptOut} />
           </section>
         )}
 
         {/* Alterar senha */}
-        <section className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6">
+        <section className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6">
           <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#9fb5c7] uppercase tracking-wider mb-5">Alterar senha</h2>
           <ChangePasswordForm />
         </section>
@@ -256,7 +259,7 @@ export default async function PerfilPage() {
         {!isAdmin && <DeleteAccountSection email={user.email} />}
 
         {/* Sair — visível apenas no mobile onde a sidebar fica oculta */}
-        <section className="lg:hidden bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6">
+        <section className="lg:hidden bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6">
           <h2 className="text-sm font-bold text-[#0f2d4a] dark:text-[#9fb5c7] uppercase tracking-wider mb-4">Sessão</h2>
           <Link
             href="/api/auth/signout"
@@ -268,7 +271,8 @@ export default async function PerfilPage() {
             Sair da conta
           </Link>
         </section>
-
+        </div>
+        </div>
       </main>
     </div>
   );

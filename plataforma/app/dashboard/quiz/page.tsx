@@ -8,7 +8,7 @@ import { getDailyQuestions, getTodayDateStr, getQuizDateUTC } from "@/lib/quiz-q
 import { QuizClient } from "./QuizClient";
 import RankingQuiz from "./RankingQuiz";
 import { calcStreakAndFreezes, getQuizRankings, MAX_FREEZES, FREEZE_EARN_INTERVAL } from "@/lib/quiz-ranking";
-import Link from "next/link";
+import { CursosHero, Numero } from "@/app/components/plataforma/ui";
 
 export const metadata = { title: "Quiz Diário · Rotina Clínica" };
 
@@ -60,58 +60,39 @@ export default async function QuizPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-5">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-sm text-[#3db8d4] hover:underline">
-            ← Voltar
-          </Link>
-        </div>
-        <div className="flex items-center justify-between mt-3 flex-wrap gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white">
-              Desafio Clínico <span className="text-[#3db8d4]">Diário</span>
-            </h1>
-            <p className="text-sm text-[#b8d8ee] mt-0.5">
-              3 perguntas novas todo dia. Teste seu conhecimento!
-            </p>
+      <CursosHero
+        voltar={{ href: "/dashboard", rotulo: "Início" }}
+        eyebrow="Todo dia"
+        titulo="Desafio Clínico"
+        destaque="Diário."
+        texto="3 perguntas novas todo dia. Teste seu conhecimento!"
+      >
+        <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4">
+          <Numero valor={`🔥 ${streak}`} rotulo={`dia${streak !== 1 ? "s" : ""} seguido${streak !== 1 ? "s" : ""}`} />
+          <Numero valor={`${avgScore}%`} rotulo="de acerto" />
+          <Numero valor={totalAttempts} rotulo={`quiz${totalAttempts !== 1 ? "zes" : ""}`} />
+          <div title={`Bloqueio de ofensiva: protege sua sequência se pular 1 dia. Ganhe 1 a cada ${FREEZE_EARN_INTERVAL} dias consecutivos (máx ${MAX_FREEZES}).`}>
+            <Numero valor={`🛡️ ${freezes}`} rotulo={`escudo${freezes !== 1 ? "s" : ""}`} />
           </div>
-        </div>
-
-        {/* Stats */}
-        <div className="flex items-center gap-4 mt-4 flex-wrap">
-          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-full px-3.5 py-1.5">
-            <span className="text-lg leading-none">🔥</span>
-            <span className="text-sm font-bold text-amber-700 dark:text-amber-400">{streak} dia{streak !== 1 ? "s" : ""}</span>
-          </div>
-          <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700/40 rounded-full px-3.5 py-1.5">
-            <span className="text-lg leading-none">🎯</span>
-            <span className="text-sm font-bold text-blue-700 dark:text-blue-400">{avgScore}% acerto</span>
-          </div>
-          <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700/40 rounded-full px-3.5 py-1.5">
-            <span className="text-lg leading-none">📊</span>
-            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{totalAttempts} quiz{totalAttempts !== 1 ? "zes" : ""}</span>
-          </div>
-          <div className="flex items-center gap-2 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700/40 rounded-full px-3.5 py-1.5" title={`Bloqueio de ofensiva: protege sua sequência se pular 1 dia. Ganhe 1 a cada ${FREEZE_EARN_INTERVAL} dias consecutivos (máx ${MAX_FREEZES}).`}>
-            <span className="text-lg leading-none">🛡️</span>
-            <span className="text-sm font-bold text-violet-700 dark:text-violet-400">{freezes} escudo{freezes !== 1 ? "s" : ""}</span>
-          </div>
-          <a href="#ranking" className="flex items-center gap-2 bg-[#e8f4fc] dark:bg-[#3db8d4]/15 border border-[#1a6aad]/25 dark:border-[#3db8d4]/40 rounded-full px-3.5 py-1.5 hover:bg-[#d3e9f7] dark:hover:bg-[#3db8d4]/25 transition-colors">
-            <span className="text-lg leading-none">🏆</span>
-            <span className="text-sm font-bold text-[#3db8d4]">Ranking</span>
+          <a href="#ranking" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2 text-sm font-bold text-[#8fdcec] transition-colors hover:border-[#3db8d4]/60 hover:text-white xl:hidden">
+            🏆 Ranking
           </a>
         </div>
-
-        <p className="text-xs text-[#9ec4de] mt-3">
-          🛡️ <strong>Escudos</strong> protegem sua sequência se pular 1 dia. Ganhe 1 a cada 5 dias consecutivos (máx 3).
+        <p className="mt-4 max-w-2xl text-xs text-[#8fb0c8]">
+          🛡️ <strong className="text-[#cfe3f1]">Escudos</strong> protegem sua sequência se pular 1 dia. Ganhe 1 a cada {FREEZE_EARN_INTERVAL} dias consecutivos (máx {MAX_FREEZES}).
         </p>
-      </header>
+      </CursosHero>
 
-      <main className="flex-1 p-6 sm:p-8">
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+        <div className="max-w-6xl xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-8">
+        <div className="min-w-0">
         <QuizClient
           questions={questions}
           dateStr={todayStr}
           existingResult={todayResult}
         />
+        </div>
+        <div className="xl:sticky xl:top-6">
         <RankingQuiz
           mensal={rankings.mensal}
           geral={rankings.geral}
@@ -119,6 +100,8 @@ export default async function QuizPage() {
           equipe={isAdmin || isTester}
           nomeMes={nomeMesCap}
         />
+        </div>
+        </div>
       </main>
     </div>
   );

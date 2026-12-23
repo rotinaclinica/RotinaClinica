@@ -54,7 +54,7 @@ export default function RankingQuiz({
   return (
     <section
       id="ranking"
-      className="scroll-mt-6 max-w-2xl mx-auto mt-10 bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-4 sm:p-6"
+      className="scroll-mt-6 max-w-2xl mx-auto mt-10 xl:mt-0 xl:max-w-none bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-4 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
         <h2 className="text-base sm:text-lg font-extrabold text-[#0f2d4a] dark:text-white">🏆 Ranking do Desafio</h2>
