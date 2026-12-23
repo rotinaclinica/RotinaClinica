@@ -50,8 +50,8 @@ export default function CalcLista({ calculadoras }: { calculadoras: CalcItem[] }
 
   return (
     <div className="max-w-6xl">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <label className="flex w-full items-center gap-2.5 rounded-full bg-white px-4 py-2.5 ring-1 ring-[#0f2d4a]/10 focus-within:ring-[#3db8d4]/60 dark:bg-[#0b2238] dark:ring-white/10 lg:max-w-sm">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+        <label className="flex w-full items-center gap-2.5 rounded-full bg-white px-4 py-2.5 ring-1 ring-[#0f2d4a]/10 focus-within:ring-[#3db8d4]/60 dark:bg-[#0b2238] dark:ring-white/10 xl:max-w-sm">
           <svg className="shrink-0 text-[#5f86a3]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input
             type="search"
@@ -69,7 +69,7 @@ export default function CalcLista({ calculadoras }: { calculadoras: CalcItem[] }
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         {lista.map((calc) => {
           const card = (
             <div className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[22px] bg-white p-3 pr-4 ring-1 ring-[#0f2d4a]/10 shadow-[0_24px_50px_-40px_rgba(15,45,74,.6)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:ring-[#1a6aad]/40 dark:bg-[#0b2238] dark:ring-white/10 dark:hover:ring-[#3db8d4]/50">
