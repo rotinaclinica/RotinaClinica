@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import CartoesEscolha from "@/app/components/CartoesEscolha";
+import { CursosHero, Seta } from "@/app/components/plataforma/ui";
 import { MODELOS_NOTA, conteudoModelo, itemHtml, type ModeloNota } from "./modelos-nota";
 
 interface Note {
@@ -94,7 +95,15 @@ function tratarEnter(editor: HTMLElement): boolean {
 }
 
 function stripHtml(html: string) {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function IconeMais() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+}
+
+function IconeLapis({ size = 18 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>;
 }
 
 export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
@@ -106,8 +115,14 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
   const [copied, setCopied] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [escolhendo, setEscolhendo] = useState(false);
+  const [busca, setBusca] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
+  const cheio = notes.length >= LIMIT;
+  const termo = busca.trim().toLowerCase();
+  const visiveis = termo
+    ? notes.filter(n => `${n.title} ${stripHtml(n.content)}`.toLowerCase().includes(termo))
+    : notes;
 
   function acquireLock() {
     if (busyRef.current) return false;
@@ -264,72 +279,121 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
 
   return (
     <>
-      <div className="min-h-screen bg-[#f4f8fc] dark:bg-[#0f1b2d]">
-        {/* Header */}
-        <div className="relative rc-dark-glow text-white px-6 py-5 flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-3xl font-extrabold text-white">Anotações</h1>
-            <p className="text-sm text-[#b8d8ee] mt-0.5">
-              {notes.length}/{LIMIT} anotações salvas
-            </p>
-          </div>
-          <button
-            onClick={openNew}
-            disabled={notes.length >= LIMIT || busy}
-            className="shrink-0 flex items-center gap-2 bg-[#3db8d4] hover:bg-[#5cc8e8] disabled:opacity-40 disabled:cursor-not-allowed text-[#0f2d4a] font-bold px-4 py-2.5 rounded-full text-sm transition-colors"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nova anotação
-          </button>
-        </div>
-
-        {/* Grid */}
-        <div className="max-w-5xl mx-auto px-6 py-8">
-          {notes.length === 0 ? (
-            <div className="flex flex-col items-center text-center py-20">
-              <div className="w-16 h-16 bg-[#e8f4fc] dark:bg-[#3db8d4]/15 ring-1 ring-[#1a6aad]/10 dark:ring-[#3db8d4]/25 rounded-2xl flex items-center justify-center mb-4">
-                <svg className="text-[#1a6aad] dark:text-[#3db8d4]" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <div className="flex-1 flex flex-col">
+        <CursosHero
+          voltar={{ href: "/dashboard", rotulo: "Início" }}
+          eyebrow="No plantão"
+          titulo="Suas"
+          destaque="anotações."
+          texto="Tarefas, lembretes e estudo do plantão num só lugar. Copie para o prontuário ou baixe em PDF."
+        >
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <button
+              onClick={openNew}
+              disabled={cheio || busy}
+              className="inline-flex items-center gap-2 rounded-full bg-[#3db8d4] px-5 py-3 text-sm font-extrabold text-[#06131f] shadow-[0_12px_30px_-12px_rgba(61,184,212,.8)] transition-colors hover:bg-[#5cc8e8] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <IconeMais />
+              Nova anotação
+            </button>
+            <div className="min-w-[180px]">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-[-.04em] text-white tabular-nums">{notes.length}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#8fb0c8]">de {LIMIT} salvas</span>
               </div>
-              <p className="font-bold text-[#0f2d4a] dark:text-white mb-1">Nenhuma anotação ainda</p>
-              <p className="text-sm text-[#0f2d4a]/70 dark:text-[#bccbd8]">Clique em &quot;Nova anotação&quot; para guardar o que quiser ter à mão no plantão.</p>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-[#3db8d4] transition-[width] duration-500" style={{ width: `${Math.min(100, (notes.length / LIMIT) * 100)}%` }} />
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {notes.map(note => (
-                <div
-                  key={note.id}
-                  className="group bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-5 hover:shadow-md hover:border-[#3db8d4] dark:hover:border-[#3db8d4]/60 transition-all cursor-pointer relative"
-                  onClick={() => openNote(note)}
-                >
-                  <button
-                    onClick={e => { e.stopPropagation(); setDeleteConfirm(note.id); }}
-                    className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all p-1 rounded"
-                    title="Excluir"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                  </button>
-                  <h3 className="font-bold text-[#0f2d4a] dark:text-white text-base mb-2 pr-6 line-clamp-2">
-                    {note.title || "Sem título"}
-                  </h3>
-                  <p className="text-zinc-700 dark:text-[#cad7e3] text-sm leading-relaxed line-clamp-3 mb-3">
-                    {stripHtml(note.content) || "Sem conteúdo"}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 dark:text-[#bccbd8] font-medium uppercase tracking-wide">
-                    {formatDate(note.updatedAt)}
-                  </p>
+          </div>
+        </CursosHero>
+
+        <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+          <div className="max-w-6xl">
+            {notes.length === 0 ? (
+              <button
+                type="button"
+                onClick={openNew}
+                className="group flex w-full flex-col items-center rounded-[28px] border-2 border-dashed border-[#0f2d4a]/15 dark:border-white/15 px-6 py-16 text-center transition-colors hover:border-[#3db8d4]/70"
+              >
+                <span className="grid h-16 w-16 place-items-center rounded-2xl bg-[#0f2d4a] text-[#8fdcec] transition-transform duration-300 group-hover:scale-105">
+                  <IconeLapis size={28} />
+                </span>
+                <span className="mt-4 font-[family-name:var(--font-jakarta)] text-xl font-extrabold tracking-[-.02em] text-[#0f2d4a] dark:text-white">Sua primeira anotação</span>
+                <span className="mt-1 max-w-md text-sm text-[#0f2d4a]/70 dark:text-[#9ec0d8]">Comece por um modelo pronto (tarefas do plantão ou estudo) ou por uma página em branco.</span>
+              </button>
+            ) : (
+              <>
+                {notes.length > 6 && (
+                  <label className="mb-5 flex max-w-md items-center gap-2.5 rounded-full bg-white dark:bg-[#0b2238] px-4 py-2.5 ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 focus-within:ring-[#3db8d4]/60">
+                    <svg className="shrink-0 text-[#5f86a3]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input
+                      type="search"
+                      value={busca}
+                      onChange={e => setBusca(e.target.value)}
+                      placeholder="Buscar nas anotações"
+                      className="w-full bg-transparent text-sm text-[#0f2d4a] dark:text-white outline-none placeholder:text-[#5f86a3]"
+                    />
+                  </label>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                  {!busca && (
+                    <button
+                      type="button"
+                      onClick={openNew}
+                      disabled={cheio || busy}
+                      className="group hidden sm:flex min-h-[176px] flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed border-[#0f2d4a]/15 dark:border-white/15 text-[#1a6aad] dark:text-[#8fdcec] transition-colors hover:border-[#3db8d4]/70 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-[#3db8d4]/15 transition-transform duration-300 group-hover:scale-110"><IconeMais /></span>
+                      <span className="text-sm font-bold">{cheio ? `Limite de ${LIMIT} atingido` : "Nova anotação"}</span>
+                    </button>
+                  )}
+                  {visiveis.map(note => (
+                    <article
+                      key={note.id}
+                      className="group relative flex min-h-[176px] cursor-pointer flex-col overflow-hidden rounded-[22px] bg-white dark:bg-[#0b2238] p-5 ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 shadow-[0_24px_50px_-38px_rgba(15,45,74,.6)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:ring-[#1a6aad]/40 dark:hover:ring-[#3db8d4]/50"
+                      onClick={() => openNote(note)}
+                    >
+                      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1a6aad] to-[#3db8d4] opacity-0 transition-opacity group-hover:opacity-100" />
+                      <div className="flex items-start gap-3">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0f2d4a] text-[#8fdcec]"><IconeLapis size={17} /></span>
+                        <h3 className="min-w-0 flex-1 pr-7 font-[family-name:var(--font-jakarta)] text-base font-extrabold leading-snug tracking-[-.01em] text-[#0f2d4a] dark:text-white line-clamp-2">
+                          {note.title || "Sem título"}
+                        </h3>
+                      </div>
+                      <p className="mt-3 text-[13.5px] leading-relaxed text-[#0f2d4a]/75 dark:text-[#9ec0d8] line-clamp-3">
+                        {stripHtml(note.content) || "Sem conteúdo"}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between pt-4">
+                        <span className="text-[11px] font-semibold uppercase tracking-[.1em] text-[#5f86a3]">{formatDate(note.updatedAt)}</span>
+                        <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0f2d4a]/[.06] dark:bg-white/[.06] text-[#1a6aad] dark:text-[#8fdcec] transition-transform group-hover:translate-x-0.5"><Seta /></span>
+                      </div>
+                      <button
+                        onClick={e => { e.stopPropagation(); setDeleteConfirm(note.id); }}
+                        className="absolute right-3 top-3 rounded-full p-2 text-[#5f86a3] transition-all hover:bg-red-500/10 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                        title="Excluir"
+                        aria-label={`Excluir ${note.title || "anotação"}`}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                      </button>
+                    </article>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+                {busca && visiveis.length === 0 && (
+                  <p className="py-10 text-center text-sm text-[#0f2d4a]/70 dark:text-[#9ec0d8]">Nenhuma anotação com &quot;{busca}&quot;.</p>
+                )}
+              </>
+            )}
+          </div>
+        </main>
       </div>
 
       {/* Editor Modal */}
       {open !== null && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-[#0f1b2d]">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#f4f8fc] dark:bg-[#06131f]">
           {/* Modal header */}
-          <div className="flex items-center gap-3 px-5 py-3 border-b border-[#d9e3ec] dark:border-white/12 bg-white dark:bg-[#172741]">
-            <button onClick={closeEditor} className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/8">
+          <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 bg-[#06131f] text-white border-b border-white/10">
+            <button onClick={closeEditor} aria-label="Voltar para as anotações" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.04] text-[#8fdcec] transition-colors hover:border-[#3db8d4]/60 hover:text-white">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             </button>
             <input
@@ -337,32 +401,32 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="Título da anotação"
-              className="flex-1 text-lg font-bold text-[#0f2d4a] dark:text-[#e8edf5] bg-transparent border-none outline-none placeholder-zinc-300 dark:placeholder-zinc-600"
+              className="min-w-0 flex-1 font-[family-name:var(--font-jakarta)] text-base sm:text-lg font-extrabold tracking-[-.02em] text-white bg-transparent border-none outline-none placeholder:text-white/35"
             />
             <div className="flex items-center gap-2">
               <button
                 onClick={copyText}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-[#bccbd8] hover:text-[#0f2d4a] dark:hover:text-white border border-[#d9e3ec] dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 px-3 py-1.5 rounded-lg transition-all disabled:opacity-40"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#cfe3f1] hover:text-white border border-white/15 hover:border-[#3db8d4]/60 bg-white/[.04] px-2.5 sm:px-3.5 py-2 rounded-full transition-colors disabled:opacity-40"
               >
                 {copied ? (
-                  <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copiado</>
+                  <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span className="hidden sm:inline">Copiado</span></>
                 ) : (
-                  <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</>
+                  <><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span className="hidden sm:inline">Copiar</span></>
                 )}
               </button>
               <button
                 onClick={downloadPdf}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-[#bccbd8] hover:text-[#0f2d4a] dark:hover:text-white border border-[#d9e3ec] dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 px-3 py-1.5 rounded-lg transition-all disabled:opacity-40"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#cfe3f1] hover:text-white border border-white/15 hover:border-[#3db8d4]/60 bg-white/[.04] px-2.5 sm:px-3.5 py-2 rounded-full transition-colors disabled:opacity-40"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                {busy ? "Gerando…" : "Baixar PDF"}
+                <span className="hidden sm:inline">{busy ? "Gerando…" : "Baixar PDF"}</span>
               </button>
               <button
                 onClick={save}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs font-semibold bg-[#1a6aad] hover:bg-[#155d96] disabled:opacity-60 text-white px-4 py-1.5 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 text-xs font-extrabold bg-[#3db8d4] hover:bg-[#5cc8e8] disabled:opacity-60 text-[#06131f] px-4 py-2 rounded-full transition-colors"
               >
                 {busy ? "Salvando…" : "Salvar"}
               </button>
@@ -370,7 +434,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
           </div>
 
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-0.5 px-4 py-2 border-b border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#172741] text-xs">
+          <div className="flex flex-wrap items-center gap-0.5 px-3 sm:px-5 py-2 border-b border-[#0f2d4a]/10 dark:border-white/10 bg-white dark:bg-[#0b2238] text-xs">
             {tbBtn("N", "bold", undefined, "Negrito")}
             <button type="button" onMouseDown={e => { e.preventDefault(); exec("italic"); }} title="Itálico" className="px-2 py-1 rounded hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 italic text-sm font-medium transition-colors">I</button>
             <button type="button" onMouseDown={e => { e.preventDefault(); exec("underline"); }} title="Sublinhado" className="px-2 py-1 rounded hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 underline text-sm font-medium transition-colors">S</button>
@@ -417,13 +481,13 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
           </div>
 
           {/* Editor area */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-10 bg-[#f4f8fc] dark:bg-[#0f1b2d]">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-10 bg-[#f4f8fc] dark:bg-[#06131f]">
             <div id="print-area">
               <div
                 ref={editorRef}
                 contentEditable
                 suppressContentEditableWarning
-                className="rc-nota max-w-3xl mx-auto min-h-[400px] rounded-2xl border border-[#d9e3ec] dark:border-white/12 bg-white dark:bg-[#1a2b47] p-5 sm:p-10 shadow-sm text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
+                className="rc-nota max-w-3xl mx-auto min-h-[400px] rounded-[22px] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 bg-white dark:bg-[#0b2238] p-5 sm:p-10 shadow-[0_24px_50px_-38px_rgba(15,45,74,.6)] text-zinc-800 dark:text-zinc-100 text-base leading-relaxed outline-none"
                 style={{ fontFamily: "inherit" }}
                 onClick={e => {
                   const cx = (e.target as HTMLElement).closest?.(".nota-cx");
@@ -485,13 +549,13 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
 
       {/* Delete confirm */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white dark:bg-[#172741] border border-[#d9e3ec] dark:border-white/12 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#06121f]/70 backdrop-blur-sm px-4">
+          <div className="bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 rounded-[22px] p-6 max-w-sm w-full shadow-2xl">
             <h3 className="font-bold text-[#0f2d4a] dark:text-[#e8edf5] text-base mb-2">Excluir anotação?</h3>
             <p className="text-zinc-500 dark:text-[#bccbd8] text-sm mb-5">Esta ação não pode ser desfeita.</p>
             <div className="flex gap-3">
-              <button onClick={() => setDeleteConfirm(null)} className="flex-1 border border-[#d9e3ec] dark:border-white/15 text-zinc-600 dark:text-[#bccbd8] font-semibold py-2 rounded-xl text-sm hover:bg-[#f5f8fb] dark:hover:bg-white/5 transition-colors">Cancelar</button>
-              <button onClick={() => deleteNote(deleteConfirm)} disabled={busy} className="flex-1 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-semibold py-2 rounded-xl text-sm transition-colors">Excluir</button>
+              <button onClick={() => setDeleteConfirm(null)} className="flex-1 border border-[#d9e3ec] dark:border-white/15 text-zinc-600 dark:text-[#bccbd8] font-semibold py-2.5 rounded-full text-sm hover:bg-[#f5f8fb] dark:hover:bg-white/5 transition-colors">Cancelar</button>
+              <button onClick={() => deleteNote(deleteConfirm)} disabled={busy} className="flex-1 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-bold py-2.5 rounded-full text-sm transition-colors">Excluir</button>
             </div>
           </div>
         </div>

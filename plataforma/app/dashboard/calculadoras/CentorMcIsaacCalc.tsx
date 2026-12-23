@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularCentorMcIsaac, type CentorMcIsaacInput, type CentorResult } from "@/lib/calculadoras/centor-mcisaac";
 
 const CRITERIOS_CENTOR = [
@@ -134,6 +135,7 @@ export default function CentorMcIsaacCalc() {
           Calcular Centor/McIsaac
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -153,6 +155,7 @@ export default function CentorMcIsaacCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

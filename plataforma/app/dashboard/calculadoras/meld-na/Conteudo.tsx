@@ -1,9 +1,9 @@
 import MeldNaCalc from "../MeldNaCalc";
+import CalcLayout from "../CalcLayout";
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <MeldNaCalc />
+        <CalcLayout calc={<MeldNaCalc />}>
           <div className="px-1">
             <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
               <span className="font-semibold">Referências:</span> Kim WR, et al. Hyponatremia and mortality among patients on the liver-transplant waiting list.{" "}
@@ -11,6 +11,6 @@ export default function Conteudo() {
               <em>Gastroenterology.</em> 2006;130(6):1652–1660.
             </p>
           </div>
-        </div>
+        </CalcLayout>
   );
 }

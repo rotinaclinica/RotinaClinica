@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularIndiceChoque, type IndiceChoqueResult } from "@/lib/calculadoras/indice-choque";
 
 const COR: Record<IndiceChoqueResult["cor"], { badge: string; bar: string }> = {
@@ -77,6 +78,7 @@ export default function IndiceChoqueCalc() {
           Calcular Índice de Choque
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -100,6 +102,7 @@ export default function IndiceChoqueCalc() {
             </div>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularPadua, type PaduaInput, type PaduaResult } from "@/lib/calculadoras/padua";
 
 const COR: Record<PaduaResult["cor"], { badge: string; bar: string }> = {
@@ -110,6 +111,7 @@ export default function PaduaCalc() {
           Calcular Score de Pádua
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -125,6 +127,7 @@ export default function PaduaCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

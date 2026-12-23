@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularImc, IMC_TABELA, type ImcResult } from "@/lib/calculadoras/imc";
 
 const COR: Record<ImcResult["cor"], { badge: string; bar: string }> = {
@@ -116,6 +117,7 @@ export default function ImcCalc() {
           Calcular IMC
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -130,6 +132,7 @@ export default function ImcCalc() {
             <span className={`inline-block px-2.5 py-1 rounded-md text-xs font-bold ${cor.badge}`}>{resultado.label}</span>
           </div>
         )}
+        </NoPainel>
 
         {/* Tabela de referência */}
         <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 overflow-hidden">

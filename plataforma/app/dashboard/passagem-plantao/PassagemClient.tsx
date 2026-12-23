@@ -476,7 +476,7 @@ export default function PassagemClient() {
       </div>
 
       {/* Modelo */}
-      <section className="rounded-2xl bg-white dark:bg-[#172741] border border-[#dbe8f1] dark:border-white/10 p-4">
+      <section className="rounded-[22px] bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 p-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
           <div>
             <p className="text-sm font-bold text-[#0f2d4a] dark:text-white">Modelo {MODELO_INFO[modelo].nome}</p>
@@ -491,7 +491,7 @@ export default function PassagemClient() {
 
       {/* Pacientes */}
       {pacientes.map((p, i) => (
-        <section key={p.id} className="rounded-2xl bg-white dark:bg-[#172741] border border-[#dbe8f1] dark:border-white/10 shadow-sm overflow-hidden">
+        <section key={p.id} className="rounded-[22px] bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#f6fafc] dark:bg-white/5 border-b border-[#dbe8f1] dark:border-white/10">
             <div className="min-w-0 flex items-center gap-2">
               <p className="text-sm font-bold text-[#0f2d4a] dark:text-white break-words">
@@ -605,7 +605,7 @@ export default function PassagemClient() {
       </button>
 
       {/* Rascunho / limpar */}
-      <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl bg-white dark:bg-[#172741] border border-[#dbe8f1] dark:border-white/10 p-4">
+      <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-[22px] bg-white dark:bg-[#0b2238] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 p-4">
         <label className="flex items-start gap-2.5 text-sm text-zinc-700 dark:text-[#c3dbeb] cursor-pointer">
           <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[#1a6aad]" checked={salvar} onChange={(e) => setSalvar(e.target.checked)} />
           <span>
@@ -630,7 +630,7 @@ export default function PassagemClient() {
       {modelo !== "livre" && <Referencias modelo={modelo} />}
 
       {/* Barra de ações fixa */}
-      <div className="fixed left-0 right-0 bottom-[64px] lg:bottom-0 lg:left-64 z-40 border-t border-[#dbe8f1] dark:border-white/10 bg-white/95 dark:bg-[#13233c]/95 backdrop-blur px-4 py-3">
+      <div className="fixed left-0 right-0 bottom-[64px] lg:bottom-0 lg:left-64 z-40 border-t border-[#dbe8f1] dark:border-white/10 bg-white/95 dark:bg-[#06131f]/95 backdrop-blur px-4 py-3">
         <div className="max-w-3xl lg:px-4 flex items-center gap-2">
           <span className="hidden sm:block text-xs text-zinc-500 dark:text-[#9ec4de] mr-auto">
             {preenchidos} paciente{preenchidos === 1 ? "" : "s"} preenchido{preenchidos === 1 ? "" : "s"}

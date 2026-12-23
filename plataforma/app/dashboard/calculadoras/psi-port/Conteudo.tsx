@@ -1,10 +1,10 @@
 import PsiPortCalc from "../PsiPortCalc";
+import CalcLayout from "../CalcLayout";
 import CalcDisclaimer from "../CalcDisclaimer";
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <PsiPortCalc />
+        <CalcLayout calc={<PsiPortCalc />}>
           <div className="px-1">
             <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
               <span className="font-semibold">Referência:</span> Fine MJ, et al. A prediction rule to identify low-risk patients with community-acquired pneumonia.{" "}
@@ -12,6 +12,6 @@ export default function Conteudo() {
             </p>
           </div>
           <CalcDisclaimer />
-        </div>
+        </CalcLayout>
   );
 }

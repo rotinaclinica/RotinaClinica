@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularQtc, type Sexo } from "@/lib/calculadoras/qtc";
 
 const COR_MAP = {
@@ -128,6 +129,7 @@ export default function QtcCalc() {
           Calcular QTc
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -150,6 +152,7 @@ export default function QtcCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
 
         {/* Tabela de referência */}
         <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 overflow-hidden">

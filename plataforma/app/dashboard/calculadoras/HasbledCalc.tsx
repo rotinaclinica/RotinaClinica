@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularHasbled, type HasbledInput, type HasbledResult } from "@/lib/calculadoras/hasbled";
 
 const CRITERIOS: { campo: keyof HasbledInput; sigla: string; label: string }[] = [
@@ -87,6 +88,7 @@ export default function HasbledCalc() {
           Calcular HAS-BLED
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -106,6 +108,7 @@ export default function HasbledCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

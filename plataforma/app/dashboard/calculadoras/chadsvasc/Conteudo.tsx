@@ -1,4 +1,5 @@
 import ChadsvascCalc from "../ChadsvascCalc";
+import CalcLayout from "../CalcLayout";
 
 const INTERPRETACAO = [
   { pontos: "0",  risco: "Muito baixo", conduta: "Anticoagulação não recomendada",          cor: "text-emerald-600 dark:text-emerald-400" },
@@ -12,9 +13,7 @@ const INTERPRETACAO = [
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <ChadsvascCalc />
-
+        <CalcLayout calc={<ChadsvascCalc />}>
           {/* Tabela de interpretação */}
           <div className="bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 overflow-hidden">
             <div className="px-5 py-3 border-b border-[#e6edf3] dark:border-white/12">
@@ -37,7 +36,6 @@ export default function Conteudo() {
               <em>Chest.</em> 2010;137(2):263–272.
             </p>
           </div>
-
-        </div>
+        </CalcLayout>
   );
 }

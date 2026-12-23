@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularNews2, type News2Input, type Consciencia } from "@/lib/calculadoras/news2";
 
 const COR_MAP = {
@@ -118,6 +119,7 @@ export default function News2Calc() {
           Calcular NEWS2
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="space-y-3">
             {/* Score */}
@@ -167,6 +169,7 @@ export default function News2Calc() {
             </div>
           </div>
         )}
+        </NoPainel>
 
         {/* Tabela de referência */}
         <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 overflow-hidden">

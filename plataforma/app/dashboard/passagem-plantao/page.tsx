@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CursosHero } from "@/app/components/plataforma/ui";
 import { requireSubscription } from "@/lib/require-subscription";
 import PassagemClient from "./PassagemClient";
 
@@ -10,22 +10,15 @@ export default async function PassagemPlantaoPage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-4 sm:px-8 py-6">
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          Início
-        </Link>
-        <h1 className="text-xl sm:text-3xl font-extrabold text-white">
-          Passagem de <span className="text-[#3db8d4]">plantão</span>
-        </h1>
-        <p className="text-[#b8d8ee] text-sm mt-0.5">
-          Organize os pacientes, gere o PDF e envie pelo WhatsApp.
-        </p>
-      </header>
+      <CursosHero
+        voltar={{ href: "/dashboard", rotulo: "Início" }}
+        eyebrow="No plantão"
+        titulo="Passagem de"
+        destaque="plantão."
+        texto="Organize os pacientes, gere o PDF e envie pelo WhatsApp."
+      />
 
-      <main className="flex-1 px-4 py-5 sm:p-8 w-full max-w-5xl">
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8 w-full max-w-6xl">
         <PassagemClient />
       </main>
     </div>

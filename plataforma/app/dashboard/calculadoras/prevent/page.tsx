@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { CursosHero } from "@/app/components/plataforma/ui";
+import CalcLayout from "../CalcLayout";
 import PreventCalc from "../PreventCalc";
 
 export const metadata = { title: "PREVENT · Rotina Clínica" };
@@ -49,20 +50,15 @@ const METAS_LDL = [
 export default function PreventPage() {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
-        <Link href="/dashboard/calculadoras" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          Calculadoras
-        </Link>
-        <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white mb-1">PREVENT — AHA 2023</h1>
-        <p className="text-[#b8d8ee] text-sm">Risco cardiovascular total em 10 anos — pacientes 30–79 anos sem DCV conhecida</p>
-      </header>
+      <CursosHero
+        voltar={{ href: "/dashboard/calculadoras", rotulo: "Calculadoras" }}
+        eyebrow="Calculadoras e escores"
+        titulo={"PREVENT — AHA 2023"}
+        texto={"Risco cardiovascular total em 10 anos — pacientes 30–79 anos sem DCV conhecida"}
+      />
 
-      <main className="flex-1 p-6 sm:p-8">
-        <div className="max-w-lg space-y-5">
-
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+        <CalcLayout calc={<PreventCalc />}>
           {/* Metas de LDL */}
           <div className="bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 overflow-hidden">
             <div className="px-5 py-3 border-b border-[#e6edf3] dark:border-white/12 flex items-center gap-2">
@@ -84,16 +80,13 @@ export default function PreventPage() {
             </div>
           </div>
 
-          {/* Calculadora PREVENT */}
-          <PreventCalc />
-
           <div className="px-1">
             <p className="text-[11px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
               <span className="font-semibold">Referência:</span> Khan SS, et al. Novel Prediction Equations for Absolute Risk Assessment of Total Cardiovascular Disease Incorporating Cardiovascular-Kidney-Metabolic Health.{" "}
               <em>Circulation.</em> 2023;148(24):1982–2004.
             </p>
           </div>
-        </div>
+        </CalcLayout>
       </main>
     </div>
   );

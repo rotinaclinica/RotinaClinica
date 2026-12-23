@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularBraden } from "@/lib/calculadoras/braden";
 
 const CRITERIOS: { titulo: string; subtitulo?: string; opcoes: { pts: number; label: string }[] }[] = [
@@ -135,6 +136,7 @@ export default function BradenCalc() {
           </p>
         )}
 
+        <NoPainel>
         {resultado && cor && (
           <div className={`rounded-xl border p-4 space-y-3 ${cor.box}`}>
             <p className="text-[11px] font-bold text-[#0f2d4a] dark:text-[#a3b8c9] uppercase tracking-widest">
@@ -156,6 +158,7 @@ export default function BradenCalc() {
             <p className="text-[11px] text-[#0f2d4a] dark:text-[#bccbd8] leading-relaxed">{resultado.descricao}</p>
           </div>
         )}
+        </NoPainel>
 
         {/* Tabela de referência */}
         <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 overflow-hidden">

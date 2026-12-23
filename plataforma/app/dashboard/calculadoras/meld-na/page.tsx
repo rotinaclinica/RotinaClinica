@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CursosHero } from "@/app/components/plataforma/ui";
 import Conteudo from "./Conteudo";
 
 export const metadata = { title: "MELD-Na · Rotina Clínica" };
@@ -6,18 +6,14 @@ export const metadata = { title: "MELD-Na · Rotina Clínica" };
 export default function MeldNaPage() {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
-        <Link href="/dashboard/calculadoras" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          Calculadoras
-        </Link>
-        <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white mb-1">MELD-Na</h1>
-        <p className="text-[#b8d8ee] text-sm">Priorização em transplante hepático</p>
-      </header>
+      <CursosHero
+        voltar={{ href: "/dashboard/calculadoras", rotulo: "Calculadoras" }}
+        eyebrow="Calculadoras e escores"
+        titulo={"MELD-Na"}
+        texto={"Priorização em transplante hepático"}
+      />
 
-      <main className="flex-1 p-6 sm:p-8">
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
         <Conteudo />
       </main>
     </div>

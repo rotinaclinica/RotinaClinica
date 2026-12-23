@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularQuatroTs } from "@/lib/calculadoras/4ts";
 
 const CRITERIOS = [
@@ -130,6 +131,7 @@ export default function QuatroTsCalc() {
           </p>
         )}
 
+        <NoPainel>
         {resultado && cor && conduta && (
           <div className="space-y-3">
             {/* Score */}
@@ -180,6 +182,7 @@ export default function QuatroTsCalc() {
             </div>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularCkdEpi, type CkdEpiResult, type Sexo } from "@/lib/calculadoras/ckd-epi";
 
 const COR_CLASSES: Record<CkdEpiResult["cor"], { badge: string; bar: string }> = {
@@ -118,6 +119,7 @@ export default function CkdEpiCalc() {
         </button>
 
         {/* Resultado */}
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             {/* Valor */}
@@ -143,6 +145,7 @@ export default function CkdEpiCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

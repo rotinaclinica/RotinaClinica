@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularAguaLivre, getTbwFracao, type Sexo, type FaixaEtaria } from "@/lib/calculadoras/agua-livre";
 
 const SEXOS: { value: Sexo; label: string }[] = [
@@ -139,6 +140,7 @@ export default function AguaLivreCalc() {
           Calcular
         </button>
 
+        <NoPainel>
         {resultado && (
           <div className="space-y-3">
             {/* Resultado principal */}
@@ -175,6 +177,7 @@ export default function AguaLivreCalc() {
 
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ export function CursosHero({
   eyebrow,
   titulo,
   destaque,
+  junto,
   texto,
   children,
 }: {
@@ -15,6 +16,8 @@ export function CursosHero({
   eyebrow: string;
   titulo: string;
   destaque?: string;
+  /** Cola o destaque no título, sem espaço (ex.: CID-10). */
+  junto?: boolean;
   texto: string;
   children?: ReactNode;
 }) {
@@ -33,7 +36,7 @@ export function CursosHero({
         <p className="mt-6 text-[11px] font-bold uppercase tracking-[.2em] text-[#3db8d4]">{eyebrow}</p>
         <h1 className="mt-2 font-[family-name:var(--font-jakarta)] text-[2.1rem] sm:text-5xl lg:text-[3.6rem] font-extrabold leading-[.98] tracking-[-.045em]">
           {titulo}
-          {destaque && <> <span className="text-[#3db8d4]">{destaque}</span></>}
+          {destaque && <>{junto ? "" : " "}<span className="text-[#3db8d4]">{destaque}</span></>}
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] sm:text-base leading-relaxed text-[#9ec0d8]">{texto}</p>
         {children}

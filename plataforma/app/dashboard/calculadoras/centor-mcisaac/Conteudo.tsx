@@ -1,11 +1,10 @@
 import CentorMcIsaacCalc from "../CentorMcIsaacCalc";
+import CalcLayout from "../CalcLayout";
 import CalcDisclaimer from "../CalcDisclaimer";
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <CentorMcIsaacCalc />
-
+        <CalcLayout calc={<CentorMcIsaacCalc />}>
           {/* Racional */}
           <div className="bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 p-5">
             <p className="text-sm text-zinc-700 dark:text-[#c8dce8] leading-relaxed">
@@ -23,6 +22,6 @@ export default function Conteudo() {
           </div>
 
           <CalcDisclaimer />
-        </div>
+        </CalcLayout>
   );
 }

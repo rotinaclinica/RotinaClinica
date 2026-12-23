@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularCurb65, type Curb65Input, type ScoreResult } from "@/lib/calculadoras/curb65";
 
 const CRITERIOS: { campo: keyof Curb65Input; letra: string; label: string; sublabel: string }[] = [
@@ -85,6 +86,7 @@ export default function Curb65Calc() {
           Calcular CURB-65
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -102,6 +104,7 @@ export default function Curb65Calc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
-import Link from "next/link";
-import PreventInfoModal from "./PreventInfoModal";
+import { CursosHero, Numero } from "@/app/components/plataforma/ui";
+import CalcLista from "./CalcLista";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Calculadoras · Rotina Clínica" };
@@ -325,55 +325,24 @@ const CALCULADORAS = [
 export default function CalculadorasPage() {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="relative rc-dark-glow text-white px-6 sm:px-8 py-6">
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3db8d4] hover:text-white mb-4 transition-colors">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          Início
-        </Link>
-        <h1 className="text-xl sm:text-2xl sm:text-3xl font-extrabold text-white mb-1">Calculadoras <span className="text-[#3db8d4]">Clínicas</span></h1>
-        <p className="text-[#b8d8ee] text-sm">Os escores e calculadoras mais utilizados na prática clínica.</p>
-        <p className="text-xs text-[#9ec4de] mt-1 font-medium">{CALCULADORAS.length} calculadoras</p>
-      </header>
-
-      <main className="flex-1 p-6 sm:p-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-4xl">
-          {CALCULADORAS.map((calc) => {
-            const cardContent = (
-              <div className="group flex items-stretch h-[88px] bg-white dark:bg-[#172741] rounded-[1.25rem] ring-1 ring-[#0f2d4a]/10 dark:ring-white/10 hover:ring-[#3db8d4] hover:shadow-[0_20px_40px_-25px_rgba(15,45,74,0.5)] hover:-translate-y-0.5 transition-all overflow-hidden w-full">
-                {/* Thumbnail */}
-                <div className={`w-[88px] shrink-0 flex items-center justify-center overflow-hidden rounded-l-[1.25rem] ${calc.iconBg}`}>
-                  {calc.icon}
-                </div>
-                {/* Texto */}
-                <div className="flex-1 min-w-0 flex items-center gap-2 px-4 py-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <p className="font-bold text-sm text-[#0f2d4a] dark:text-[#e8edf5] line-clamp-1">{calc.nome}</p>
-                      {"beta" in calc && calc.beta && (
-                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 uppercase tracking-wide">Beta</span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#0f2d4a] dark:text-[#a3b8c9] line-clamp-2 leading-snug">{calc.descricao}</p>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-300 dark:text-[#3a5a70] group-hover:text-[#3db8d4] transition-colors shrink-0">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </div>
-              </div>
-            );
-
-            if (calc.slug === "prevent") {
-              return <PreventInfoModal key={calc.slug}>{cardContent}</PreventInfoModal>;
-            }
-            return (
-              <Link key={calc.slug} href={`/dashboard/calculadoras/${calc.slug}`}>
-                {cardContent}
-              </Link>
-            );
-          })}
+      <CursosHero
+        voltar={{ href: "/dashboard", rotulo: "Início" }}
+        eyebrow="No plantão"
+        titulo="Calculadoras e"
+        destaque="escores."
+        texto="Os escores e calculadoras mais utilizados na prática clínica, prontos para a beira do leito."
+      >
+        <div className="mt-6">
+          <Numero valor={CALCULADORAS.length} rotulo="calculadoras" />
         </div>
+      </CursosHero>
+
+      <main className="flex-1 px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+        <CalcLista
+          calculadoras={CALCULADORAS.map(({ slug, nome, descricao, especialidade, icon, ...resto }) => ({
+            slug, nome, descricao, especialidade, icon, beta: "beta" in resto && Boolean(resto.beta),
+          }))}
+        />
       </main>
     </div>
   );

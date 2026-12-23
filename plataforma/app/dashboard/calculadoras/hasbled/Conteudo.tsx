@@ -1,4 +1,5 @@
 import HasbledCalc from "../HasbledCalc";
+import CalcLayout from "../CalcLayout";
 
 const INTERPRETACAO = [
   { pontos: "0", grupo: "Baixo",     risco: "0,9%",  conduta: "Anticoagulação deve ser considerada",    cor: "text-emerald-600 dark:text-emerald-400" },
@@ -12,9 +13,7 @@ const INTERPRETACAO = [
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <HasbledCalc />
-
+        <CalcLayout calc={<HasbledCalc />}>
           {/* Alerta importante */}
           <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-2xl px-4 py-3.5">
             <svg className="shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -49,6 +48,6 @@ export default function Conteudo() {
               <em>Chest.</em> 2010;138(5):1093–1100.
             </p>
           </div>
-        </div>
+        </CalcLayout>
   );
 }

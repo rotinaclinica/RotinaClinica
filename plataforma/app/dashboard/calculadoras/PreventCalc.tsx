@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularPrevent, type PreventInput, type PreventResult } from "@/lib/calculadoras/prevent";
 
 const INITIAL: PreventInput = {
@@ -120,6 +121,7 @@ export default function PreventCalc() {
         </button>
 
         {/* Resultado */}
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <p className="text-xs font-bold text-[#0f2d4a] dark:text-[#bccbd8] uppercase tracking-wide">Risco cardiovascular total em 10 anos</p>
@@ -133,6 +135,7 @@ export default function PreventCalc() {
             <span className={`inline-block px-2.5 py-1 rounded-md text-xs font-bold ${cor.badge}`}>{cor.label}</span>
           </div>
         )}
+        </NoPainel>
 
         <p className="text-[10px] text-[#0f2d4a] dark:text-[#3a5a70] leading-relaxed">
           Modelo de regressão logística baseado em: Khan SS, et al. <em>Circulation.</em> 2023;148:1982–2004.

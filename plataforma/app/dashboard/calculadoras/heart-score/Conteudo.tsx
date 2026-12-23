@@ -1,10 +1,9 @@
 import HeartScoreCalc from "../HeartScoreCalc";
+import CalcLayout from "../CalcLayout";
 
 export default function Conteudo() {
   return (
-        <div className="max-w-lg space-y-4">
-          <HeartScoreCalc />
-
+        <CalcLayout calc={<HeartScoreCalc />}>
           {/* Gráfico MACE */}
           <div className="bg-white dark:bg-[#172741] rounded-2xl border border-[#d9e3ec] dark:border-white/12 p-5">
             <p className="text-sm font-bold text-[#0f2d4a] dark:text-[#e8edf5] text-center mb-4">
@@ -44,6 +43,6 @@ export default function Conteudo() {
               <em>Int J Cardiol.</em> 2010;168(3):2153–2158.
             </p>
           </div>
-        </div>
+        </CalcLayout>
   );
 }

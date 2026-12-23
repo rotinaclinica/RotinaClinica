@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularMeldNa, type MeldNaInput, type MeldNaResult } from "@/lib/calculadoras/meld-na";
 
 const COR: Record<MeldNaResult["cor"], { badge: string; bar: string }> = {
@@ -91,6 +92,7 @@ export default function MeldNaCalc() {
           Calcular MELD-Na
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-4">
@@ -109,6 +111,7 @@ export default function MeldNaCalc() {
             <span className={`inline-block px-2.5 py-1 rounded-md text-xs font-bold ${cor.badge}`}>{resultado.label}</span>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

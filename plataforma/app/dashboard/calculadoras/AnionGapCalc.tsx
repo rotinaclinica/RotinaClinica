@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularAnionGap } from "@/lib/calculadoras/anion-gap";
 
 const COR_MAP = {
@@ -101,6 +102,7 @@ export default function AnionGapCalc() {
           )}
         </div>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-4">
@@ -129,6 +131,7 @@ export default function AnionGapCalc() {
             </div>
           </div>
         )}
+        </NoPainel>
 
         {/* Referência */}
         <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 overflow-hidden">

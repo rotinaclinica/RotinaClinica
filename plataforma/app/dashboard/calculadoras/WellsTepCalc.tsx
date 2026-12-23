@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularWellsTep, type WellsTepInput, type WellsTepResult } from "@/lib/calculadoras/wells-tep";
 
 const COR: Record<WellsTepResult["cor"], { badge: string; bar: string }> = {
@@ -90,6 +91,7 @@ export default function WellsTepCalc() {
           Calcular Wells TEP
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -107,6 +109,7 @@ export default function WellsTepCalc() {
             </p>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { NoPainel } from "./CalcLayout";import { useState } from "react";
 import { calcularWellsTvp, type WellsTvpInput, type WellsTvpResult } from "@/lib/calculadoras/wells-tvp";
 
 const COR: Record<WellsTvpResult["cor"], { badge: string; bar: string }> = {
@@ -98,6 +99,7 @@ export default function WellsTvpCalc() {
           Calcular Wells TVP
         </button>
 
+        <NoPainel>
         {resultado && cor && (
           <div className="rounded-xl border border-[#e6edf3] dark:border-white/12 bg-[#f5f8fb] dark:bg-[#132842] p-4 space-y-3">
             <div className="flex items-end gap-2">
@@ -118,6 +120,7 @@ export default function WellsTvpCalc() {
             </div>
           </div>
         )}
+        </NoPainel>
       </div>
     </div>
   );
