@@ -151,6 +151,11 @@ export default function CheckoutButton({
 
   const needsPhone = false;
 
+  // Pagamento único no cartão (anual): o Asaas exige o celular do titular. Quem não
+  // tem celular no cadastro informa aqui; o servidor salva no perfil.
+  const [askPhone, setAskPhone] = useState(!userPhone && !isMensal && !trial);
+  const [cardPhone, setCardPhone] = useState("");
+
   function closeCpfModal() {
     setShowCpfModal(false);
     setCpf("");
@@ -214,6 +219,10 @@ export default function CheckoutButton({
       }
 
       if (method === "card") {
+        const cardPhoneDigits = cardPhone.replace(/\D/g, "");
+        if (askPhone && cardPhoneDigits.length < 10) {
+          throw new Error("Informe o celular com DDD do titular do cartão.");
+        }
         const [expMonth, expYear] = cardExpiry.split("/");
         const res = await fetch("/api/checkout/asaas", {
           method: "POST",
@@ -225,6 +234,7 @@ export default function CheckoutButton({
             couponCode,
             installments,
             ...(trial ? { trial: true } : {}),
+            ...(askPhone ? { phone: cardPhoneDigits } : {}),
             card: {
               holderName: cardName.trim(),
               number: cardNumber.replace(/\s/g, ""),
@@ -238,6 +248,7 @@ export default function CheckoutButton({
         if (!res.ok) {
           if (data?.code === "CPF_REQUIRED") { setPendingMethod(method); setShowCpfModal(true); return; }
           if (data?.code === "PAYMENT_IN_ANALYSIS" && data.orderId) { router.push(`/pedido/${data.orderId}`); return; }
+          if (data?.code === "PHONE_REQUIRED") setAskPhone(true);
           throw new Error(data.error ?? "Pagamento recusado");
         }
         if (data.status === "trial") {
@@ -400,6 +411,17 @@ export default function CheckoutButton({
                 />
               </div>
             </div>
+            {askPhone && (
+              <div>
+                <label className="block text-xs font-bold text-[#0f2d4a] mb-1">Celular do titular (com DDD)</label>
+                <input
+                  type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(11) 91234-5678"
+                  value={cardPhone} onChange={(e) => setCardPhone(maskPhone(e.target.value))}
+                  className="w-full px-4 py-2.5 rounded-xl border border-zinc-500 text-sm focus:outline-none focus:border-[#0f2d4a] focus:ring-1 focus:ring-[#0f2d4a]/30 placeholder:text-zinc-600"
+                />
+                <p className="mt-1 text-[11px] text-zinc-600">O banco pede o celular para aprovar o pagamento.</p>
+              </div>
+            )}
             {isMensal ? (
               <p className="text-xs text-zinc-700">
                 {mensalNote ?? `Cobrança de ${brl(priceCents)} por mês, renovada automaticamente.`}{trial ? "" : " Cancele quando quiser."}

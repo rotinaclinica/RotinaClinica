@@ -16,6 +16,13 @@ function maskCard(v: string) {
   return v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
 }
 
+function maskPhone(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d.replace(/^(\d{0,2})/, "($1");
+  if (d.length <= 7) return d.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+  return d.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+}
+
 function maskExpiry(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 6);
   if (d.length <= 2) return d;
@@ -72,6 +79,9 @@ export default function EbookCheckoutClient({
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [installments, setInstallments] = useState(1);
+  // O Asaas exige o celular do titular no pagamento único; o servidor salva no perfil.
+  const [askPhone, setAskPhone] = useState(!userPhone);
+  const [cardPhone, setCardPhone] = useState("");
 
   // Ambassador
   const [ambassadorCode, setAmbassadorCode] = useState("");
@@ -189,6 +199,10 @@ export default function EbookCheckoutClient({
         return;
       }
 
+      const cardPhoneDigits = cardPhone.replace(/\D/g, "");
+      if (askPhone && cardPhoneDigits.length < 10) {
+        throw new Error("Informe o celular com DDD do titular do cartão.");
+      }
       const [expMonth, expYear] = cardExpiry.split("/");
       const res = await fetch("/api/checkout/asaas", {
         method: "POST",
@@ -199,6 +213,7 @@ export default function EbookCheckoutClient({
           ambassadorCode: code,
           couponCode: appliedCoupon,
           installments,
+          ...(askPhone ? { phone: cardPhoneDigits } : {}),
           card: {
             holderName: cardName.trim(),
             number: cardNumber.replace(/\s/g, ""),
@@ -212,6 +227,7 @@ export default function EbookCheckoutClient({
       if (!res.ok) {
         if (data?.code === "CPF_REQUIRED") { setPendingMethod(method); setShowCpfModal(true); return; }
         if (data?.code === "PAYMENT_IN_ANALYSIS" && data.orderId) { router.push(`/pedido/${data.orderId}`); return; }
+        if (data?.code === "PHONE_REQUIRED") setAskPhone(true);
         throw new Error(data.error ?? "Pagamento recusado");
       }
       if (data.status === "confirmed") {
@@ -343,6 +359,17 @@ export default function EbookCheckoutClient({
                 />
               </div>
             </div>
+            {askPhone && (
+              <div>
+                <label className="block text-xs font-bold text-[#0f2d4a] dark:text-zinc-200 mb-1">Celular do titular (com DDD)</label>
+                <input
+                  type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(11) 91234-5678"
+                  value={cardPhone} onChange={(e) => setCardPhone(maskPhone(e.target.value))}
+                  className="w-full px-4 py-2.5 rounded-xl border border-zinc-400 dark:border-zinc-600 bg-white dark:bg-[#0d1525] text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-[#0f2d4a] focus:ring-1 focus:ring-[#0f2d4a]/30 placeholder:text-zinc-500"
+                />
+                <p className="mt-1 text-[11px] text-zinc-500">O banco pede o celular para aprovar o pagamento.</p>
+              </div>
+            )}
             {maxInstallments > 1 && (
               <div>
                 <label className="block text-xs font-bold text-[#0f2d4a] dark:text-zinc-200 mb-1">Parcelas</label>

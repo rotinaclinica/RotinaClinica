@@ -84,6 +84,25 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Celular do titular: o Asaas recusa pagamento único no cartão (anual, curso, ebook)
+  // sem telefone ("Informe o número de contato com DDD do titular do cartão").
+  // Quem não tem celular no cadastro o informa no formulário do cartão; salvamos aqui.
+  if (base.data.method === "card" && !user.phone) {
+    const informado = typeof body?.phone === "string" ? body.phone.replace(/\D/g, "") : "";
+    if (informado.length === 10 || informado.length === 11) {
+      await db.user.update({ where: { id: session.user.id }, data: { phone: informado } });
+      user.phone = informado;
+    } else {
+      const recorrente = product.type === "SUBSCRIPTION" && product.slug !== "assinatura-anual";
+      if (!recorrente && body?.trial !== true) {
+        return NextResponse.json(
+          { error: "Informe o celular com DDD do titular do cartão.", code: "PHONE_REQUIRED" },
+          { status: 400 }
+        );
+      }
+    }
+  }
+
   // Teste grátis com cartão (lib/teste-cartao.ts): nada cobrado hoje, mensal no 8º dia
   if (body?.trial === true) {
     return iniciarTesteCartao(req, body, { product, user, userId: session.user.id, email: session.user.email! });
